@@ -24,7 +24,9 @@ shutil.copytree(source/'mods/horizon/src/test/java',res/'import/mods/horizon/src
 for src,key in [(ctl,'horizon-ctl'),(d/'build/fast/horizon-official','horizon-client'),(d/'build/fast/horizon-prepare','horizon-prepare')]:
     copy(src,bin/key);(bin/key).chmod(0o755)
 receipt=json.loads((ctl.parent/'native-mods.json').read_text())
-assert not receipt['libraries'] and not receipt['mods'], 'Package standalone native libraries before proceeding'
+projects=sorted(f.parent.parent for f in (source/'mods').glob('*/src/entry.rs')
+                if (f.parent.parent/'horizon-mod.toml').is_file())
+assert all(row['mod'] in [m.name for m in projects] for row in receipt['libraries']), 'Unaccounted native library'
 copy(ctl.parent/'native-mods.json',res/'native-mods.json')
 (bin/'native-mods.json').symlink_to('../Resources/native-mods.json')
 os.environ['CLANG_MODULE_CACHE_PATH']=str(d/'build/clang')
@@ -63,11 +65,42 @@ for path in (p/'resourcepacks').rglob('*'):
     if rel.parts[1]=='Painted Pixels v6' or rel.parts[1].startswith('FreshAnimations_'): continue
     assert not path.is_symlink()
     if path.is_file() and not any(c.startswith('.') for c in rel.parts):copy(path,defaults/rel)
+# Authorize a separate native library by hash. The launcher installs it
+# into the removable per-player native directory, outside the signed app.
+revision=subprocess.check_output(['git','-C',source,'rev-parse','HEAD'],text=True).strip()
+compiler=subprocess.check_output(['rustc','-V'],text=True).split()[1]
+artifacts=[json.loads(line) for line in (d/'artifacts.jsonl').read_text().splitlines()]
+assert artifacts[-1].get('success') and any('system-allocator' in a.get('features',[]) and a.get('target',{}).get('name')=='horizon_client' for a in artifacts)
+host,=[dict(a['env']) for a in artifacts if 'HORIZON_GAME_BUILD_ID' in dict(a.get('env',[]))]
+assert compiler==host['HORIZON_RUSTC_VERSION']
+engine=host['HORIZON_GAME_BUILD_ID']
+identity=engine+' '+compiler
+deps=d/'build/fast/deps'
+native=defaults/'native'
+receipt.update(libraries=[],mods=[])
+for mod in projects:
+    package=native/'horizon-native-mods'/mod.name
+    shutil.copytree(mod,package)
+    manifest=package/'horizon-mod.toml'
+    manifest.write_text(re.sub(r'^horizon = ".*"$','horizon = "'+engine+'"',manifest.read_text(),flags=re.M))
+    lib=native/(mod.name+'.dylib')
+    os.environ['NATIVE_ID']=identity
+    def dep(name):
+        file,=[f for a in artifacts if a.get('target',{}).get('name')==name for f in a['filenames'] if f.endswith('.rlib')]
+        return name+'='+str(file)
+    run('rustc','--edition=2024','-O','-A','dead_code','--crate-type','cdylib','-L','dependency='+str(deps),
+        '--extern',dep('mod_api'),'--extern',dep('horizon_client_render'),mod/'src/entry.rs','-o',lib)
+    run('codesign','--force','--sign','-',lib)
+    receipt['libraries'].append(dict(file=lib.name,sha256=sha(lib),mod=mod.name,identity=identity))
+    receipt['mods'].append(mod.name)
+(res/'native-mods.json').write_text(json.dumps(receipt))
+(res/'profile-revision').write_text(revision+sha(res/'native-mods.json'))
 assert not list(app.rglob('*.icns'))
 for path in bin.iterdir():
     if not path.is_symlink():run('codesign','--force','--sign','-',path)
 run('codesign','--force','--sign','-',app)
 run('codesign','--verify','--deep','--strict',app)
+if os.getenv("MCR_STAGE_ONLY"):sys.exit(0)
 dest.mkdir(parents=True,exist_ok=True)
 archive=dest/'Minecraft-arm64.zip'
 run('ditto','-c','-k','--norsrc','--keepParent',app,archive)

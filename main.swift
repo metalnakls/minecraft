@@ -171,7 +171,9 @@ func start()throws {
     }
     if env["MCR_DATA_DIR"]==nil {try linkWorlds(root,support.appendingPathComponent("minecraft"))}
     try? importPacks(online)
-    try syncProfile(res.appendingPathComponent("defaults"),root,tag)
+    let revision=text(res.appendingPathComponent("profile-revision")) ?? tag
+    try syncProfile(res.appendingPathComponent("defaults"),root,tag+"-"+revision)
+    setenv("MCR_NATIVE_DIR",root.appendingPathComponent("native").path,1)
     try skins(name,online)
     if args==["--check-profile"] {print(name,ProcessInfo.processInfo.environment["HORIZON_OFFLINE_SKIN"] ?? "default");return}
     if online {backgroundUpdates()}

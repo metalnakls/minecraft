@@ -2,7 +2,7 @@
 
 The rust branch owns the launcher and Pages installer. The engine source for
 rust-1.0 is Horizon 8c402229 plus the local renderer and client work through
-3939f71b2e. The app identifier is tsmc.mcr. Java data stays in place.
+9a48d5e620 (Spatial GUI d7af7968b0). The app identifier is tsmc.mcr. Java data stays in place.
 
 ## Launch and updates
 
@@ -43,3 +43,11 @@ and test --check-profile with MCR_DATA_DIR and optional MCR_RESOURCES_DIR.
 World rendering defaults to 50% on both axes with dynamic scaling off.
 The HUD stays native. On Mac the engine selects automatic GUI scale and
 remembers window mode locally. Never import or remove fullscreen preferences.
+
+Use --features horizon-game/system-allocator --message-format=json for the
+Mac client. Save Cargo output as artifacts.jsonl in scratch. package.py uses
+that exact artifact set to compile native projects with src/entry.rs.
+Profile.swift installs new mods on a release change. Keep native libraries
+under the profile's native folder with expected hashes in the signed app.
+Fresh Animations comes from the Java installation or the pinned Modrinth
+download. Painted Pixels is imported only from an existing installation.
