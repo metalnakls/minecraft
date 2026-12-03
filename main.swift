@@ -108,6 +108,33 @@ func skins(_ name:String,_ online:Bool)throws {
         setenv("HORIZON_OFFLINE_SKIN_MODEL",exists(cache.appendingPathComponent(name+".slim")) ? "slim":"classic",1)
     }
 }
+// Prefer the player's already-installed packs. Avoid republishing restricted archives.
+func importPacks(_ online:Bool)throws {
+    let marker=root.appendingPathComponent(".mcr-imported-packs")
+    guard !exists(marker) else{return}
+    let packs=root.appendingPathComponent("resourcepacks")
+    try mkdir(packs)
+    let java=support.appendingPathComponent("minecraft")
+    let fresh="FreshAnimations_v1.11.2_26.1+.zip"
+    for file in [fresh,"Painted Pixels v6"] where !exists(packs.appendingPathComponent(file)) {
+        if env["MCR_DATA_DIR"]==nil {
+            for dir in ["home/Fabric 26.3/resourcepacks","resourcepacks"] {
+                let old=java.appendingPathComponent(dir).appendingPathComponent(file)
+                if exists(old) {try fm.copyItem(at:old,to:packs.appendingPathComponent(file));break}
+            }
+        }
+    }
+    if !exists(packs.appendingPathComponent(fresh)) {
+        guard online else{return}
+        let archive=updates.appendingPathComponent("fresh.zip")
+        defer{try? fm.removeItem(at:archive)}
+        guard try run("/usr/bin/curl",["-fsS","--max-time","15","--max-filesize","2000000","-o",archive.path,
+            "https://cdn.modrinth.com/data/50dA9Sha/versions/xfE3qfr5/FreshAnimations_v1.11.2_26.1%2B.zip"])==0,
+            digest(try Data(contentsOf:archive))=="8df24af99d185e49612b16f8f7a5bfc637997728a8e9746d3349b1a44f901e05" else{return}
+        try fm.moveItem(at:archive,to:packs.appendingPathComponent(fresh))
+    }
+    try put(Data(),marker)
+}
 func handoff(_ file:String,_ arguments:[String]) throws -> Never {
     let path=bin.appendingPathComponent(file).path
     let argv=([path]+arguments).map{strdup($0)}+[nil]
@@ -143,6 +170,7 @@ func start()throws {
         }
     }
     if env["MCR_DATA_DIR"]==nil {try linkWorlds(root,support.appendingPathComponent("minecraft"))}
+    try? importPacks(online)
     try syncProfile(res.appendingPathComponent("defaults"),root,tag)
     try skins(name,online)
     if args==["--check-profile"] {print(name,ProcessInfo.processInfo.environment["HORIZON_OFFLINE_SKIN"] ?? "default");return}

@@ -59,6 +59,7 @@ func syncProfile(_ source:URL,_ root:URL,_ tag:String)throws {
         (try? source.appendingPathComponent($0).resourceValues(forKeys:[.isRegularFileKey]).isRegularFile)==true
     }
     for path in Set(files).union(old.files.keys).union(old.settings.keys).sorted() {
+        if path.hasPrefix("resourcepacks/Painted Pixels v6/") || path.hasPrefix("resourcepacks/FreshAnimations_") {continue}
         let src=source.appendingPathComponent(path), dst=root.appendingPathComponent(path)
         // A local link is itself an override. Never write through linked packs.
         guard !path.hasPrefix("/"), !path.split(separator:"/").contains(".."),

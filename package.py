@@ -60,6 +60,7 @@ for rel in ['shaderpacks/.horizon-options/metal_scene.txt','config/mcopt.propert
 for mod in (p/'horizon-mods').glob('*.hmod'):copy(mod,defaults/'horizon-mods'/mod.name)
 for path in (p/'resourcepacks').rglob('*'):
     rel=path.relative_to(p)
+    if rel.parts[1]=='Painted Pixels v6' or rel.parts[1].startswith('FreshAnimations_'): continue
     assert not path.is_symlink()
     if path.is_file() and not any(c.startswith('.') for c in rel.parts):copy(path,defaults/rel)
 assert not list(app.rglob('*.icns'))
