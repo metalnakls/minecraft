@@ -45,8 +45,8 @@ for row in (roster/'index.txt').read_text().splitlines():
     assert re.fullmatch('[a-z0-9_]{1,16}',name) and model in ('classic','slim') and sha(roster/(name+'.png'))==h
 shutil.copytree(roster,res/'skins')
 defaults=res/'defaults';defaults.mkdir()
-adaptive={'guiScale':'0','debugGuiScale':'0','overrideHeight':'0','overrideWidth':'0','autoMaxFps':'true','targetFps':'0','dynamicResolution':'true','resolutionScale':'50','hdr':'auto'}
-private={'lastServer','soundDevice','fullscreenResolution','maxFps','joinedFirstServer'}
+adaptive={'guiScale':'0','debugGuiScale':'0','overrideHeight':'0','overrideWidth':'0','autoMaxFps':'true','targetFps':'0','dynamicResolution':'false','upscaling':'native','resolutionScale':'50','hdr':'auto'}
+private={'fullscreen','exclusiveFullscreen','spatialGui','lastServer','soundDevice','fullscreenResolution','maxFps','joinedFirstServer'}
 for key in ['options.txt','horizon-graphics.txt','horizon-mods.txt','horizon-extras.txt']:
     rows=[]
     for line in (p/key).read_text().splitlines():

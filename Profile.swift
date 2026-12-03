@@ -72,6 +72,7 @@ func syncProfile(_ source:URL,_ root:URL,_ tag:String)throws {
             let current=pairs(original,sep)
             var result=current
             for k in Set(previous.keys).union(defaults.keys) {
+                if ["fullscreen","exclusiveFullscreen","fullscreenResolution"].contains(k){continue}
                 let id=path+"#"+k
                 if k=="resourcePacks",let c=current[k],let a=previous[k],let b=defaults[k],c != a,
                    let merged=mergePacks(c,a,b) { result[k]=merged;continue }

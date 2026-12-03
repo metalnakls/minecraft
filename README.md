@@ -34,3 +34,7 @@ In excluded scratch, run `swiftc Profile.swift Tests.swift -o "$scratch/check"`
 then `"$scratch/check" "$scratch/tests"` with an empty test directory.
 Use `sh docs/install.sh local "$scratch/Minecraft.app" docs/rust.txt "$zip"`
 and test --check-profile with MCR_DATA_DIR and optional MCR_RESOURCES_DIR.
+
+World rendering defaults to 50% on both axes with dynamic scaling off.
+The HUD stays native. On Mac the engine selects automatic GUI scale and
+remembers window mode locally. Never import or remove fullscreen preferences.
