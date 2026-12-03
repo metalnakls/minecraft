@@ -28,7 +28,7 @@ assert not receipt['libraries'] and not receipt['mods'], 'Package standalone nat
 copy(ctl.parent/'native-mods.json',res/'native-mods.json')
 (bin/'native-mods.json').symlink_to('../Resources/native-mods.json')
 os.environ['CLANG_MODULE_CACHE_PATH']=str(d/'build/clang')
-run('swiftc','-O','-target','arm64-apple-macos12.0','Profile.swift','main.swift','-o',bin/'Minecraft')
+run('swiftc','-O','-target','arm64-apple-macos12.0','Profile.swift','Updates.swift','main.swift','-o',bin/'Minecraft')
 run('rustc','-O','--edition=2024','bootstrap.rs','-o',bin/'game-launch')
 icons=d/'stage/icons';icons.mkdir(exist_ok=True)
 run('xcrun','actool','--compile',icons,'--platform','macosx','--minimum-deployment-target','26.0','--app-icon','minecraft','--output-partial-info-plist',icons/'partial.plist','--enable-icon-stack-fallback-generation=disabled',Path('minecraft.icon').resolve())
@@ -71,3 +71,7 @@ dest.mkdir(parents=True,exist_ok=True)
 archive=dest/'Minecraft-arm64.zip'
 run('ditto','-c','-k','--norsrc','--keepParent',app,archive)
 Path('docs/rust.txt').write_text(tag+' '+sha(archive)+'\n')
+signer=os.environ['MCR_SIGN_UPDATE']
+signature=subprocess.check_output([signer,'--account','metalnakls.minecraft','--disable-signing-warning','-p','docs/rust.txt'])
+Path('docs/rust.sig').write_bytes(signature)
+run(bin/'Minecraft','--verify-feed',Path('docs').resolve())

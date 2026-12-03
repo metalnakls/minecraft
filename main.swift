@@ -130,7 +130,7 @@ func start()throws {
     }
     let online=env["MCR_DATA_DIR"]==nil && env["MCR_OFFLINE"]==nil
     if online && env["MCR_UPDATED"]==nil {
-        _ = try? run("/bin/sh",[res.appendingPathComponent("install.sh").path,"update",app.path])
+        try? installPending(tag)
         if text(res.appendingPathComponent("tag")) != tag {
             setenv("MCR_UPDATED","1",1)
             try handoff("Minecraft",args)
@@ -146,7 +146,17 @@ func start()throws {
     try syncProfile(res.appendingPathComponent("defaults"),root,tag)
     try skins(name,online)
     if args==["--check-profile"] {print(name,ProcessInfo.processInfo.environment["HORIZON_OFFLINE_SKIN"] ?? "default");return}
+    if online {backgroundUpdates()}
     try handoff("game-launch",args)
+}
+if args.count==2 && args[0]=="--updates",let id=Int32(args[1]) {
+    try? watchUpdates(id)
+    exit(0)
+}
+if args.count==2 && args[0]=="--verify-feed" {
+    guard let release=Release(URL(fileURLWithPath:args[1])) else {exit(1)}
+    print(release.tag)
+    exit(0)
 }
 _ = NSApplication.shared
 do {try start()} catch {

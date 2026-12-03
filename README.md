@@ -6,13 +6,18 @@ rust-1.0 is Horizon 8c402229 plus the local renderer and client work through
 
 ## Launch and updates
 
-main.swift checks the Pages manifest using the bundled
-docs/install.sh, asks for a missing username, runs prepare.sh if necessary,
-then execs the Rust bootstrap. Command or Option opens Horizon instead.
-The installer checks the GitHub release archive against Pages SHA-256,
-verifies the ad-hoc bundle signature and swaps an existing Rust app.
-The feed trusts the repository and Pages over HTTPS. There is no independent
-publisher certificate. Launch works without a network after initial import.
+main.swift applies a previously verified release before starting the game.
+Updates.swift checks Pages once per 24 hours in a utility process that exits
+with the game. It validates rust.sig with Minecraft’s existing Ed25519
+public key and checks the GitHub archive digest before staging and again
+before installing. Offline play does not depend on the feed. The first
+installer trusts Pages over HTTPS. Bundle signatures remain ad hoc.
+Set MCR_SIGN_UPDATE to Sparkle's sign_update when packaging.
+Run Minecraft --verify-feed docs and check that modified manifests fail.
+
+The launcher asks for a missing username and imports Java resources once.
+Command or Option opens Horizon. Cache and staging exclusions use Foundation
+on the named folder only. Never enumerate backup volumes inside the game.
 
 Profile.swift merges settings per key and content per file against the last
 release receipt. Changes to local files are overrides. A first import keeps
