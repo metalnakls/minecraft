@@ -1,8 +1,8 @@
 # Minecraft for Apple silicon
 
 The rust branch owns the launcher and Pages installer. The engine source for
-rust-1.0 is Horizon 8c402229 plus the local renderer and client work through
-9a48d5e620 (Spatial GUI d7af7968b0). The app identifier is tsmc.mcr. Java data stays in place.
+rust-1.1 is Horizon 8c402229 plus the local renderer and client work through
+ee87d0f509. The app identifier is tsmc.mcr. Java data stays in place.
 
 ## Launch and updates
 
@@ -51,3 +51,5 @@ Profile.swift installs new mods on a release change. Keep native libraries
 under the profile's native folder with expected hashes in the signed app.
 Fresh Animations comes from the Java installation or the pinned Modrinth
 download. Painted Pixels is imported only from an existing installation.
+
+Use major.minor release tags only. A new Mac profile starts fullscreen. Battery Mode follows macOS Low Power Mode. HDR Auto requires XDR-class or reference headroom.
