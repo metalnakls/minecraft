@@ -39,7 +39,7 @@ func player()throws->String {
     NSApp.activate(ignoringOtherApps:true)
     let prompt=NSAlert()
     prompt.messageText="What’s your Minecraft username?"
-    prompt.informativeText="Use 1–16 letters, numbers or underscores."
+    prompt.informativeText="Use your exact Java username, including capital letters, to keep your offline inventory and position. Use 1–16 letters, numbers or underscores."
     let field=NSTextField(frame:NSRect(x:0,y:0,width:280,height:24))
     prompt.accessoryView=field;prompt.addButton(withTitle:"Play");prompt.addButton(withTitle:"Cancel")
     prompt.window.initialFirstResponder=field
