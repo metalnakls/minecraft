@@ -2,7 +2,7 @@
 
 The rust branch owns the launcher and Pages installer. The engine source for
 rust-1.1 is Horizon 8c402229 plus the local renderer and client work through
-ee87d0f509. The app identifier is tsmc.mcr. Java data stays in place.
+a81cc82c2d. The app identifier is tsmc.mcr. Java data stays in place.
 
 ## Launch and updates
 
