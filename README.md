@@ -1,0 +1,36 @@
+# Minecraft for Apple silicon
+
+The rust branch owns the launcher and Pages installer. The engine source for
+rust-1.0 is Horizon 8c402229 plus the local renderer and client work through
+3939f71b2e. The app identifier is tsmc.mcr. Java data stays in place.
+
+## Launch and updates
+
+main.swift checks the Pages manifest using the bundled
+docs/install.sh, asks for a missing username, runs prepare.sh if necessary,
+then execs the Rust bootstrap. Command or Option opens Horizon instead.
+The installer checks the GitHub release archive against Pages SHA-256,
+verifies the ad-hoc bundle signature and swaps an existing Rust app.
+The feed trusts the repository and Pages over HTTPS. There is no independent
+publisher certificate. Launch works without a network after initial import.
+
+Profile.swift merges settings per key and content per file against the last
+release receipt. Changes to local files are overrides. A first import keeps
+existing values. Java saves are linked, never shipped. Never open the same
+world concurrently. The public docs/skins/index.txt lists lowercase username,
+model and SHA-256. Both peers resolve the roster locally. Existing custom
+skins and authenticated textures take precedence.
+
+## Build and test
+
+Run package.py with the approved tag, excluded scratch root containing source
+and build/fast, profile path, installed horizon-ctl and release directory.
+The export excludes maps, credentials, private skins and third-party shaders.
+Review pack redistribution rights and provide corresponding engine source
+before publishing. Deploy the release before switching Pages to rust/docs.
+Retain the Java appcast and historical installer paths.
+
+In excluded scratch, run `swiftc Profile.swift Tests.swift -o "$scratch/check"`
+then `"$scratch/check" "$scratch/tests"` with an empty test directory.
+Use `sh docs/install.sh local "$scratch/Minecraft.app" docs/rust.txt "$zip"`
+and test --check-profile with MCR_DATA_DIR and optional MCR_RESOURCES_DIR.

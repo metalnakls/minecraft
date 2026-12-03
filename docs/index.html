@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minecraft for Mac</title>
+<style>body{font:18px system-ui;background:#101913;color:#f0f7ed;max-width:44rem;margin:13vh auto;padding:0 1.5rem}img{width:64px}h1{font-size:2.5em;margin:.35em 0}code{display:block;background:#24362a;border-radius:14px;padding:1em;overflow-wrap:anywhere}button{font:inherit;padding:.55em 1em;border:0;border-radius:10px;background:#b1e894;margin-top:1em;cursor:pointer}p{line-height:1.55;color:#c2d5c5}</style>
+<main><img src="creeper.png" alt=""><h1>Minecraft for Mac</h1>
+<p>Install the Rust client on Apple silicon. Use an existing Minecraft Java 26.3 installation or prepared Horizon resources.</p>
+<code id="cmd">curl -fsSL https://metalnakls.github.io/minecraft/install.sh | sh</code>
+<button onclick="navigator.clipboard.writeText(document.getElementById('cmd').innerText).then(()=>this.innerText='Copied')">Copy command</button>
+<p>Run once in Terminal, then choose your username. Minecraft checks for updates when you open it. Personal preferences stay local. Java and Rust share your worlds. Open each world in only one game at a time.</p></main></html>

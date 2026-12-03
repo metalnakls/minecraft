@@ -1,0 +1,148 @@
+import AppKit
+import CryptoKit
+import Darwin
+
+let env=ProcessInfo.processInfo.environment
+let bin=Bundle.main.executableURL!.deletingLastPathComponent()
+let app=bin.deletingLastPathComponent().deletingLastPathComponent()
+let res=app.appendingPathComponent("Contents/Resources")
+let support=fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
+let root=env["MCR_DATA_DIR"].map{URL(fileURLWithPath:$0)} ?? support.appendingPathComponent("mcr")
+let args=Array(CommandLine.arguments.dropFirst()).filter{!$0.hasPrefix("-psn_")}
+
+func run(_ path:String,_ params:[String]) throws -> Int32 {
+    let p=Process();p.executableURL=URL(fileURLWithPath:path);p.arguments=params
+    try p.run();p.waitUntilExit();return p.terminationStatus
+}
+func replace(_ target:URL)throws {
+    if exists(target) {
+        if Bundle(url:target)?.bundleIdentifier=="tsmc.minecraft" {
+            let java=target.deletingLastPathComponent().appendingPathComponent("Minecraft J.app")
+            guard !exists(java) else{throw Failure("Both Java app names exist. Neither was changed.")}
+            try fm.moveItem(at:target,to:java)
+            do {try fm.moveItem(at:app,to:target)}
+            catch {try fm.moveItem(at:java,to:target);throw error}
+            return
+        }
+        guard Bundle(url:target)?.bundleIdentifier=="tsmc.mcr",
+              (try? fm.destinationOfSymbolicLink(atPath:target.path)) == nil else{throw Failure("Unknown app at "+target.path)}
+        guard renamex_np(app.path,target.path,UInt32(RENAME_SWAP))==0 else{throw Failure(String(cString:strerror(errno)))}
+    } else {try fm.moveItem(at:app,to:target)}
+}
+func validName(_ n:String)->Bool {n.range(of:"^[A-Za-z0-9_]{1,16}$",options:.regularExpression) != nil}
+func player()throws->String {
+    let file=root.appendingPathComponent("horizon-player.txt")
+    if exists(file) {
+        guard let name=pairs(text(file) ?? "",":")["name"],validName(name) else{throw Failure("Check the name in horizon-player.txt.")}
+        return name.lowercased()
+    }
+    NSApp.activate(ignoringOtherApps:true)
+    let prompt=NSAlert()
+    prompt.messageText="What’s your Minecraft username?"
+    prompt.informativeText="Use 1–16 letters, numbers or underscores."
+    let field=NSTextField(frame:NSRect(x:0,y:0,width:280,height:24))
+    prompt.accessoryView=field;prompt.addButton(withTitle:"Play");prompt.addButton(withTitle:"Cancel")
+    prompt.window.initialFirstResponder=field
+    while prompt.runModal() == .alertFirstButtonReturn {
+        let name=field.stringValue.trimmingCharacters(in:.whitespacesAndNewlines)
+        if validName(name) {try put(Data(("name:"+name+"\n").utf8),file);return name.lowercased()}
+    }
+    exit(0)
+}
+func fetch(_ path:String)->Data? {
+    let p=Process(),out=Pipe()
+    p.executableURL=URL(fileURLWithPath:"/usr/bin/curl")
+    p.arguments=["-fsS","--max-time","2","--max-filesize","65536","https://metalnakls.github.io/minecraft/skins/"+path]
+    p.standardOutput=out
+    do {try p.run()} catch{return nil}
+    let data=out.fileHandleForReading.readDataToEndOfFile()
+    p.waitUntilExit()
+    return p.terminationStatus==0 && data.count<=65536 ? data : nil
+}
+func skins(_ name:String,_ online:Bool)throws {
+    let bundle=res.appendingPathComponent("skins")
+    let cache=root.appendingPathComponent("cache/player-skins")
+    if !exists(cache) {
+        try mkdir(cache)
+        guard try run("/usr/bin/tmutil",["addexclusion",cache.path])==0,
+              try run("/bin/sh",["-c","tmutil isexcluded \"$1\" | grep -q '^\\[Excluded\\]'","sh",cache.path])==0 else{throw Failure("Cannot exclude skin cache.")}
+    }
+    let live=online ? fetch("index.txt") : nil
+    let snapshot=cache.appendingPathComponent("index.txt")
+    let roster=live.map{String(decoding:$0,as:UTF8.self)} ?? text(snapshot) ?? text(bundle.appendingPathComponent("index.txt")) ?? ""
+    var valid=Set<String>()
+    for row in roster.split(separator:"\n").prefix(64) {
+        let f=row.split(separator:" ").map(String.init)
+        guard f.count==3, validName(f[0]), ["slim","classic"].contains(f[1]),f[2].count==64 else{continue}
+        let user=f[0].lowercased(),key=user+".png"
+        valid.insert(user)
+        let file=cache.appendingPathComponent(key)
+        if (try? digest(Data(contentsOf:file))) != f[2] {
+            var data=try? Data(contentsOf:bundle.appendingPathComponent(key))
+            if data.map(digest) != f[2] && online { data=fetch(key) }
+            guard let bytes=data,digest(bytes)==f[2],bytes.count>=24,
+                Array(bytes.prefix(8))==[137,80,78,71,13,10,26,10],
+                Array(bytes[16..<24])==[0,0,0,64,0,0,0,64] else{continue}
+            try put(bytes,file)
+        }
+        let model=cache.appendingPathComponent(user+".slim")
+        if f[1]=="slim" && !exists(model){try put(Data(),model)}
+        if f[1]=="classic" && exists(model){try fm.removeItem(at:model)}
+    }
+    if let live=live,!valid.isEmpty {
+        try put(live,snapshot)
+        for file in try fm.contentsOfDirectory(at:cache,includingPropertiesForKeys:nil)
+            where ["png","slim"].contains(file.pathExtension) && !valid.contains(file.deletingPathExtension().lastPathComponent) {
+            try fm.removeItem(at:file)
+        }
+    }
+    setenv("MCR_SHARED_SKINS",cache.path,1)
+    let file=cache.appendingPathComponent(name+".png")
+    if exists(file) {
+        setenv("HORIZON_OFFLINE_SKIN",file.path,1)
+        setenv("HORIZON_OFFLINE_SKIN_MODEL",exists(cache.appendingPathComponent(name+".slim")) ? "slim":"classic",1)
+    }
+}
+func handoff(_ file:String,_ arguments:[String]) throws -> Never {
+    let path=bin.appendingPathComponent(file).path
+    let argv=([path]+arguments).map{strdup($0)}+[nil]
+    execv(path,argv)
+    throw Failure(String(cString:strerror(errno)))
+}
+func start()throws {
+    if args.count==2 && args.first=="--install-at" {try replace(URL(fileURLWithPath:args[1]));return}
+    if args.contains("--print-paths") || args.contains("--launcher"){try handoff("game-launch",args)}
+    if args.isEmpty && !NSEvent.modifierFlags.intersection([.command,.option]).isEmpty {
+        try handoff("game-launch",["--launcher"])
+    }
+    try mkdir(root)
+    let lock=open(root.appendingPathComponent(".mcr-lock").path,O_CREAT|O_RDWR|O_CLOEXEC,0o600)
+    guard lock>=0,flock(lock,LOCK_EX|LOCK_NB)==0 else{throw Failure("Minecraft setup is already running.")}
+    defer{close(lock)}
+    guard let tag=text(res.appendingPathComponent("tag")) else{throw Failure("Missing release tag")}
+    let online=env["MCR_DATA_DIR"]==nil && env["MCR_OFFLINE"]==nil
+    if online && env["MCR_UPDATED"]==nil {
+        _ = try? run("/bin/sh",[res.appendingPathComponent("install.sh").path,"update",app.path])
+        if text(res.appendingPathComponent("tag")) != tag {
+            setenv("MCR_UPDATED","1",1)
+            try handoff("Minecraft",args)
+        }
+    }
+    let name=try player()
+    if env["MCR_RESOURCES_DIR"]==nil && !exists(root.appendingPathComponent("resources/horizon-resources.json")) {
+        guard try run("/bin/bash",[res.appendingPathComponent("prepare.sh").path,bin.path,root.path])==0 else{
+            throw Failure("Couldn’t import Minecraft Java 26.3 resources. Your Java installation was preserved.")
+        }
+    }
+    if env["MCR_DATA_DIR"]==nil {try linkWorlds(root,support.appendingPathComponent("minecraft"))}
+    try syncProfile(res.appendingPathComponent("defaults"),root,tag)
+    try skins(name,online)
+    if args==["--check-profile"] {print(name,ProcessInfo.processInfo.environment["HORIZON_OFFLINE_SKIN"] ?? "default");return}
+    try handoff("game-launch",args)
+}
+_ = NSApplication.shared
+do {try start()} catch {
+    fputs(error.localizedDescription+"\n",stderr)
+    if args.isEmpty {NSAlert(error:error).runModal()}
+    exit(1)
+}
