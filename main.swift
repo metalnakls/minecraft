@@ -59,14 +59,19 @@ func fetch(_ path:String)->Data? {
     p.waitUntilExit()
     return p.terminationStatus==0 && data.count<=65536 ? data : nil
 }
+func exclude(_ dir:URL)throws {
+    try mkdir(dir)
+    var local=dir
+    var values=URLResourceValues()
+    values.isExcludedFromBackup=true
+    try local.setResourceValues(values)
+    guard getxattr(dir.path,"com.apple.metadata:com_apple_backup_excludeItem",nil,0,0,0)>0 else{
+        throw Failure("Could not exclude local cache from backups.")
+    }
+}
 func skins(_ name:String,_ online:Bool)throws {
     let bundle=res.appendingPathComponent("skins")
     let cache=root.appendingPathComponent("cache/player-skins")
-    if !exists(cache) {
-        try mkdir(cache)
-        guard try run("/usr/bin/tmutil",["addexclusion",cache.path])==0,
-              try run("/bin/sh",["-c","tmutil isexcluded \"$1\" | grep -q '^\\[Excluded\\]'","sh",cache.path])==0 else{throw Failure("Cannot exclude skin cache.")}
-    }
     let live=online ? fetch("index.txt") : nil
     let snapshot=cache.appendingPathComponent("index.txt")
     let roster=live.map{String(decoding:$0,as:UTF8.self)} ?? text(snapshot) ?? text(bundle.appendingPathComponent("index.txt")) ?? ""
@@ -120,6 +125,9 @@ func start()throws {
     guard lock>=0,flock(lock,LOCK_EX|LOCK_NB)==0 else{throw Failure("Minecraft setup is already running.")}
     defer{close(lock)}
     guard let tag=text(res.appendingPathComponent("tag")) else{throw Failure("Missing release tag")}
+    for sub in ["lod-mesh","player-skins","updates"] {
+        try exclude(root.appendingPathComponent("cache/"+sub))
+    }
     let online=env["MCR_DATA_DIR"]==nil && env["MCR_OFFLINE"]==nil
     if online && env["MCR_UPDATED"]==nil {
         _ = try? run("/bin/sh",[res.appendingPathComponent("install.sh").path,"update",app.path])

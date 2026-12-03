@@ -8,8 +8,16 @@ java="$support/minecraft"
 [[ ! -e "$data/resources" ]] || { echo 'Existing resources need review.' >&2; exit 1; }
 stage=$(mktemp -d "$data/.prepare.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
-tmutil addexclusion "$stage"
-tmutil isexcluded "$stage" | grep -q '^\[Excluded\]'
+# Set only this directory's Foundation backup attribute. No volume scan.
+osascript -l JavaScript - "$stage" <<'JS'
+ObjC.import("Foundation")
+function run(args) {
+  const url = $.NSURL.fileURLWithPath(args[0])
+  if (!url.setResourceValueForKeyError($.NSNumber.numberWithBool(true), $.NSURLIsExcludedFromBackupKey, null))
+    throw Error("Could not exclude staging from backups")
+}
+JS
+xattr -p com.apple.metadata:com_apple_backup_excludeItem "$stage" >/dev/null
 ditto "$bin/../Resources/import" "$stage"
 for version in '26.3' 'Fabric 26.3'; do
     jar="$java/versions/$version/$version.jar"

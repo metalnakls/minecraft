@@ -25,8 +25,16 @@ if [ -f "$target/Contents/Resources/tag" ];then
 fi
 stage=$(mktemp -d "$(dirname "$target")/.mcr.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
-tmutil addexclusion "$stage"
-tmutil isexcluded "$stage" | grep -q '^\[Excluded\]'
+# Set only this directory's Foundation backup attribute. No volume scan.
+osascript -l JavaScript - "$stage" <<'JS'
+ObjC.import("Foundation")
+function run(args) {
+  const url = $.NSURL.fileURLWithPath(args[0])
+  if (!url.setResourceValueForKeyError($.NSNumber.numberWithBool(true), $.NSURLIsExcludedFromBackupKey, null))
+    throw Error("Could not exclude staging from backups")
+}
+JS
+xattr -p com.apple.metadata:com_apple_backup_excludeItem "$stage" >/dev/null
 if [ "$mode" = local ];then archive=$4;else
     archive="$stage/app.zip"
     fetch --max-time 300 --retry 1 "https://github.com/metalnakls/minecraft/releases/download/$tag/Minecraft-arm64.zip" -o "$archive"
