@@ -28,7 +28,7 @@ skins and authenticated textures take precedence.
 
 ## App icon
 
-`package.py` compiles `MinecraftGrassBlock.icon` into `Assets.car` and sets
+`package.py` compiles `grass.icon` into `Assets.car` and sets
 `CFBundleIconName` from the compiler output. The icon has separate light and
 dark appearances. The original Creeper artwork remains in `minecraft.icon`.
 
