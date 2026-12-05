@@ -1,3 +1,4 @@
+Develop MCR Rust on this branch. The Java launcher is legacy.
 Read README.md before changing launch, packaging, defaults or Pages.
 Read the icon section of README.md before changing the app icon.
 Exclude scratch and caches from Time Machine before populating them.

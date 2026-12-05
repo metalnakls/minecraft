@@ -1,6 +1,7 @@
 # Minecraft for Apple silicon
 
-The rust branch owns the launcher and Pages installer. The engine source for
+MCR Rust on the `rust` branch is the active Minecraft project. The Java launcher
+is legacy. This branch owns the launcher and Pages installer. The engine source for
 rust-1.2 is Horizon 8c402229 plus the local changes through
 b47e79e7e1. The app identifier is tsmc.mcr. Java data stays in place.
 
