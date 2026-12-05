@@ -1,8 +1,8 @@
 # Minecraft for Apple silicon
 
 The rust branch owns the launcher and Pages installer. The engine source for
-rust-1.1 is Horizon 8c402229 plus the local renderer and client work through
-a81cc82c2d. The app identifier is tsmc.mcr. Java data stays in place.
+rust-1.2 is Horizon 8c402229 plus the local changes through
+b47e79e7e1. The app identifier is tsmc.mcr. Java data stays in place.
 
 ## Launch and updates
 
