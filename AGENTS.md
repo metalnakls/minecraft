@@ -1,5 +1,5 @@
 Read README.md before changing launch, packaging, defaults or Pages.
-Use the dynamic minecraft.icon and ship only its compiled Assets.car.
+Read the icon section of README.md before changing the app icon.
 Exclude scratch and caches from Time Machine before populating them.
 Keep player identities, saves and machine-specific data out of releases.
 Only explicitly approved public skin entries belong in docs/skins.

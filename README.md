@@ -26,6 +26,12 @@ world concurrently. The public docs/skins/index.txt lists lowercase username,
 model and SHA-256. Both peers resolve the roster locally. Existing custom
 skins and authenticated textures take precedence.
 
+## App icon
+
+`package.py` compiles `MinecraftGrassBlock.icon` into `Assets.car` and sets
+`CFBundleIconName` from the compiler output. The icon has separate light and
+dark appearances. The original Creeper artwork remains in `minecraft.icon`.
+
 ## Build and test
 
 Run package.py with the approved tag, excluded scratch root containing source

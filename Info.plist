@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key>
 	<string>Minecraft</string>
 	<key>CFBundleIconName</key>
-	<string>minecraft</string>
+	<string>MinecraftGrassBlock</string>
 	<key>CFBundleIdentifier</key>
 	<string>tsmc.mcr</string>
 	<key>CFBundleInfoDictionaryVersion</key>
