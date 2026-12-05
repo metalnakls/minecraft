@@ -2,7 +2,7 @@
 
 MCR Rust on the `rust` branch is the active Minecraft project. The Java launcher
 is legacy. This branch owns the launcher and Pages installer. Rust 1.2 and 2.0 use
-Horizon 8c402229 plus the local changes through b47e79e7e1. The app identifier is tsmc.mcr. Java data stays in place.
+Horizon 8c402229 plus the local changes through b47e79e7e1. Rust 2.1 uses the same base with local changes through a3eeddf530. The app identifier is tsmc.mcr. Java data stays in place.
 
 ## Launch and updates
 
