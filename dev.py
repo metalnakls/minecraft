@@ -456,7 +456,8 @@ def base_version(pin, kit):
 def stage_native(names, pin, *, libraries=False):
     # The native compiler accepts a group to resolve shared hooks. It produces
     # a library per mod. Hand-written entry points use the same SDK directly.
-    selected = sorted(k for k in names if k not in CUSTOM_ENTRY)
+    selected = sorted(k for k in names if k not in CUSTOM_ENTRY or
+                      (k == "metal_shaders" and not libraries))
     stamp = hashlib.sha256("\n".join(selected).encode()).hexdigest()[:16]
     folder = generated(DEV / ("libraries" if libraries else "native") / stamp)
     require({p.name for p in folder.iterdir()} <= set(selected),
@@ -576,6 +577,19 @@ def cached_sdk(pin):
     return kit
 
 
+def metal_mesh_digest(root=None):
+    # The two upload adapters are the only Metal inputs compiled into the shared
+    # hook. Neither WGSL nor MSL edits should invalidate unrelated dispatch.
+    if root is None:
+        root = project("metal_shaders")[0]
+    native = tomllib.loads((root / "horizon-mod.toml").read_text())["native"]
+    digest = hashlib.sha256((root / "horizon-mod.toml").read_bytes())
+    for key, path in (("module", "source"), ("mixin", "helper")):
+        for declaration in native.get(key, ()):
+            digest.update(bytes.fromhex(sha(root / declaration[path])))
+    return digest.hexdigest()
+
+
 def refresh_metal(record, info, pin, kit, profile):
     """Update an existing full receipt only when all other inputs match."""
     if not record.is_file() or not METAL_PROVIDER:
@@ -585,6 +599,8 @@ def refresh_metal(record, info, pin, kit, profile):
         return False
     def other(mods):
         return [row for row in mods if row["id"] != "metal_shaders"]
+    if saved.get("metal_mesh") != metal_mesh_digest():
+        return False
     if other(info) != other(saved["mods"]) or info == saved["mods"]:
         return False
     rows = saved["libraries"]
@@ -623,7 +639,8 @@ def build_native(names, pin, profile):
         for row in libraries:
             require(sha(compiled / row["file"]) == row["sha256"], f"Changed native output: {row['mod']}")
         import local_hooks
-        patch = local_hooks.link(pin, src, compiled, libraries, out)
+        patch = local_hooks.link(pin, src, compiled, libraries, out,
+                                 metal="metal_shaders" in names)
         if patch is not None:
             libraries = [r for r in libraries if r["mod"] != "horizon_patch"] + [patch]
     else:
@@ -637,6 +654,8 @@ def build_native(names, pin, profile):
     require(revision() == pin, "Engine changed during compilation")
     result = {"sdk": str(kit), "compiled": str(compiled) if compiled else None,
               "profile": profile, "horizon": pin, "rust": RUST, "mods": info, "libraries": libraries}
+    if "metal_shaders" in names and selected:
+        result["metal_mesh"] = metal_mesh_digest(src / "metal_shaders")
     record = out / "products.json"
     put(record, json.dumps(result, indent=2) + "\n")
     print(record)

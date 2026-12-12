@@ -52,11 +52,14 @@ def compile_rust(args, cwd):
         raise RuntimeError("Hook compilation failed")
 
 
-def link(pin, src, compiled, rows, out):
+def link(pin, src, compiled, rows, out, *, metal=False):
     kit = dev.cached_sdk(pin)
     sdk = dev.read(kit / "horizon-prebuilt.json")
     dev.require(dev.revision()==pin and not dev.git(dev.ENGINE,"status","--porcelain"),"Dirty engine source")
     ids = sorted(r["mod"] for r in rows if r["kind"]=="mod")
+    if metal:
+        # This mod has its own SDK entry, so it is absent from launcher rows.
+        ids.append("metal_shaders")
     inputs = [src/m for m in ids]
     packages = [dev.tomllib.loads((p/"horizon-mod.toml").read_text()) for p in inputs]
     if not any(p["native"].get("mixin") for p in packages):
@@ -71,7 +74,8 @@ def link(pin, src, compiled, rows, out):
     for f in [helper,tool,Path(__file__)]:
         digest.update(bytes.fromhex(dev.sha(f)))
     for p in inputs:
-        digest.update(bytes.fromhex(dev.source_digest(p)))
+        key = dev.metal_mesh_digest(p) if p.name == "metal_shaders" else dev.source_digest(p)
+        digest.update(bytes.fromhex(key))
     for row in rows:
         dev.require(dev.sha(compiled/row["file"])==row["sha256"],"Stale native library")
         digest.update(bytes.fromhex(row["sha256"]))

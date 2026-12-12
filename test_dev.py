@@ -77,9 +77,12 @@ class Workspace(unittest.TestCase):
         hook = {"mod":"horizon_patch", "sha256":"hook"}
         rows = [hook, {"mod":"mcui", "sha256":"ui"}, {"mod":"metal_shaders", "sha256":"old"}]
         record.write_text(json.dumps(dict(horizon=pin, profile="optimized", sdk=str(self.root),
-                                          rust=dev.RUST, mods=[other,old], libraries=rows)))
+                                          rust=dev.RUST, mods=[other,old], libraries=rows, metal_mesh="glue")))
         updated = dict(rows[2], sha256="new")
-        with patch.object(dev, "METAL_PROVIDER", True), patch.object(dev, "revision", return_value=pin), \
+        with patch.object(dev, "METAL_PROVIDER", True), patch.object(dev, "metal_mesh_digest", return_value="changed"):
+            self.assertFalse(dev.refresh_metal(record, [other,new], pin, self.root, "optimized"))
+        with patch.object(dev, "metal_mesh_digest", return_value="glue"), \
+                patch.object(dev, "METAL_PROVIDER", True), patch.object(dev, "revision", return_value=pin), \
                 patch.object(dev, "snapshot", side_effect=[other,new]), \
                 patch.object(dev, "custom_entry", return_value=updated) as compile_mod:
             self.assertFalse(dev.refresh_metal(record, [dict(other, source="changed"),new],

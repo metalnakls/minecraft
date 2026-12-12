@@ -97,10 +97,11 @@ definitions and pass state. The engine retains the existing property files,
 GPU resources and command submission. Keep shader edits in the mod.
 
 Build the SDK and full set once per engine revision. For shader edits use
-`./dev mods`. With only Metal inputs changed the existing full receipt is
+`./dev mods`. With only Metal shader inputs changed the existing full receipt is
 updated without rebuilding the engine, shared hook or other mods. A separate
 `./dev mods metal_shaders` builds an isolated subset. Only a full receipt
-can stage the complete app. Restage and sign the app to authorize the new
+can stage the complete app. Changes to the Metal mesh helpers or their
+manifest rebuild the shared hook. Restage and sign the app to authorize the new
 library hash. No shader code is loaded from unchecked profile files.
 
 ### Workspace
