@@ -2,6 +2,13 @@
 
 Updated 2026-12-13 · launcher branch `rust`
 
+## Install report and gameplay requests · 2026-12-13
+
+- **Launcher owner · investigating.** Public Pages still serves 5.0. Downloaded archive matched the feed SHA-256, all 23 library hashes passed and the manifest includes 21 native mods plus IPN. MCUI, DHMaps and Diorama are enabled by default. Unbound Third Person, Country Roads and Veinminer require 6.0. Determine affected version and missing IDs before assigning cause. The same-version script reopens the app and matching profile receipts skip sync. Test clean install, upgrade, missing managed files and deliberate removals separately. Preserve local overrides.
+- **Gameplay owner · scope pending.** Protect blocks from creepers while retaining damage, knockback and other mob behavior. Fabric 26.3 server candidate [Creeper Griefing Off](https://modrinth.com/mod/creeper-griefing-off) 1.0.0. Verify normal and charged explosions. Local integrated worlds need their own Horizon implementation.
+- **Pet survival · pending choice.** [Forever Pets](https://modrinth.com/mod/forever-pets) 1.1.1 protects existing and new tamed wolves, cats and parrots. Protection can persist after removal. Confirm scope before applying to a live save.
+- **Leashes · idea.** [Stretchy Leash](https://modrinth.com/mod/stretchy-leash) 3.0.1+26.1.2 lists Fabric 26.3 and gives a grace period and audible break cue. [Strong Leads](https://modrinth.com/mod/strong-leads) 1.0.0+26.3 moves the animal to the player instead of snapping. Choose one. No server change or restart yet.
+
 ## Release 6 · 2026-12-13
 
 1. Unbound Third Person · priority. Local port c549221. Camera-relative steering, orbit, five presets, mount and flight handling, interaction alignment and zoom. Two SDK tests passed. Check movement, F5, collision, profile persistence and MCUI mount handoff in game. Transparent collision overrides and Java shortcut parity remain open.
