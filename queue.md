@@ -1,20 +1,35 @@
-# Minecraft 5 development queue
+# Minecraft development queue
 
-Updated 2026-12-12 · launcher branch `rust`
+Updated 2026-12-13 · launcher branch `rust`
 
-**Start here.** Shift alone must crouch and release reliably without Option. This is the first 5.0 acceptance check. 5.0 installed locally. The previous 4.0 bundle is versioned separately.
+## Release 6 · 2026-12-13
+
+1. Unbound Third Person first. Standalone client port using the saved Java camera preferences.
+2. Command-comma cursor capture in gameplay.
+3. Home server panorama persistence and higher resolution previews and server icons.
+4. Country Roads client compatibility for Fabric 26.3. No hosted changes.
+5. Veinminer in local worlds. Multiplayer must respect server support and rules.
+6. DHMaps missing faces, M to open DHMaps and K for Diorama. Local waypoint edit and delete. Review dimension switching.
+
+## Release 7
+
+Shared maps and world waypoints including migration review, Viper Tree Feller, single-click world launch and all other previously unassigned implementation and follow-up checks below. Keep death markers local. Identify the right-click crop replanting mod before planning a port.
+
+## Backlog · unscheduled
+
+BlockRunner, F3 and Diorama safe areas, quick Survival ↔ Creative switching.
 
 This file owns the project queue. Update it in place at each handoff. Record the source revision, installed revision, evidence and next check separately. Git preserves earlier states. Keep private captures, player details and machine logs out of the repo.
 
-## Work order · 2026-12-12
+## Details and 5.0 history
 
-**5.0 scope.** The local ad hoc signed app passed deep signature verification and offline payload checks with existing and absent profile paths. Verified the compiled grass icon catalog and bundled IPN hash. Installed via locked bundle swap on 2026-12-12. Both signatures and installed payload verified. Published [5.0](https://github.com/metalnakls/minecraft/releases/tag/rust-5.0) at `095514b4` with 22 mods. Pages feed `0d8a0410` verified live alongside the installer. Download SHA-256 `f88775fa6667d8aa1216b83770f9f6fea6462078df0142e1abaee98c66e82bcd` matches the signed manifest accepted by 4.0. Live gameplay and upgrade checks remain pending. Shift is first. Validate existing features. W moved all still-queued implementation to release 6. Do not hold 5.0 for those items.
+**5.0 scope.** The local ad hoc signed app passed deep signature verification and offline payload checks with existing and absent profile paths. Verified the compiled grass icon catalog and bundled IPN hash. Installed via locked bundle swap on 2026-12-12. Both signatures and installed payload verified. Published [5.0](https://github.com/metalnakls/minecraft/releases/tag/rust-5.0) at `095514b4` with 22 mods. Pages feed `0d8a0410` verified live alongside the installer. Download SHA-256 `f88775fa6667d8aa1216b83770f9f6fea6462078df0142e1abaee98c66e82bcd` matches the signed manifest accepted by 4.0. Live gameplay and upgrade checks remain pending. Shift is first. Validate existing features. Use the current priorities above. Do not hold 5.0 for those items.
 
-**Priority 1 · Shift on macOS.** Input owner. W reported crouching worked with Shift+Option but not reliably with Shift alone. The local Karabiner double-tap Caps Lock rule used lazy Shift. All four mappings now exclude Minecraft. Configuration validation and reload passed. The previous 4.0 lacked engine repair `40f88113d1`. Main `708857853d` includes it. Keep this open until physical input passes. Test Shift alone while still and moving, release, rapid repeats, Shift+Option, Command and focus changes. Cover hold and toggle modes without breaking double-tap sprint. Synthetic key input cannot establish Karabiner behavior.
+**5.0 verification · Shift on macOS.** Input owner. W reported crouching worked with Shift+Option but not reliably with Shift alone. The local Karabiner double-tap Caps Lock rule used lazy Shift. All four mappings now exclude Minecraft. Configuration validation and reload passed. The previous 4.0 lacked engine repair `40f88113d1`. Main `708857853d` includes it. Keep this open until physical input passes. Test Shift alone while still and moving, release, rapid repeats, Shift+Option, Command and focus changes. Cover hold and toggle modes without breaking double-tap sprint. Synthetic key input cannot establish Karabiner behavior.
 
-- **Single-click world launch · release 6.** MCUI Home should open a saved world with one click. Verify that selecting a world during startup or keyboard navigation never auto-launches it and adjacent actions remain independent.
+- **Single-click world launch · release 7.** MCUI Home should open a saved world with one click. Verify that selecting a world during startup or keyboard navigation never auto-launches it and adjacent actions remain independent.
 
-- **Quick Survival ↔ Creative switcher mod · release 6.** Queued 2026-12-12. Switch directly between the two modes when permitted. Verify singleplayer and multiplayer. Reflect the server-confirmed mode and handle denied requests.
+- **Quick Survival ↔ Creative switcher mod · backlog.** Queued 2026-12-12. Switch directly between the two modes when permitted. Verify singleplayer and multiplayer. Reflect the server-confirmed mode and handle denied requests.
 
 - **[Country Roads](https://www.curseforge.com/minecraft/mc-mods/country-roads) · release 6.** Client compatibility review · 2026-12-12. Fabric 26.3 beta.10 documents installation on both sides. Coordinate with the server owner before testing join, custom blocks and the Surveyor’s Stake item, particle preview and HUD. Leave Rust unchanged if server-only operation covers these. Otherwise report client scope and check permissions before porting. No deployment here.
 
@@ -28,7 +43,7 @@ This file owns the project queue. Update it in place at each handoff. Record the
   - 5.0 SDK and signed bundle verified with all 22 mods. Integration owner to verify live client and renderer behavior, missing and disabled provider fallback, live shader selection and persistence. Use the existing Metal settings page. Inventory remaining upstream settings and PTGI separately. 5.0 installed locally.
 - **Blocky water · implementation ready for 5.0 checks.** Renderer · 2026-12-12. `fe0f10b` smooths sky and block light at shared water corners. Launcher `a915d6bd` stages the two upload hooks. Continuity `bf75172` aligns the shared upload signatures. All five combined injections generated. Three corner tests passed. Upload helper type-checked with cached 4.0 metadata. `5f28ca7` limits broad sunset glints to grazing angles. Water rendered identically at a fixed clock and changed after one second offscreen. Live motion still needs comparison. Verify compilation with the final SDK and compare the cave pool in game. Keep 4.0 clear water and foam fixes.
 
-- **F3 and Diorama safe areas · release 6.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
+- **F3 and Diorama safe areas · backlog.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
 - **DHMaps block faces · release 6.** Reported on 4.0. In the orbit view some block sides look transparent on stepped hills near trees. The screenshot shows dark gaps and speckled faces. Reproduce at the same camera angle in 5.0. Compare terrain close to the player and distant tiles with shaders on and off. Check face culling against the orbit camera and distinguish missing geometry from shadow or texture artifacts. Keep the player and streaming origins unchanged.
 - **DHMaps sky · implemented.** Renderer · 2026-12-12. `a50a4cd` separates Daylight from Clear weather. Both default off and follow the world. Independent combinations and fade tested. Verify dawn and night with shaders on and off in 5.0.
 - **5.0 settings · source changes ready for validation.** Six pages wired including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
@@ -44,7 +59,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 | 1 | Input | Verify physical Shift without Option on the installed 5.0 client. See the acceptance steps above. |
 | 2 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra verified all 649 SDK files for `708857853d` and the executable arm64 client. All 21 native mods built with 80 hook injections after refreshing exporters and seven dependency locks. Both ride camera tests passed. IPN built and verified. Installed 5.0 and verified 4.0 in staging. |
 | 3 | Renderer | Check the standalone Metal mod, blocky water and distant shimmer on the same route in 5.0. |
-| 4 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are deferred to release 6. |
+| 4 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are deferred to release 7. |
 | 5 | Mod maintainers | Check six newly wired settings pages and Continuity. Further Sound Physics and RoadWeaver work remains deferred. |
 | 6 | Launcher | W and Lisa will verify the 5.0 update and Home interactions. |
 | 7 | Launcher icon | Done · 2026-12-12. Light is unchanged. Dark uses modern Cobblestone. Clear and Tinted use pixel reflections with no inner frame. Verified the compiled SVG layers and all six native previews on macOS 26 and 27. Installed catalog matches the 5.0 compiler output. |
@@ -60,7 +75,7 @@ Canceled by W on 2026-12-12. Build stopped before installation. Do not merge or 
 | Local Minecraft 5.0 | Installed engine `708857853d` and MCUI `cdb6771`. Verified 21 native mods plus IPN and the dynamic icon. | First launch and live Shift check pending. |
 | Previous Minecraft 4.0 | Signed app verified with engine `f19bcf059c`, launcher `5400add4`, MCUI `a93f6c1`. All 20 native libraries and IPN verified against the installed profile. | Test the latest Home and update states on screen. The public archive excludes local resource packs. |
 | Horizon | Main `708857853d` includes the upstream merge, Shift repair and standalone provider interface. Resumed SDK build passed deep verification. | SDK client verified against SHA-256 `b31700d3b45fd8cb7fcb6116b02a5496dcd6bda00d016949fbe0b9757eaf11e4` before signing. |
-| Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects and restrictions. Defer waypoint exchange to release 6. |
+| Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects and restrictions. Defer waypoint exchange to release 7. |
 | DHMaps | Independent Rust port `e544942` on branch `rust`. K opens the orbit map. | Check camera settings and return to gameplay. Keep Diorama and DHMaps as the only map mods. |
 
 ## 1. Distant terrain shimmer · high priority
@@ -74,7 +89,7 @@ The visible defect is flickering distant blocks while standing, panning or movin
 3. Trace DH input through `crates/horizon-client/src/lod_net.rs`, the terrain mesh and coverage in `crates/horizon-client-render/src/lod/`, then `gfx/lod.rs` and the Metal finishing passes. Review local changes `3a4934db1f` and `b8d5c19ea1`. Related upstream reports [7590](https://github.com/horizon-rust/horizon/issues/7590) and [4360](https://github.com/horizon-rust/horizon/issues/4360) concern water. Check their fixes before assigning the same cause to land.
 4. Accept when repeated paths show stable distant edges and transitions with no new holes, ghosting or near-terrain blur. Record p95 and p99 alongside the moving 60 FPS target.
 
-**Cold-load lag · release 6.** The first 542 frames including startup averaged 42.7 FPS with a 1.88 s maximum. The next 6,503 averaged 54.8 FPS. The player reported smooth play during that run. Another launch rebuilt 3,127 of the first 4,096 mesh requests versus 1,603 previously. The finished mesh cache measured 510 MiB against a 512 MiB cap. Eviction is a hypothesis. Compare two identical routes across restart, preserving the cache. Record hit rate, segment turnover, main-thread stalls, GPU passes and chunk generation separately. Living Horizon animation also ran in a smooth sample. Do not infer causation from sampling frequency.
+**Cold-load lag · release 7.** The first 542 frames including startup averaged 42.7 FPS with a 1.88 s maximum. The next 6,503 averaged 54.8 FPS. The player reported smooth play during that run. Another launch rebuilt 3,127 of the first 4,096 mesh requests versus 1,603 previously. The finished mesh cache measured 510 MiB against a 512 MiB cap. Eviction is a hypothesis. Compare two identical routes across restart, preserving the cache. Record hit rate, segment turnover, main-thread stalls, GPU passes and chunk generation separately. Living Horizon animation also ran in a smooth sample. Do not infer causation from sampling frequency.
 
 ## 2. Horizon update
 
@@ -113,11 +128,11 @@ Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/h
 ### Release 6 · remaining work
 
 - **Command-comma cursor.** Settings opens from gameplay with the cursor hidden. Escape explicitly releases capture. Verify entry and exit from gameplay, pause and Home.
-- **Deferred work.** Include server panoramas and icons, safe areas, missing DHMaps faces, cold-start lag, Unbound Third Person, remaining Continuity settings and the queued ports. Keep shader and map validation of existing 5.0 features separate.
+- Follow the current release order at the top.
 
-### Release 6 · shared waypoints · deferred
+### Release 7 · shared waypoints · deferred
 
-Keep waypoint sync, migration and the checks below out of 5.0. No automatic migration or server changes during this hold.
+Keep sync and migration out of 6.0. No automatic migration or server changes during this hold.
 
 - [ ] **Global waypoints by default.** DHMaps currently sends new pins to the local Diorama file and reads it on opening. Diorama separately renders server pins. Replace the split with one live world list from the server. Route normal create, move, rename and delete from either map through Diorama operator commands. No chat broadcast or manual Add step. Wait for server confirmation and handle collisions, rejected edits and reconnects. Both maps must refresh while open. Display markers on maps only. Never publish death markers.
 - [ ] **Existing pins.** The old local store identifies a server address but cannot distinguish worlds that reused it. Confirm the destination before migrating legacy regular pins. Preserve original values and prevent duplicate imports. The earlier Xaero chat parser remains a compatibility feature only.
@@ -137,7 +152,7 @@ Keep waypoint sync, migration and the checks below out of 5.0. No automatic migr
 | Registered, known wiring gap (1) | Continuity has four controls. Only Connected Textures drives the current mesh path. Wire emissive textures, custom layers and manual culling to the renderer. |
 | Wired in source · verify in game (6) | Dynamic Crosshair JSON5 and live reload, OrthoCamera JSON controls, Presence Footsteps gain and wet mix, DHMaps camera and distant fog options, Show My World capture and fade options, Sound Physics Remastered attenuation. Sound Physics remains low priority. |
 | Review ownership (2) | MCUI uses inline controls. RoadWeaver has server-owned datapack behavior and deferred feature gaps. Inventory these before adding client settings. |
-| Release 6 ports | BlockRunner including `blockrunner:block_speeds` on `minecraft:block` and server join, Viper Tree Feller, Veinminer. |
+| Ports | Veinminer in 6. Viper Tree Feller in 7. BlockRunner including `blockrunner:block_speeds` on `minecraft:block` and server join in backlog. |
 
 ## 5. Next integration and acceptance
 
