@@ -148,21 +148,13 @@ func start()throws {
         try handoff("game-launch",["--launcher"])
     }
     try mkdir(root)
-    let lock=open(root.appendingPathComponent(".mcr-lock").path,O_CREAT|O_RDWR|O_CLOEXEC,0o600)
-    guard lock>=0,flock(lock,LOCK_EX|LOCK_NB)==0 else{throw Failure("Minecraft setup is already running.")}
+    let lock=try acquireGameLock()
     defer{close(lock)}
-    guard let tag=text(res.appendingPathComponent("tag")) else{throw Failure("Missing release tag")}
+    guard let tag=text(res.appendingPathComponent("tag"))?.trimmingCharacters(in:.whitespacesAndNewlines) else{throw Failure("Missing release tag")}
     for sub in ["lod-mesh","player-skins","updates"] {
         try exclude(root.appendingPathComponent("cache/"+sub))
     }
     let online=env["MCR_DATA_DIR"]==nil && env["MCR_OFFLINE"]==nil
-    if online && env["MCR_UPDATED"]==nil {
-        try? installPending(tag)
-        if text(res.appendingPathComponent("tag")) != tag {
-            setenv("MCR_UPDATED","1",1)
-            try handoff("Minecraft",args)
-        }
-    }
     let name=try player()
     if env["MCR_RESOURCES_DIR"]==nil && !exists(root.appendingPathComponent("resources/horizon-resources.json")) {
         guard try run("/bin/bash",[res.appendingPathComponent("prepare.sh").path,bin.path,root.path])==0 else{
@@ -176,11 +168,26 @@ func start()throws {
     setenv("MCR_NATIVE_DIR",root.appendingPathComponent("native").path,1)
     try skins(name,online)
     if args==["--check-profile"] {print(name,ProcessInfo.processInfo.environment["HORIZON_OFFLINE_SKIN"] ?? "default");return}
+    unsetenv("MCR_UPDATE_DIR")
     if online {backgroundUpdates()}
+    unsetenv("MCR_UPDATE_FAILED")
+    try retainGameLock(lock)
     try handoff("game-launch",args)
 }
-if args.count==2 && args[0]=="--updates",let id=Int32(args[1]) {
-    try? watchUpdates(id)
+if args.first=="--updates" {
+    guard args.count==3,let parent=Int32(args[1]),parent>1,parent==getppid(),
+          let id=UUID(uuidString:args[2]),
+          let current=text(res.appendingPathComponent("tag"))?.trimmingCharacters(in:.whitespacesAndNewlines),
+          Release.valid(current) else{exit(1)}
+    let session=UpdateSession(id)
+    do {
+        try session.watch(parent,current)
+        try? fm.removeItem(at:session.dir)
+    } catch {
+        fputs("Minecraft update: \(error)\n",stderr)
+        try? session.publish("failed",error:error.localizedDescription)
+        exit(1)
+    }
     exit(0)
 }
 if args.count==2 && args[0]=="--verify-feed" {
