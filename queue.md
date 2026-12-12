@@ -4,12 +4,14 @@ Updated 2026-12-13 · launcher branch `rust`
 
 ## Release 6 · 2026-12-13
 
-1. Unbound Third Person first. Standalone client port using the saved Java camera preferences.
-2. Command-comma cursor capture in gameplay.
-3. Home server panorama persistence and higher resolution previews and server icons.
-4. Country Roads client compatibility for Fabric 26.3. No hosted changes.
-5. Veinminer in local worlds. Multiplayer must respect server support and rules.
-6. DHMaps missing faces, M to open DHMaps and K for Diorama. Local waypoint edit and delete. Review dimension switching.
+1. Unbound Third Person · priority. Local port c549221. Camera-relative steering, orbit, five presets, mount and flight handling, interaction alignment and zoom. Two SDK tests passed. Check movement, F5, collision, profile persistence and MCUI mount handoff in game. Transparent collision overrides and Java shortcut parity remain open.
+2. MCUI 7e75097 releases pointer capture when entering options from play. Check Command-comma, Escape and focus transitions.
+3. Show My World b8b0c07 captures 2048 × 1024 previews and seeds missing server captures during play. MCUI 9c17848 enlarges server images. Eight preview tests and six layout tests passed. Check quick disconnect, revisit and restart with two servers.
+4. Country Roads b50f484 with RoadWeaver fallback bec2867. Automatic Overworld generation and old-chunk survey. Skip lived-in chunks and detected construction. Test on a non-player world first. Verify local stake, road continuity and old-chunk performance. Fabric stake block entity and registry mapping remain unverified. No hosted changes.
+5. Veinminer 770f2db is server-only. Local Survival breaks automatically traverse connected matching ore with a suitable tool. Cap of 64 including the initial block. Three tests passed. Check durability, drops, claims and unmodified multiplayer.
+6. DHMaps 5c515da defaults to M. Diorama 7b24749 defaults to K. Click a local pin to open the existing editor with Save and Delete. Four projection and sky tests passed. Distant Horizons 344bb8b preserves opaque face flags. Compare the same hillside in game. The orbit camera uses only the loaded dimension. No cross-dimension preview.
+
+Integration owner · 2026-12-13. SDK 708857853d reused. The two subsets linked. Full 24-mod link pending. IPN receipt verified. Release selection test passed. Installed app remains 5.0.
 
 ## Release 7
 
@@ -31,7 +33,7 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 - **Quick Survival ↔ Creative switcher mod · backlog.** Queued 2026-12-12. Switch directly between the two modes when permitted. Verify singleplayer and multiplayer. Reflect the server-confirmed mode and handle denied requests.
 
-- **[Country Roads](https://www.curseforge.com/minecraft/mc-mods/country-roads) · release 6.** Client compatibility review · 2026-12-12. Fabric 26.3 beta.10 documents installation on both sides. Coordinate with the server owner before testing join, custom blocks and the Surveyor’s Stake item, particle preview and HUD. Leave Rust unchanged if server-only operation covers these. Otherwise report client scope and check permissions before porting. No deployment here.
+- **[Country Roads](https://www.curseforge.com/minecraft/mc-mods/country-roads) · release 6.** Independent Rust implementation using the MIT village planner. Fifteen SDK tests passed. Existing chunks use the same routes as generation. On load skip high inhabited time and survey for nearby construction. Natural materials alone cannot identify every build. Confirm a fresh generated road and an older chunk boundary before rollout.
 
 - **Server visuals on Home · release 6.** Increase panorama detail beyond the current 1024 × 512 capture and make the tiny server icons larger. Check source image limits and rendered size at Retina scale. Preserve existing previews and measure cache cost.
 
@@ -70,7 +72,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 
 Canceled by W on 2026-12-12. Build stopped before installation. Do not merge or ship the engine port `06dcf63f7f` or its 4.0 integration `3cdbe18634`. The app remains on `f19bcf059c`. No gameplay or offscreen tests ran. The detached upstream snapshot `c7fcc20588` contains 84 Metal sources and four profiles from GaelQuinta/minecraft-metal-shaders at `619ae935e1c373aa15c75af99b2416a9715eca03` for reference during standalone mod work.
 
-## What is running
+## Installed baseline
 
 | Component | State | Next check |
 | --- | --- | --- |
@@ -78,7 +80,7 @@ Canceled by W on 2026-12-12. Build stopped before installation. Do not merge or 
 | Previous Minecraft 4.0 | Signed app verified with engine `f19bcf059c`, launcher `5400add4`, MCUI `a93f6c1`. All 20 native libraries and IPN verified against the installed profile. | Test the latest Home and update states on screen. The public archive excludes local resource packs. |
 | Horizon | Main `708857853d` includes the upstream merge, Shift repair and standalone provider interface. Resumed SDK build passed deep verification. | SDK client verified against SHA-256 `b31700d3b45fd8cb7fcb6116b02a5496dcd6bda00d016949fbe0b9757eaf11e4` before signing. |
 | Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects and restrictions. Defer waypoint exchange to release 7. |
-| DHMaps | Independent Rust port `e544942` on branch `rust`. K opens the orbit map. | Check camera settings and return to gameplay. Keep Diorama and DHMaps as the only map mods. |
+| DHMaps | Independent Rust port `e544942` on branch `rust`. K opens the orbit map on 5.0. Release 6 uses M. | Check camera settings and return to gameplay. Keep Diorama and DHMaps as the only map mods. |
 
 ## 1. Distant terrain shimmer · high priority
 
@@ -121,13 +123,13 @@ Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/h
 | --- | --- |
 | Upstream | [Java reference](https://github.com/SunkenInTime/diorama/tree/8b46174ece10890c1ada4648cf5f45a35a00cc78) defines behavior and the server protocol. [Rust master](https://github.com/ikbenvlad/diorama-horizon/tree/84912962fa470f201907940059a751c739482181) already matches our upstream base. Java changes require a separate comparison. |
 | Integration | [Our Rust fork](https://github.com/metalnakls/diorama-horizon/tree/rust) lives in `mods/diorama/mixins/diorama/engine`. Follow `src/integration/runtime.rs` from connection, keyboard and packet hooks to `server.rs`, `share.rs`, the tile store and UI. |
-| Local behavior | Keep the working store from `97cfc4f`, 22 registered settings, M/J/U controls and multiplayer support. Keep death markers local. Regular multiplayer pins belong to the world. Review the incomplete DTL2 and context-menu drafts before adopting them. |
+| Local behavior | Keep the working store from `97cfc4f`, 22 registered settings, K/J/U defaults for 6 and multiplayer support. Keep death markers local. Regular multiplayer pins belong to the world. Review the incomplete DTL2 and context-menu drafts before adopting them. |
 
 - [ ] **Server state.** Compare `3566a1a`, `d84d373` and `bd37214`. Test join, dimension change, a second hello, delayed old packets and reconnect to another server. Ensure radar restrictions and remote players never leak across visits. Check version 2 packets against the Java server. Server policy owns distant player visibility.
 - [ ] **Remaining gaps.** Shared terrain requests, drawings, cave exploration masking and DH database import are incomplete. Track plugin overlays separately. Check whether each Java GPU baker or Waystones fix has an equivalent path here before porting it.
 - [ ] Run `cargo test --locked --lib` from `mods/diorama` with an excluded Cargo target. Test saved tiles, minimap zoom, dragging and reconnects in the packaged client. Verify settings after restart.
 
-### Release 6 · remaining work
+### Release 6 · live checks
 
 - **Command-comma cursor.** Settings opens from gameplay with the cursor hidden. Escape explicitly releases capture. Verify entry and exit from gameplay, pause and Home.
 - Follow the current release order at the top.
@@ -143,7 +145,7 @@ Keep sync and migration out of 6.0. No automatic migration or server changes dur
 ## 4. Mod and settings queue
 
 - **MCUI.** Riding camera `b0a9e95` switches to rear third person on mount and respects manual overrides. Two focused tests passed. Check boats and horses in game.
-- **Unbound Third Person · release 6.** Independent Rust port approved from Java 1.0.6. Local repository initialized on `rust`. Camera implementation pending.
+- **Unbound Third Person · release 6.** Xeonz 1.0.6 reference. See current port and acceptance checks at the top.
 - **Shader style reset.** Launcher `acaceb7` adds opt-in reset and restore. In-memory checks passed. Verify on a built launcher without changing performance preferences.
 
 **4.0 has 21 managed mods installed.** Validate the full 5.0 selection after packaging. A registered control can be inert. For each option compare upstream defaults, label, range and persistence. Change it in Options → Mods, check the owning feature immediately, restart and verify the override survives an update.
