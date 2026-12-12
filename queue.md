@@ -12,6 +12,8 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 **Priority 1 · Shift on macOS.** Input owner. W reported crouching worked with Shift+Option but not reliably with Shift alone. The local Karabiner double-tap Caps Lock rule used lazy Shift. All four mappings now exclude Minecraft. Configuration validation and reload passed. The installed 4.0 lacks engine repair `40f88113d1`. Main `708857853d` includes it. Keep this open until physical input passes. Test Shift alone while still and moving, release, rapid repeats, Shift+Option, Command and focus changes. Cover hold and toggle modes without breaking double-tap sprint. Synthetic key input cannot establish Karabiner behavior.
 
+- **[Country Roads](https://www.curseforge.com/minecraft/mc-mods/country-roads) · release 6.** Client compatibility review · 2026-12-12. Fabric 26.3 beta.10 documents installation on both sides. Coordinate with the server owner before testing join, custom blocks and the Surveyor’s Stake item, particle preview and HUD. Leave Rust unchanged if server-only operation covers these. Otherwise report client scope and check permissions before porting. No deployment here.
+
 - **Server visuals on Home · release 6.** Increase panorama detail beyond the current 1024 × 512 capture and make the tiny server icons larger. Check source image limits and rendered size at Retina scale. Preserve existing previews and measure cache cost.
 
 - **Show My World and MCUI · release 6.** A multiplayer server on Home keeps showing the default panorama. Trace capture on pause and disconnect through the cache write and server selection key. Verify the same preview after reopening Home and after restart. Compare two servers and a local world.
