@@ -11,11 +11,13 @@ Updated 2026-12-13 · launcher branch `rust`
 5. Veinminer 770f2db is server-only. Local Survival breaks automatically traverse connected matching ore with a suitable tool. Cap of 64 including the initial block. Three tests passed. Check durability, drops, claims and unmodified multiplayer.
 6. DHMaps 5c515da defaults to M. Diorama 7b24749 defaults to K. Click a local pin to open the existing editor with Save and Delete. Four projection and sky tests passed. Distant Horizons 344bb8b preserves opaque face flags. Compare the same hillside in game. The orbit camera uses only the loaded dimension. No cross-dimension preview.
 
-Integration owner · 2026-12-13. SDK 708857853d reused. The two subsets linked. Full 24-mod link pending. IPN receipt verified. Release selection test passed. Installed app remains 5.0.
+Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linked with 89 injections. IPN receipt verified. Signed local 6.0 stage passed existing and absent profile preflight with all 25 mods. 32 focused SDK tests plus six MCUI layout tests and the release selection test passed. Live checks above remain open. Installed and public version stays 5.0.
+
+**Server-side harvesting.** RightClickHarvest and JamLib requested from the server owner. Version confirmation pending. No client mod required on Play Hosting.
 
 ## Release 7
 
-Shared maps and world waypoints including migration review, Viper Tree Feller, single-click world launch and all other previously unassigned implementation and follow-up checks below. Keep death markers local. Identify the right-click crop replanting mod before planning a port.
+Shared maps and world waypoints including migration review, Viper Tree Feller, single-click world launch and all other previously unassigned implementation and follow-up checks below. Keep death markers local.
 
 ## Backlog · unscheduled
 
