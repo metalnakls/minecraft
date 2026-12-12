@@ -22,14 +22,14 @@ class Package(unittest.TestCase):
             dev.put(player/key, "")
         dev.put(player/"options.txt", "fullscreen:false\nlastServer:private\nguiScale:6\n")
         dev.put(player/"horizon-graphics.txt", "resolutionScale:80\noverlay:fps\nhdr:on\n")
-        dev.put(player/"horizon-mods.txt", "mod.mcui:false\nmod.personal:true\n")
+        dev.put(player/"horizon-mods.txt", "mod.mcui:false\nmod.personal:true\nmod.chunkmap:true\nmod.world_atlas:false\nmod.xaero_minimap:false\n")
         dev.put(player/"horizon-mods/personal.hmod", b"not managed")
         dev.put(player/"resourcepacks/Painted Pixels v6/pack.png", b"private")
         package.settings(player, defaults, package.MAPS | {"mcui"})
         self.assertEqual((defaults/"options.txt").read_text(), "guiScale:0\n")
         self.assertEqual((defaults/"horizon-graphics.txt").read_text(), "resolutionScale:50\noverlay:off\nhdr:auto\n")
         self.assertEqual(set((defaults/"horizon-mods.txt").read_text().splitlines()),
-                         {"mod.mcui:false","mod.xaero_minimap:false","mod.world_atlas:false","mod.chunkmap:false","mod.diorama:true","mod.dhmaps:true"})
+                         {"mod.mcui:false","mod.diorama:true","mod.dhmaps:true"})
         self.assertFalse((defaults/"horizon-mods/personal.hmod").exists())
         self.assertFalse((defaults/"resourcepacks").exists())
 

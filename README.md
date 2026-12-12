@@ -81,7 +81,7 @@ Use major.minor release tags only. A new Mac profile starts fullscreen. Battery 
 
 ## Local development
 
-Use one checkout per project. The default root is `~/mcr`, with the engine
+Use independent Git checkouts for concurrent engine work. Keep the active SDK checkout pinned. The default root is `~/mcr`, with the engine
 at `horizon/`, this branch at `minecraft/`, and an independent Git checkout
 under `mods/` for each port. The command `~/mcr/dev` points to this branch's
 `dev.py`. Use Python 3.11 or newer. The engine sources and Git directories
@@ -117,7 +117,7 @@ excluded from Time Machine. Leave build caches in place across sessions.
   mod. Mods touching the same game function also need coordinated dispatch
   in libhorizon_patch.dylib. The client executable stays fixed. Spatial GUI
   supplies its own panel entry point.
-- `./dev wasm world_atlas chunkmap ipn` rebuilds individual WebAssembly
+- `./dev wasm ipn` rebuilds individual WebAssembly
   packages in isolated workspaces with a shared compilation cache. Only
   generated staging manifests change. Each checkout keeps its original
   pin until it has been explicitly updated.
@@ -125,7 +125,7 @@ excluded from Time Machine. Leave build caches in place across sessions.
   default changes, omitted packages and repository separation without a game window.
 
 BetterF3, Mod Menu and the experimental Streams sampler stay outside the
-native selection. Local test maps are independent of release defaults.
+native selection. Diorama and DHMaps are the only local map mods. Saved maps and waypoints stay outside the package.
 Review permissions and distribution rights before selecting release inputs.
 The private Living Horizon checkout remains local.
 

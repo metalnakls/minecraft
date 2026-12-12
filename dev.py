@@ -37,10 +37,10 @@ PROJECTS = {
     "shulkerboxtooltip_sparticle": "shulkerboxtooltip", "skins_3d": "skins_3d",
     "not_enough_animations": "not_enough_animations", "mousetweaks": "mousetweaks/mousetweaks",
     "ambientsounds": "ambientsounds", "sound_physics_remastered": "sound_physics_remastered",
-    "roadweaver": "roadweaver/rust", "xaero_minimap": "xaero_minimap",
-    "world_atlas": "world_atlas/atlas", "chunkmap": "chunkmap", "ipn": "ipn",
+    "roadweaver": "roadweaver/rust",
+    "ipn": "ipn",
 }
-WASM = ("world_atlas", "chunkmap", "ipn")
+WASM = ("ipn",)
 CUSTOM_ENTRY = ("spatial_gui",)
 NATIVE = tuple(k for k in PROJECTS if k not in WASM)
 RUNTIME = "native-mods.json"
@@ -327,13 +327,6 @@ def wasm_tool():
     return tool
 
 
-def wasm_source(name, pin):
-    item = snapshot(name, pin)
-    if name == "world_atlas":
-        item["explore"] = source_digest(project(name)[0].parent / "atlas-explore")
-    return item
-
-
 def wasm_artifact(name, pin):
     """Validate a previous build before either skipping it or shipping it."""
     require(name in WASM, f"{name} is a native mod")
@@ -341,7 +334,7 @@ def wasm_artifact(name, pin):
     artifact, record = folder / f"{name}.hmod", folder / f"{name}.json"
     if not artifact.is_file() or not record.is_file() or artifact.is_symlink() or record.is_symlink():
         return None
-    expected = {"mod":wasm_source(name,pin), "sha256":sha(artifact), "horizon":pin, "rust":RUST}
+    expected = {"mod":snapshot(name,pin), "sha256":sha(artifact), "horizon":pin, "rust":RUST}
     return artifact if read(record) == expected else None
 
 
@@ -356,10 +349,8 @@ def wasm(names, pin, tool=None):
             continue
         if tool is None:
             tool = wasm_tool()
-        before = wasm_source(name, pin)
+        before = snapshot(name, pin)
         path, _ = project(name)
-        if name == "world_atlas":
-            stage_project(path.parent / "atlas-explore", stages / "atlas-explore")
         stage = stage_project(path, stages / name, wasm=True, pin=pin)
         if not (stage / "Cargo.lock").exists():
             clone(ENGINE / "Cargo.lock", stage / "Cargo.lock")
@@ -377,7 +368,7 @@ def wasm(names, pin, tool=None):
         report = json.loads(output(tool, "horizon-mod", "check", artifact, "--json", cwd=stage, env=env()))
         require(report["ok"] and report["report"]["id"] == name and report["report"]["wasm"],
                 f"Invalid WebAssembly package for {name}")
-        require(before == wasm_source(name, pin) and revision() == pin, "WebAssembly inputs changed during compilation")
+        require(before == snapshot(name, pin) and revision() == pin, "WebAssembly inputs changed during compilation")
         record = {"mod": before, "sha256": sha(artifact), "horizon": pin, "rust": RUST}
         put(target / f"{name}.json", json.dumps(record, indent=2) + "\n")
         print(artifact, record["sha256"])

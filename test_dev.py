@@ -70,7 +70,7 @@ class Workspace(unittest.TestCase):
             self.assertEqual(dev.native_product("dev","revision",["one"],"optimized","native-one")[0], record.parent)
 
     def test_aliases_and_independent_repositories(self):
-        self.assertEqual(dev.resolve(["chatheads", "chat_heads", "world_atlas"]), ["chat_heads", "world_atlas"])
+        self.assertEqual(dev.resolve(["chatheads", "chat_heads", "ipn"]), ["chat_heads", "ipn"])
         with self.assertRaises(RuntimeError):
             dev.resolve(["../../x"])
         self.assertEqual(len(dev.PROJECTS), len({project.split("/")[0] for project in dev.PROJECTS.values()}))
