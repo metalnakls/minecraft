@@ -2,11 +2,13 @@
 
 Updated 2026-12-12 · launcher branch `rust`
 
-**Start here.** Prioritize the Horizon update on main. Include the standalone Metal provider in the 5.0 engine rebuild. Use the engine integration below before choosing the final SDK pin. For the separate LOD investigation reproduce the shimmer on distant LOD and Distant Horizons (DH) chunks before changing the renderer. Then compare the same view after the Horizon sync. In parallel, port applicable Java Diorama fixes in its own repo. Keep the current playable app and working SDK available.
+**Start here.** Shift alone must crouch and release reliably without Option. This is the first 5.0 acceptance check. Keep the SDK build running on main. Preserve the working 4.0 installation.
 
 This file owns the project queue. Update it in place at each handoff. Record the source revision, installed revision, evidence and next check separately. Git preserves earlier states. Keep private captures, player details and machine logs out of the repo.
 
 ## Work order · 2026-12-12
+
+**Priority 1 · Shift on macOS.** Input owner. W reported crouching worked with Shift+Option but not reliably with Shift alone. The local Karabiner double-tap Caps Lock rule used lazy Shift. All four mappings now exclude Minecraft. Configuration validation and reload passed. The installed 4.0 lacks engine repair `40f88113d1`. Main `708857853d` includes it. Keep this open until physical input passes. Test Shift alone while still and moving, release, rapid repeats, Shift+Option, Command and focus changes. Cover hold and toggle modes without breaking double-tap sprint. Synthetic key input cannot establish Karabiner behavior.
 
 - **Server visuals on Home · queued.** Increase panorama detail beyond the current 1024 × 512 capture and make the tiny server icons larger. Check source image limits and rendered size at Retina scale. Preserve existing previews and measure cache cost.
 
@@ -20,7 +22,7 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 - **F3 and Diorama safe areas · queued.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
 - **DHMaps sky · implemented.** Renderer · 2026-12-12. `a50a4cd` separates Daylight from Clear weather. Both default off and follow the world. Independent combinations and fade tested. Verify dawn and night with shaders on and off in 5.0.
-- **5.0 settings · paused.** Wire six mod settings pages including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
+- **5.0 settings · source changes ready for validation.** Six pages wired including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
 
 **MCUI · 5.0** — Armor visibility implemented in `e61ee4d`. The 4.0 client sent the setting only to Horizon and integrated worlds. MCUI now sends changes on other servers using the skin customization byte. Verified Java 26.3 byte forwarding in server code. The native MCUI build and both armor tests passed. Check two clients on join, toggle and reconnect before release. Proxies that filter the high bit can prevent sync. 4.0 Pages and release downloads verified.
 
@@ -30,12 +32,13 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 
 | Priority | Owner | Status and next action |
 | --- | --- | --- |
-| 1 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra owns the resumed 5.0 SDK build for `708857853d`. Verify the complete SDK receipt before building mods. Keep the 4.0 install intact. |
-| 2 | Renderer | Open. Capture distant shimmer before the sync and compare the same route afterward. |
-| 3 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are deferred to release 6. |
-| 4 | Mod maintainers | Settings inventory complete. Fix the six gaps and verify Continuity. Sound Physics and RoadWeaver remain deferred. |
-| 5 | Launcher | Local install verified. Verify the 3.0 upgrade and Home interactions on screen. |
-| 6 | Launcher icon | Done · 2026-12-12. Light is unchanged. Dark uses modern Cobblestone. Clear and Tinted use pixel reflections with no inner frame. Verified the compiled SVG layers and all six native previews on macOS 26 and 27. Use on the next build. No new install or release. |
+| 1 | Input | Verify physical Shift without Option on the installed client and on 5.0. See the acceptance steps above. |
+| 2 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra owns the resumed 5.0 SDK build for `708857853d`. Verify the complete SDK receipt before building mods. Keep the 4.0 install intact. |
+| 3 | Renderer | Check the standalone Metal mod, blocky water and distant shimmer on the same route in 5.0. |
+| 4 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are deferred to release 6. |
+| 5 | Mod maintainers | Check six newly wired settings pages and Continuity. Further Sound Physics and RoadWeaver work remains deferred. |
+| 6 | Launcher | W and Lisa will verify the 5.0 update and Home interactions. |
+| 7 | Launcher icon | Done · 2026-12-12. Light is unchanged. Dark uses modern Cobblestone. Clear and Tinted use pixel reflections with no inner frame. Verified the compiled SVG layers and all six native previews on macOS 26 and 27. Use on the next build. No new install or release. |
 
 ## Metal shader port · 2026-12-12
 
@@ -107,19 +110,23 @@ Keep waypoint sync, migration and the checks below out of 5.0. No automatic migr
 
 ## 4. Mod and settings queue
 
-**21 managed mods installed.** The 13 with registration calls still need behavioral verification. A registered control can be inert. For each option compare upstream defaults, label, range and persistence. Change it in Options → Mods, check the owning feature immediately, restart and verify the override survives an update.
+- **MCUI.** Riding camera `b0a9e95` switches to rear third person on mount and respects manual overrides. Two focused tests passed. Check boats and horses in game.
+- **Unbound Third Person.** Independent Rust port approved from Java 1.0.6. Local repository initialized on `rust`. Camera implementation pending.
+- **Shader style reset.** Launcher `acaceb7` adds opt-in reset and restore. In-memory checks passed. Verify on a built launcher without changing performance preferences.
+
+**4.0 has 21 managed mods installed.** Validate the full 5.0 selection after packaging. A registered control can be inert. For each option compare upstream defaults, label, range and persistence. Change it in Options → Mods, check the owning feature immediately, restart and verify the override survives an update.
 
 | Status | Mods and open work |
 | --- | --- |
 | Registered, verify in game (12) | Diorama, Spatial GUI, Living Horizon, Distant Horizons, AppleSkin, Chat Heads, ShulkerBoxTooltip, 3D Skin Layers, Not Enough Animations, Mouse Tweaks, Inventory Profiles Next and AmbientSounds. AmbientSounds currently supplies cave and wind loops. Other recordings, air-pocket scanning, crossfades and pitch curves remain. |
 | Registered, known wiring gap (1) | Continuity has four controls. Only Connected Textures drives the current mesh path. Wire emissive textures, custom layers and manual culling to the renderer. |
-| Missing SDK controls (6) | Dynamic Crosshair JSON5 and live reload, OrthoCamera JSON controls, Presence Footsteps gain and wet mix, DHMaps camera and LOD options, Show My World capture and fade options, Sound Physics Remastered attenuation. Sound Physics remains low priority. |
+| Wired in source · verify in game (6) | Dynamic Crosshair JSON5 and live reload, OrthoCamera JSON controls, Presence Footsteps gain and wet mix, DHMaps camera and distant fog options, Show My World capture and fade options, Sound Physics Remastered attenuation. Sound Physics remains low priority. |
 | Review ownership (2) | MCUI uses inline controls. RoadWeaver has server-owned datapack behavior and deferred feature gaps. Inventory these before adding client settings. |
 | Queued ports | BlockRunner including `blockrunner:block_speeds` on `minecraft:block` and server join, Viper Tree Feller, Veinminer. |
 
 ## 5. Next integration and acceptance
 
-- [ ] Keep the running app, SDK and shader checkout intact during integration. Use the independent Shift checkout. Coordinate rendering changes with the shader owner. Preserve each mod as a separately replaceable library or WebAssembly package.
+- [ ] Keep the running app, SDK and shader checkout intact during integration. Use main with the merged Shift fix. Coordinate rendering changes with the shader owner. Preserve each mod as a separately replaceable library or WebAssembly package.
 - [ ] Run focused tests before building. For engine changes finalize one clean engine revision, check hook targets and update each native pin. Reuse the SDK and compiler caches. Follow [local development](README.md#local-development) for `./dev doctor`, `./dev sdk`, `./dev mods`, `./dev wasm` and packaging. Mod-only changes use the matching cached SDK.
 - [ ] Verify Home at 40% optical logo center and 60% row top, most recent entry selected, two actions to its left, dirt fallback, server counts, sticky LAN and both panorama directions. Check safe areas on all screens. Verify the update button through checking, available, downloading, verifying, ready and retry.
 - [ ] Verify the signed installed app, mod hashes and profile overrides. Record cold and warm runs with full LOD. Confirm new and existing player profiles before publishing. A source push does not release an app.
