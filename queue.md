@@ -12,6 +12,8 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 **Priority 1 · Shift on macOS.** Input owner. W reported crouching worked with Shift+Option but not reliably with Shift alone. The local Karabiner double-tap Caps Lock rule used lazy Shift. All four mappings now exclude Minecraft. Configuration validation and reload passed. The installed 4.0 lacks engine repair `40f88113d1`. Main `708857853d` includes it. Keep this open until physical input passes. Test Shift alone while still and moving, release, rapid repeats, Shift+Option, Command and focus changes. Cover hold and toggle modes without breaking double-tap sprint. Synthetic key input cannot establish Karabiner behavior.
 
+- **Quick Survival ↔ Creative switcher mod · release 6.** Queued 2026-12-12. Switch directly between the two modes when permitted. Verify singleplayer and multiplayer. Reflect the server-confirmed mode and handle denied requests.
+
 - **[Country Roads](https://www.curseforge.com/minecraft/mc-mods/country-roads) · release 6.** Client compatibility review · 2026-12-12. Fabric 26.3 beta.10 documents installation on both sides. Coordinate with the server owner before testing join, custom blocks and the Surveyor’s Stake item, particle preview and HUD. Leave Rust unchanged if server-only operation covers these. Otherwise report client scope and check permissions before porting. No deployment here.
 
 - **Server visuals on Home · release 6.** Increase panorama detail beyond the current 1024 × 512 capture and make the tiny server icons larger. Check source image limits and rendered size at Retina scale. Preserve existing previews and measure cache cost.
@@ -38,7 +40,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 | Priority | Owner | Status and next action |
 | --- | --- | --- |
 | 1 | Input | Verify physical Shift without Option on the installed client and on 5.0. See the acceptance steps above. |
-| 2 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra verified all 649 SDK files for `708857853d` and the executable arm64 client. The 21 native mods and IPN are building. Keep the 4.0 install intact. |
+| 2 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra verified all 649 SDK files for `708857853d` and the executable arm64 client. All 21 native mods built with 80 hook injections after refreshing exporters and seven dependency locks. Both ride camera tests passed. IPN is building. Keep the 4.0 install intact. |
 | 3 | Renderer | Check the standalone Metal mod, blocky water and distant shimmer on the same route in 5.0. |
 | 4 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are deferred to release 6. |
 | 5 | Mod maintainers | Check six newly wired settings pages and Continuity. Further Sound Physics and RoadWeaver work remains deferred. |
@@ -54,7 +56,7 @@ Canceled by W on 2026-12-12. Build stopped before installation. Do not merge or 
 | Component | State | Next check |
 | --- | --- | --- |
 | Local Minecraft 4.0 | Signed app verified with engine `f19bcf059c`, launcher `5400add4`, MCUI `a93f6c1`. All 20 native libraries and IPN verified against the installed profile. | Test the latest Home and update states on screen. The public archive excludes local resource packs. |
-| Horizon | Main `708857853d` includes the upstream merge, Shift repair and standalone provider interface. Resumed SDK build passed deep verification. | Check the packaged client against SHA-256 `b31700d3b45fd8cb7fcb6116b02a5496dcd6bda00d016949fbe0b9757eaf11e4` before signing. |
+| Horizon | Main `708857853d` includes the upstream merge, Shift repair and standalone provider interface. Resumed SDK build passed deep verification. | SDK client verified before signing against SHA-256 `b31700d3b45fd8cb7fcb6116b02a5496dcd6bda00d016949fbe0b9757eaf11e4` before signing. |
 | Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects and restrictions. Defer waypoint exchange to release 6. |
 | DHMaps | Independent Rust port `e544942` on branch `rust`. K opens the orbit map. | Check camera settings and return to gameplay. Keep Diorama and DHMaps as the only map mods. |
 
