@@ -10,3 +10,9 @@ Local macOS releases always use exactly two numeric components (`major.minor`), 
 ## Local workspace
 
 Read the [system guide](README.md#local-development) before updating the engine, native packages or launcher. Maintain the independent mod repositories and the SDK cache. Keep developer builds and test profiles isolated from players. Use the launcher for release checks and MCUI for their in-game controls.
+
+## Legacy Java integration
+
+Limit `minecraftmetalshaders` (`minecraft-metal-shaders`) to rendering. Keep menus and controls in `MCUI`. The launcher repository `metalnakls/minecraft` (`lan-installer/launcher-repo`) owns the runtime, launcher, general input, app identity, icons and Command or Command–Shift shortcuts.
+
+Keep mixins, builds, branches and PRs with the same owner. Verify behavior across integrations before moving any responsibility.
