@@ -2,7 +2,7 @@
 
 Updated 2026-12-12 · launcher branch `rust`
 
-**Start here.** Prioritize the Horizon update on main. The standalone Metal shader mod is next for the renderer owner. For the separate LOD investigation reproduce the shimmer on distant LOD and Distant Horizons (DH) chunks before changing the renderer. Then compare the same view after the Horizon sync. In parallel, port applicable Java Diorama fixes in its own repo. Keep the current playable app and working SDK available.
+**Start here.** Prioritize the Horizon update on main. Include the standalone Metal provider in the 4.1 engine rebuild. Coordinate the final SDK pin with the renderer owner before building. For the separate LOD investigation reproduce the shimmer on distant LOD and Distant Horizons (DH) chunks before changing the renderer. Then compare the same view after the Horizon sync. In parallel, port applicable Java Diorama fixes in its own repo. Keep the current playable app and working SDK available.
 
 This file owns the project queue. Update it in place at each handoff. Record the source revision, installed revision, evidence and next check separately. Git preserves earlier states. Keep private captures, player details and machine logs out of the repo.
 
@@ -12,7 +12,7 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 - **Show My World and MCUI · queued after Horizon.** A multiplayer server on Home keeps showing the default panorama. Trace capture on pause and disconnect through the cache write and server selection key. Verify the same preview after reopening Home and after restart. Compare two servers and a local world.
 
-- **Standalone Metal shader mod · next for rendering.** Renderer owner. Move the pinned MSL library, local corrections, settings and pass management into an independently replaceable mod. Horizon currently links `horizon-native-metal-bloom` directly. Its existing shader pack API handles WGSL. Keep a versioned interface for Metal targets, depth, history, terrain and HDR in the engine. Preserve player settings. Demonstrate a shader-only update with unchanged engine, SDK, unrelated mod binaries and hook library. No release authorized.
+- **Standalone Metal shader mod · 4.1 required.** Renderer owner. W wants the one-time engine change in the 4.1 rebuild. Do not start a separate rebuild or ship the old embedded renderer. Integrate the provider before finalizing the SDK and native pins. The mod lives on the rust branch of minecraftmetalshaders. Dynamic registration and offscreen Metal passed with an isolated contract library. Final engine revision and packaging work in progress.
 - **Blocky water · open.** Clear water and single-drop foam fixes already shipped in 4.0. Track blockiness separately from animation and distant terrain shimmer.
 
 - **F3 and Diorama safe areas · queued.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
