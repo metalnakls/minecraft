@@ -1,8 +1,8 @@
-# Minecraft 4 development queue
+# Minecraft 5 development queue
 
 Updated 2026-12-12 · launcher branch `rust`
 
-**Start here.** Prioritize the Horizon update on main. Include the standalone Metal provider in the 4.1 engine rebuild. Use the engine integration below before choosing the final SDK pin. For the separate LOD investigation reproduce the shimmer on distant LOD and Distant Horizons (DH) chunks before changing the renderer. Then compare the same view after the Horizon sync. In parallel, port applicable Java Diorama fixes in its own repo. Keep the current playable app and working SDK available.
+**Start here.** Prioritize the Horizon update on main. Include the standalone Metal provider in the 5.0 engine rebuild. Use the engine integration below before choosing the final SDK pin. For the separate LOD investigation reproduce the shimmer on distant LOD and Distant Horizons (DH) chunks before changing the renderer. Then compare the same view after the Horizon sync. In parallel, port applicable Java Diorama fixes in its own repo. Keep the current playable app and working SDK available.
 
 This file owns the project queue. Update it in place at each handoff. Record the source revision, installed revision, evidence and next check separately. Git preserves earlier states. Keep private captures, player details and machine logs out of the repo.
 
@@ -12,17 +12,17 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 - **Show My World and MCUI · queued after Horizon.** A multiplayer server on Home keeps showing the default panorama. Trace capture on pause and disconnect through the cache write and server selection key. Verify the same preview after reopening Home and after restart. Compare two servers and a local world.
 
-- **Standalone Metal shader mod · refactor complete · 4.1 validation pending.** Renderer owner · 2026-12-12. Interface `b5da47e0db` integrated on main through `708857853d`. Use the coordinated 4.1 SDK rebuild. Keep the canceled engine port excluded.
+- **Standalone Metal shader mod · refactor complete · 5.0 validation pending.** Renderer owner · 2026-12-12. Interface `b5da47e0db` integrated on main through `708857853d`. Use the coordinated 5.0 SDK rebuild. Keep the canceled engine port excluded.
   - Mod `metal_shaders` on `minecraftmetalshaders` branch `rust` at `5f28ca7` targets `708857853d`. It includes upstream snapshot `387fe19` plus separate integration and fixes. Launcher `90c54fcb` adds the custom native build, signed packaging and a path to rebuild only the mod when its inputs change. The new branch is local. No publication or installation.
   - Passed 8 unit and 10 offscreen GPU tests on the updated engine frame layout. 11 launcher and packaging tests passed. A native probe registered 71 options on 10 pages and rendered a sky LUT twice across a shader-only change. The probe used a separate contract library with cached 4.0 SDK dependencies. All 42 comparison files including the probe, contract, engine, SDK metadata, shared hook and other native libraries retained their hashes.
-  - 4.1 integration owner to verify the final client and renderer, the new SDK, all 21 native mods plus IPN, signed bundle, missing and disabled provider fallback, live shader selection and persistence. Use the existing Metal settings page. Inventory remaining upstream settings and PTGI separately. Keep the 4.0 app unchanged until 4.1.
-- **Blocky water · implementation ready for 4.1 checks.** Renderer · 2026-12-12. `fe0f10b` smooths sky and block light at shared water corners. Launcher `a915d6bd` stages the two upload hooks. Continuity `bf75172` aligns the shared upload signatures. All five combined injections generated. Three corner tests passed. Upload helper type-checked with cached 4.0 metadata. `5f28ca7` limits broad sunset glints to grazing angles. Water rendered identically at a fixed clock and changed after one second offscreen. Live motion still needs comparison. Verify compilation with the final SDK and compare the cave pool in game. Keep 4.0 clear water and foam fixes.
+  - 5.0 integration owner to verify the final client and renderer, the new SDK, all 21 native mods plus IPN, signed bundle, missing and disabled provider fallback, live shader selection and persistence. Use the existing Metal settings page. Inventory remaining upstream settings and PTGI separately. Keep the 4.0 app unchanged until 5.0.
+- **Blocky water · implementation ready for 5.0 checks.** Renderer · 2026-12-12. `fe0f10b` smooths sky and block light at shared water corners. Launcher `a915d6bd` stages the two upload hooks. Continuity `bf75172` aligns the shared upload signatures. All five combined injections generated. Three corner tests passed. Upload helper type-checked with cached 4.0 metadata. `5f28ca7` limits broad sunset glints to grazing angles. Water rendered identically at a fixed clock and changed after one second offscreen. Live motion still needs comparison. Verify compilation with the final SDK and compare the cave pool in game. Keep 4.0 clear water and foam fixes.
 
 - **F3 and Diorama safe areas · queued.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
-- **DHMaps sky · implemented.** Renderer · 2026-12-12. `a50a4cd` separates Daylight from Clear weather. Both default off and follow the world. Independent combinations and fade tested. Verify dawn and night with shaders on and off in 4.1.
-- **4.1 settings · active during SDK build.** Wire six mod settings pages including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
+- **DHMaps sky · implemented.** Renderer · 2026-12-12. `a50a4cd` separates Daylight from Clear weather. Both default off and follow the world. Independent combinations and fade tested. Verify dawn and night with shaders on and off in 5.0.
+- **5.0 settings · paused.** Wire six mod settings pages including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
 
-**MCUI · 4.1** — Armor visibility implemented in `e61ee4d`. The 4.0 client sent the setting only to Horizon and integrated worlds. MCUI now sends changes on other servers using the skin customization byte. Verified Java 26.3 byte forwarding in server code. The native MCUI build and both armor tests passed. Check two clients on join, toggle and reconnect before release. Proxies that filter the high bit can prevent sync. 4.0 Pages and release downloads verified.
+**MCUI · 5.0** — Armor visibility implemented in `e61ee4d`. The 4.0 client sent the setting only to Horizon and integrated worlds. MCUI now sends changes on other servers using the skin customization byte. Verified Java 26.3 byte forwarding in server code. The native MCUI build and both armor tests passed. Check two clients on join, toggle and reconnect before release. Proxies that filter the high bit can prevent sync. 4.0 Pages and release downloads verified.
 
 Published [4.0](https://github.com/metalnakls/minecraft/releases/tag/rust-4.0) from `7b778fa6`. The 3.0 archive had two native mods and one WebAssembly mod. The 4.0 download matched the signed feed and passed payload preflight for fresh and existing profiles. Verified 20 native mods plus IPN against all 21 public repositories. Release packaging rejects missing or unreviewed mods. The Pages feed in this revision selects 4.0. Check a fresh installation and the 3.0 upgrade in game when available.
 
@@ -30,7 +30,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 
 | Priority | Owner | Status and next action |
 | --- | --- | --- |
-| 1 | Engine | Merged on main. 284 input, sprint and renderer checks passed. SDK build started for `708857853d`. Verify mod hooks and packages. |
+| 1 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra owns the resumed 5.0 SDK build for `708857853d`. Verify the complete SDK receipt before building mods. Keep the 4.0 install intact. |
 | 2 | Renderer | Open. Capture distant shimmer before the sync and compare the same route afterward. |
 | 3 | Diorama | Rust base checked. Compare Java waypoint parsing and server session behavior next. |
 | 4 | Mod maintainers | Settings inventory complete. Fix the six gaps and verify Continuity. Sound Physics and RoadWeaver remain deferred. |
@@ -46,7 +46,7 @@ Canceled by W on 2026-12-12. Build stopped before installation. Do not merge or 
 | Component | State | Next check |
 | --- | --- | --- |
 | Local Minecraft 4.0 | Signed app verified with engine `f19bcf059c`, launcher `5400add4`, MCUI `a93f6c1`. All 20 native libraries and IPN verified against the installed profile. | Test the latest Home and update states on screen. The public archive excludes local resource packs. |
-| Horizon | Local engine contains startup audio work `83d687565b` and shader commits through `6361452b1d`. Upstream fetched only. | Integrate in the checkout containing Shift repair `40f88113d1`. Keep the separate shader checkout. |
+| Horizon | Main `708857853d` includes the upstream merge, Shift repair and standalone provider interface. SDK build interrupted during compilation and assigned to Terra for resumption. | Verify all SDK file hashes and the client executable. |
 | Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects, restrictions and waypoint exchange against a matching Java server. |
 | DHMaps | Independent Rust port `e544942` on branch `rust`. K opens the orbit map. | Check camera settings and return to gameplay. Keep Diorama and DHMaps as the only map mods. |
 
