@@ -185,7 +185,8 @@ def sdk(pin):
     stage = final.with_name(final.name + ".building")
     if not stage.exists():
         generated(TARGET / "prebuilt")
-        command(sys.executable, "-B", "tools/prebuilt_game.py", "build", stage, env=env())
+        command(sys.executable, "-B", Path(__file__).resolve().with_name("sdk_build.py"), pin, stage, env=env())
+    require(not git(ENGINE, "status", "--porcelain"), "Engine sources changed during SDK assembly")
     return complete_sdk(pin, stage)
 
 

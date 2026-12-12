@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import dev
+import sdk_build
 
 
 class Workspace(unittest.TestCase):
@@ -81,6 +82,17 @@ class Workspace(unittest.TestCase):
                 patch.object(dev,"command",side_effect=AssertionError("unexpected build")):
             with self.assertRaisesRegex(RuntimeError, "dev sdk"):
                 dev.build_native(["mcui"],"a"*40,"optimized")
+
+    def test_staging_tracks_the_checkout_across_fresh_source_copies(self):
+        source = dev.ENGINE / "tools/prebuilt_game.py"
+        import runpy
+        command = runpy.run_path(str(source))["STAGE_TOOL"]
+        fixed = sdk_build.staging_command(command, dev.ENGINE)
+        i = fixed.index("--manifest-path")
+        self.assertEqual(fixed[i+1],str(dev.ENGINE / "Cargo.toml"))
+        self.assertLess(i, fixed.index("--"))
+        self.assertEqual(fixed[:i] + fixed[i+2:],command)
+        self.assertIn("--locked",fixed)
 
     def test_a_single_mod_cannot_replace_the_full_inventory(self):
         with patch.object(dev,"DEV",self.root):

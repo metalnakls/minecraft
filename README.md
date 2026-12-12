@@ -91,7 +91,9 @@ excluded from Time Machine. Leave build caches in place across sessions.
 - `./dev sdk` uses Horizon's prebuilt builder once per engine commit, Rust
   version and host. It checks every artifact before promoting the new SDK.
   A changed or incomplete build never replaces a working cache. Commit the
-  engine before rebuilding and keep HEAD stable while it runs.
+  engine before rebuilding and keep HEAD stable while it runs. The staging
+  tool is built by Cargo from the clean checkout. It processes Horizon's
+  fresh source copy, so repeated staging keeps the tool's compiled inputs.
 - `./dev stage mcui` checks the mod's files and stages the minimal inputs.
   `./dev mods mcui` requires the matching cached SDK. It never starts an
   engine build or waits for an SDK build. Run `./dev sdk` explicitly after
