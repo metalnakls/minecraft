@@ -20,7 +20,7 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 - **F3 and Diorama safe areas · queued.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
 - **DHMaps time of day · queued.** Only daytime appears with shaders enabled. Check night and dawn with shaders on and off. The map sky hook currently blends time toward noon and suppresses weather.
-- **4.1 settings · paused for Horizon.** Wire six mod settings pages including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
+- **4.1 settings · active during SDK build.** Wire six mod settings pages including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
 
 **MCUI · 4.1** — Armor visibility implemented in `e61ee4d`. The 4.0 client sent the setting only to Horizon and integrated worlds. MCUI now sends changes on other servers using the skin customization byte. Verified Java 26.3 byte forwarding in server code. The native MCUI build and both armor tests passed. Check two clients on join, toggle and reconnect before release. Proxies that filter the high bit can prevent sync. 4.0 Pages and release downloads verified.
 
@@ -30,7 +30,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 
 | Priority | Owner | Status and next action |
 | --- | --- | --- |
-| 1 | Engine | All seven conflicts resolved in the main checkout. Input tests passed 231/231. Client and renderer checks pending. |
+| 1 | Engine | Merged on main. 284 input, sprint and renderer checks passed. SDK build started for `708857853d`. Verify mod hooks and packages. |
 | 2 | Renderer | Open. Capture distant shimmer before the sync and compare the same route afterward. |
 | 3 | Diorama | Rust base checked. Compare Java waypoint parsing and server session behavior next. |
 | 4 | Mod maintainers | Settings inventory complete. Fix the six gaps and verify Continuity. Sound Physics and RoadWeaver remain deferred. |
@@ -69,7 +69,7 @@ The visible defect is flickering distant blocks while standing, panning or movin
 | Integration | Engine checkout owns windowing, input, terrain, rendering and SDK hooks. Launcher owns build receipts, profile migration, signatures and updates. Each mod owns its code and SDK manifest. |
 | Local behavior | Preserve macOS fullscreen restoration, NotchFill, adaptive half-resolution world and Metal passes, native HUD, per-display HDR, refresh tracking, scroll scaling, Command-comma, Low Power Mode, preview transitions and separate native libraries. |
 
-**Merge in progress.** Main includes Shift repair `40f88113d1` and is integrating the 155 upstream commits through `7b5a79d98e`. All seven paths are resolved. Keep the existing SDK and separate shader build intact. Validate the merged client and renderer before advancing any mod pins.
+**Merged on main.** Included Shift `40f88113d1` and 156 upstream commits through `e42f66f356`. Resolved the seven files below. Integrated provider `b5da47e0db` and final shader menu checks in `708857853d`. The client check and all 284 focused tests passed. 21 native manifests pinned. Recheck Continuity, Dynamic Crosshair and Living Horizon against the new SDK. The 4.0 installation stays intact.
 
 | Conflict under the engine root | Preserve and test |
 | --- | --- |
@@ -80,6 +80,9 @@ The visible defect is flickering distant blocks while standing, panning or movin
 Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/horizon/pull/21231), [terrain allocations](https://github.com/horizon-rust/horizon/pull/21602), [shader bind groups](https://github.com/horizon-rust/horizon/pull/21949) and [single inventory shortcut dispatch](https://github.com/horizon-rust/horizon/pull/22067). The sampling cache and our finished meshes in `lod/finished.rs` have different owners. Measure each. Confirm Metal actually uses a changed rendering path before attributing gains to it.
 
 ## 3. Diorama update
+
+- **Diorama and DHMaps · queued.** WASD currently fails in both maps. Verify panning while focused without moving the player and restore normal input on close.
+- **Multiplayer · requested.** Show all server-reported players irrespective of team. Respect session restrictions. Check vertical and distance filters. Chat waypoint shares and operator pins exist. Automatic shared waypoint sync is still pending.
 
 | Layer | Owner and current boundary |
 | --- | --- |
