@@ -180,6 +180,7 @@ final class UpdateSession {
             return nil
         }
         version=String(latest.tag_name.dropFirst(5))
+        try publish("available")
         let base=try latest.manifestBase()
         for f in ["rust.txt","rust.sig"] { try fetch(base+f,f,512) }
         guard let release=Release(dir),release.tag==latest.tag_name,

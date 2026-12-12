@@ -13,7 +13,7 @@ An older release can supply its signed metadata via Pages. Future releases
 should attach rust.txt and rust.sig beside Minecraft-arm64.zip and keep Pages
 in sync for old installations. The initial installer trusts Pages over HTTPS.
 
-The MCUI mod receives a per-session status file in MCR_UPDATE_DIR. A click
+The MCUI mod receives a per-session status file in MCR_UPDATE_DIR. The worker reports checking, available, downloading and verifying before ready. A current version hides the control. A click
 on the ready button requests a clean shutdown. The worker checks that the
 game exited successfully, locks the profile, rechecks the signed bytes, swaps
 the app and starts the installed version. Failed checks can be retried from
