@@ -6,3 +6,7 @@ Keep player identities, saves and machine-specific data out of releases.
 Only explicitly approved public skin entries belong in docs/skins.
 Keep native mods separate from the game. Never publish without approval.
 Local macOS releases always use exactly two numeric components (`major.minor`), such as `1.2` and tag `rust-1.2`.
+
+## Local workspace
+
+Read the [system guide](README.md#local-development) before updating the engine, native packages or launcher. Maintain the independent mod repositories and the SDK cache. Keep developer builds and test profiles isolated from players. Use the launcher for release checks and MCUI for their in-game controls.

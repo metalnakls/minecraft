@@ -1,0 +1,528 @@
+#!/usr/bin/env python3
+"""The local arm64 workspace. Never releases or launches a game."""
+from __future__ import annotations
+
+import argparse
+from contextlib import contextmanager
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+ROOT = Path(os.getenv("MCR_WORKSPACE", Path.home() / "mcr")).resolve()
+ENGINE, REPOS, TARGET = ROOT / "horizon", ROOT / "mods", ROOT / "target"
+DEV, LAUNCH = TARGET / "dev", TARGET / "launcher"
+CLI = TARGET / "tools/Horizon.app/Contents/MacOS/horizon-launcher"
+HOST = "aarch64-apple-darwin"
+RUST = (ENGINE / "tools/ci/rust-version").read_text().strip()
+TOOLCHAIN = LAUNCH / "rust" / f"{RUST}-{HOST}" / "bin"
+FAST = TARGET / "fast"
+COMPANIONS = ("horizon-ctl", "horizon-prepare", "horizon-server", "horizon-wasm-std.wasm")
+PROJECTS = {
+    "spatial_gui": "spatial_gui", "living_horizon": "living_horizon",
+    "distant_horizons": "distant_horizons", "mcui": "mcui/rust",
+    "appleskin_hzn": "appleskin/native/appleskin", "chat_heads": "chatheads",
+    "continuity": "connected_textures", "dynamiccrosshair": "dynamiccrosshair",
+    "footstep_layers": "presencefootsteps", "orthocamera": "orthocamera",
+    "shulkerboxtooltip_sparticle": "shulkerboxtooltip", "skins_3d": "skins_3d",
+    "not_enough_animations": "not_enough_animations", "mousetweaks": "mousetweaks/mousetweaks",
+    "ambientsounds": "ambientsounds", "sound_physics_remastered": "sound_physics_remastered",
+    "roadweaver": "roadweaver/rust", "xaero_minimap": "xaero_minimap",
+    "world_atlas": "world_atlas/atlas", "chunkmap": "chunkmap", "ipn": "ipn",
+}
+WASM = ("world_atlas", "chunkmap", "ipn")
+CUSTOM_ENTRY = ("spatial_gui",)
+NATIVE = tuple(k for k in PROJECTS if k not in WASM)
+RUNTIME = "native-mods.json"
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def command(*args, cwd=ENGINE, env=None, capture=False, **kwargs):
+    result = subprocess.run(list(map(str, args)), cwd=cwd, env=env, check=True, text=True,
+                            stdout=subprocess.PIPE if capture else None, **kwargs)
+    return result.stdout.strip() if capture else None
+
+
+def output(*args, **kwargs):
+    return command(*args, capture=True, **kwargs)
+
+
+def git(repo, *args):
+    return output("git", "-C", repo, *args)
+
+
+def revision():
+    return git(ENGINE, "rev-parse", "HEAD")
+
+
+def sha(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def put(path, data):
+    if isinstance(data, str):
+        data = data.encode()
+    if path.is_file() and not path.is_symlink() and path.read_bytes() == data:
+        return
+    require(not path.is_symlink(), f"refusing linked output {path}")
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(data)
+    os.replace(tmp.name, path)
+
+
+def generated(path):
+    """Exclude a cache at its root before any program writes through it."""
+    require(not path.is_symlink(), f"refusing linked cache {path}")
+    path = path.resolve()
+    require(path == TARGET or path.is_relative_to(TARGET) or
+            path == ENGINE / ".local" or path.is_relative_to(ENGINE / ".local") or
+            path == ENGINE / "exporters", f"unexpected build directory {path}")
+    if not path.is_dir():
+        path.mkdir(parents=True)
+        command("tmutil", "addexclusion", path)
+    if not output("tmutil", "isexcluded", path).startswith("[Excluded]"):
+        command("tmutil", "addexclusion", path)
+        require(output("tmutil", "isexcluded", path).startswith("[Excluded]"),
+                f"could not exclude {path} from Time Machine")
+    return path
+
+
+@contextmanager
+def lock():
+    generated(TARGET)
+    generated(DEV)
+    with (DEV / "workspace.lock").open("a") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        yield
+
+
+def env(**kwargs):
+    settings = os.environ.copy()
+    for name in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC", "RUSTC_WRAPPER",
+                 "RUSTUP_TOOLCHAIN", "MCR_DATA_DIR", "MCR_NATIVE_DIR", "MCR_UPDATE_DIR"):
+        settings.pop(name, None)
+    settings.update(
+        PATH=f"{TOOLCHAIN}:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        CARGO_TARGET_DIR=str(TARGET), CARGO_BUILD_JOBS=os.getenv("MCR_JOBS", "2"),
+        CARGO_PROFILE_RELEASE_LTO="false", CARGO_PROFILE_RELEASE_CODEGEN_UNITS="16",
+        CARGO_PROFILE_DEV_DEBUG="0", CARGO_PROFILE_DEV_INCREMENTAL="false",
+        HORIZON_LAUNCHER_HOME=str(LAUNCH), HORIZON_LAUNCHER_NO_SELF_UPDATE="1",
+        HORIZON_HOME=str(DEV / "home"), HORIZON_NO_AUDIO="1",
+        XDG_CONFIG_HOME=str(DEV / "xdg-config"), XDG_DATA_HOME=str(DEV / "xdg-data"),
+        HORIZON_LAUNCHER_LOCATION_FILE=str(DEV / "location.json"),
+        HORIZON_LAUNCHER_TRASH=str(DEV / "trash"),
+        HORIZON_LAUNCHER_CLIPBOARD=str(DEV / "clipboard"),
+        HORIZON_LAUNCHER_DESKTOP=str(DEV / "desktop"),
+    )
+    settings.update({k: str(v) for k,v in kwargs.items()})
+    return settings
+
+
+def check_toolchain():
+    require((TOOLCHAIN / "rustc").is_file(), f"Missing project compiler at {TOOLCHAIN}")
+    lines = output(TOOLCHAIN / "rustc", "-vV", env=env()).splitlines()
+    require(f"host: {HOST}" in lines and f"release: {RUST}" in lines,
+            "The cached toolchain differs from the engine's Rust pin")
+    return lines
+
+
+def sdk_path(pin):
+    return TARGET / "sdk" / f"{pin}-{RUST}-{HOST}"
+
+
+def sdk_identity(path, pin, deep=False):
+    data = read(path / "horizon-prebuilt.json")
+    require((data["commit"], data["target"], data["side"], data["profile"]) ==
+            (pin, HOST, "client", "release"), f"Wrong SDK identity in {path}")
+    require(f"release: {RUST}" in data["rustc"].splitlines() and
+            "system-allocator" in data["game_features"], f"Wrong compiler or allocator in {path}")
+    require("bin/horizon-client" in data["files"] and (path / "bin/horizon-client").is_file(),
+            f"The SDK at {path} lacks the fixed client")
+    if deep:
+        for name, digest in data["files"].items():
+            file = path / name
+            require(file.resolve().is_relative_to(path.resolve()) and file.is_file()
+                    and sha(file) == digest, f"Bad SDK member {name}")
+    return data
+
+
+def complete_sdk(pin, stage):
+    final = sdk_path(pin)
+    require(not final.exists(), f"SDK already exists at {final}")
+    sdk_identity(stage, pin, deep=True)
+    require(revision() == pin, "Engine HEAD changed during the build. Do not select this SDK.")
+    stage.rename(final)
+    print("Verified", final)
+    return final
+
+
+def sdk(pin):
+    check_toolchain()
+    final = sdk_path(pin)
+    if final.exists():
+        sdk_identity(final, pin)
+        print("Reusing", final)
+        return final
+    require(not git(ENGINE, "status", "--porcelain", "--untracked-files=normal"),
+            "The SDK is built from committed engine sources. Commit or resolve engine edits first.")
+    generated(final.parent)
+    stage = final.with_name(final.name + ".building")
+    if not stage.exists():
+        generated(TARGET / "prebuilt")
+        command(sys.executable, "-B", "tools/prebuilt_game.py", "build", stage, env=env())
+    return complete_sdk(pin, stage)
+
+
+def project(mod):
+    folder = REPOS / PROJECTS[mod]
+    data = tomllib.loads((folder / "horizon-mod.toml").read_text())
+    require(data["id"] == mod, f"{folder} has unexpected mod id {data['id']}")
+    return folder, data
+
+
+def resolve(names):
+    by_repo = {path.split("/")[0]: name for name, path in PROJECTS.items()}
+    keys = [by_repo.get(name, name) for name in names]
+    unknown = set(keys) - PROJECTS.keys()
+    require(not unknown, f"Unknown mod(s): {', '.join(sorted(unknown))}")
+    return list(dict.fromkeys(keys))
+
+
+def snapshot(mod, pin, allow_dirty=True):
+    path, info = project(mod)
+    repo = Path(git(path, "rev-parse", "--show-toplevel"))
+    require(repo == (REPOS / PROJECTS[mod].split("/")[0]).resolve(),
+            f"{mod} must have its own checkout")
+    if not allow_dirty:
+        require(not git(repo, "status", "--porcelain"), f"Uncommitted {mod} changes")
+    if mod in NATIVE:
+        library = (ENGINE / "crates/horizon-mod-package/src/mixins_tool.rs").read_text()
+        mixins = re.search(r'pub const REV: &str = "([a-f0-9]+)";', library)
+        require(mixins and info["native"]["mixins"] == mixins[1], f"{mod} targets a different mixin compiler")
+        for group, field in [("module", "source"), ("mixin", "helper")]:
+            for entry in info["native"].get(group, ()):
+                helper = path / entry[field]
+                require(helper.is_file() and helper.resolve().is_relative_to(path.resolve()),
+                        f"{mod}: invalid {group} file {entry[field]}")
+        require(info["native"]["horizon"] == pin, f"{mod} targets {info['native']['horizon']}, engine is {pin}")
+    return {"id": mod, "version": info["version"], "revision": git(repo, "rev-parse", "HEAD"),
+            "source": source_digest(path)}
+
+
+def doctor(pin, deep=False):
+    print("engine", pin, git(ENGINE, "status", "--short", "--branch").splitlines()[0])
+    check_toolchain()
+    print(f"Rust {RUST} on {HOST}")
+    path = sdk_path(pin)
+    if path.is_dir():
+        sdk_identity(path, pin, deep)
+        print("SDK", path, "verified" if deep else "cached")
+    else:
+        print("SDK pending", path)
+    failures = []
+    for name in PROJECTS:
+        try:
+            item = snapshot(name, pin)
+            folder, info = project(name)
+            state = git(folder, "status", "--short", "--branch").splitlines()
+            kind = "wasm" if name in WASM else f"native {len(info['native'].get('mixin', []))} mixins"
+            print(f"{name:28} {item['version']:18} {item['revision'][:10]}  {kind}"
+                  + ("  local edits" if len(state) > 1 else ""))
+        except (OSError, KeyError, RuntimeError, subprocess.CalledProcessError) as e:
+            failures.append(f"{name}: {e}")
+    require(not failures, "\n".join(failures))
+
+
+def clone(source, dest):
+    require(source.is_file() and not source.is_symlink(), f"Missing regular file {source}")
+    require(not dest.is_symlink(), f"Linked output {dest}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists() and sha(source) == sha(dest):
+        return
+    with source.open("rb") as stream, tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as out:
+        shutil.copyfileobj(stream, out)
+    shutil.copymode(source, out.name)
+    os.replace(out.name, dest)
+
+
+# Never stage VCS metadata, binary releases, generated guest modules or private config.
+def sources(src):
+    for p in sorted(src.iterdir()):
+        if p.name in {"horizon-mod.toml", "Cargo.toml", "Cargo.lock", "icon.png", "NOTICE", "NOTICE.md",
+                      "README.md", "LICENSE", "COPYING.GPL", "LICENSE.GPL-3.0.txt", "LICENSE.LGPL-3.0.txt"}:
+            require(p.is_file() and not p.is_symlink(), f"Expected plain file: {p}")
+            yield p
+        elif p.name in {"src", "assets", "data", "shaders"}:
+            require(not p.is_symlink(), f"Refusing linked source: {p}")
+            for item in sorted(p.rglob("*")):
+                require(not item.is_symlink(), f"Refusing linked source: {item}")
+                if item.is_file() and not any(part.startswith(".") for part in item.relative_to(p).parts):
+                    yield item
+
+
+def source_digest(folder):
+    digest = hashlib.sha256()
+    for path in sources(folder):
+        digest.update(path.relative_to(folder).as_posix().encode() + b"\0")
+        digest.update(bytes.fromhex(sha(path)))
+    return digest.hexdigest()
+
+
+def stage_project(src, dest, *, wasm=False, pin=None):
+    """Synchronize this generated copy, preserving mtimes of unchanged build inputs."""
+    require(not dest.is_symlink() and (dest.resolve().is_relative_to(DEV) or
+            dest.resolve().is_relative_to(ENGINE / ".local/wasm")), "unexpected staging path")
+    dest.mkdir(parents=True, exist_ok=True)
+    wanted = set()
+    for p in sources(src):
+        rel = p.relative_to(src)
+        wanted.add(rel)
+        if wasm and rel.name == "Cargo.toml":
+            text = re.sub(r'^horizon-mod-api = .*$', 'horizon-mod-api = { path = "../../../crates/horizon-mod-api" }',
+                          p.read_text(), flags=re.M)
+            text = re.sub(r'^sdk = "[a-f0-9]{40}"$', f'sdk = "{pin}"', text, flags=re.M)
+            if "[workspace]" not in text:
+                text += "\n[workspace]\n"
+            put(dest / rel, text)
+        else:
+            clone(p, dest / rel)
+    for p in sources(dest):
+        if p.relative_to(dest) not in wanted and not (wasm and p.name == "Cargo.lock"):
+            p.unlink()
+    return dest
+
+
+def wasm_tool():
+    check_toolchain()
+    tool = FAST / "cargo-horizon-mod"
+    binary = FAST / "horizon-wasm-std.wasm"
+    cache = generated(DEV / "wasm")
+    command("cargo", "build", "--locked", "--profile", "fast", "-p", "cargo-horizon-mod", env=env())
+    key = hashlib.sha256((sha(tool) + output(TOOLCHAIN / "rustc", "-vV")).encode()).hexdigest()
+    marker = cache / ".std"
+    if not binary.is_file() or not marker.is_file() or marker.read_text() != key + " " + sha(binary):
+        command(tool, "horizon-mod", "wasm-std", binary, cwd=cache, env=env())
+        put(marker, key + " " + sha(binary))
+    return tool
+
+
+def wasm(names, pin, tool):
+    generated(ENGINE / ".local")
+    stages = generated(ENGINE / ".local/wasm")
+    cache = DEV / "wasm/target/horizon-mod"
+    for name in names:
+        require(name in WASM, f"{name} is a native mod")
+        path, _ = project(name)
+        if name == "world_atlas":
+            stage_project(path.parent / "atlas-explore", stages / "atlas-explore")
+        stage = stage_project(path, stages / name, wasm=True, pin=pin)
+        if not (stage / "Cargo.lock").exists():
+            clone(ENGINE / "Cargo.lock", stage / "Cargo.lock")
+        target = stage / "target/horizon-mod"
+        target.mkdir(parents=True, exist_ok=True)
+        # Keep each Cargo group's workspace at its physical path. Share only compiled outputs.
+        for key in ["horizon-wasm", "wasm32-unknown-unknown", "std-artifacts"]:
+            item = target / key
+            (cache / key).mkdir(parents=True, exist_ok=True)
+            if not item.is_symlink() and not item.exists():
+                item.symlink_to(cache / key, target_is_directory=True)
+            require(item.resolve() == (cache / key).resolve(), f"Unexpected cache at {item}")
+        command(tool, "horizon-mod", "build", "--wasm", cwd=stage, env=env())
+        artifact = target / f"{name}.hmod"
+        report = json.loads(output(tool, "horizon-mod", "check", artifact, "--json", cwd=stage, env=env()))
+        require(report["ok"] and report["report"]["id"] == name and report["report"]["wasm"],
+                f"Invalid WebAssembly package for {name}")
+        print(artifact, sha(artifact))
+
+
+
+def companions():
+    check_toolchain()
+    command("cargo", "build", "--locked", "--profile", "fast",
+            "-p", "horizon-client-lib", "-p", "horizon-prepare", "-p", "horizon-server",
+            "--bin", "horizon-ctl", "--bin", "horizon-prepare", "--bin", "horizon-server", env=env())
+    wasm_tool()
+    for name in COMPANIONS:
+        require((FAST / name).is_file(), f"Missing {name}")
+
+
+def base_version(pin, kit):
+    base = generated(DEV / "base")
+    program = base / "horizon-client"
+    clone(kit / "bin/horizon-client", program)
+    for name in COMPANIONS:
+        clone(FAST / name, base / name)
+    require((ENGINE / "exporters/manifest.json").is_file(), "Missing game exporters. Run dev prepare.")
+    signature = {name: sha(base / name) for name in ["horizon-client", *COMPANIONS]}
+    signature["manifest"] = sha(ENGINE / "exporters/manifest.json")
+    signature["revision"] = pin
+    stamp = base / "base.json"
+    if stamp.exists():
+        saved = read(stamp)
+        if saved["inputs"] == signature and (LAUNCH / "versions" / saved["version"] / ".installed").exists():
+            return saved["version"]
+    require(not git(ENGINE, "status", "--porcelain"), "Commit engine changes before installing the developer base.")
+    result = output(CLI, "--json", "developer-install", ENGINE, "--program", program, "--trust-unsigned",
+                    env=env(), cwd=DEV)
+    tag = json.loads(result)["version"]
+    require(tag.startswith("developer-") and (LAUNCH / "versions" / tag / ".installed").exists(),
+            f"Incomplete developer installation {tag}")
+    put(stamp, json.dumps({"inputs": signature, "version": tag}))
+    return tag
+
+
+def stage_native(names, pin):
+    # The native compiler accepts a group to resolve shared hooks. It produces
+    # a library per mod. Hand-written entry points use the same SDK directly.
+    selected = sorted(k for k in names if k not in CUSTOM_ENTRY)
+    stamp = hashlib.sha256("\n".join(selected).encode()).hexdigest()[:16]
+    folder = generated(DEV / "native" / stamp)
+    require({p.name for p in folder.iterdir()} <= set(selected),
+            f"Foreign files in {folder}, refusing to compile them")
+    for mod in selected:
+        snapshot(mod, pin)
+        stage_project(project(mod)[0], folder / mod)
+    return folder
+
+
+def custom_entry(mod, pin, kit, destination):
+    info = snapshot(mod, pin)
+    folder, _ = project(mod)
+    identity = f"{pin} {mod} {info['version']} {RUST}"
+    target = destination / (mod + ".dylib")
+    deps = kit / "deps"
+    def lib(name):
+        candidates = sorted(deps.glob(f"lib{name}-*.rmeta"))
+        dylib = deps / f"lib{name}.dylib"
+        if dylib.is_file():
+            return f"{name}={dylib}"
+        require(len(candidates) == 1, f"SDK lacks an unambiguous {name} dependency")
+        return f"{name}={candidates[0]}"
+    fingerprint = hashlib.sha256((identity + "".join(sha(p) for p in sources(folder))).encode()).hexdigest()
+    marker = destination / (mod + ".input")
+    if not (target.exists() and marker.is_file() and marker.read_text() == fingerprint + " " + sha(target)):
+        command("rustc", "--edition=2024", "-O", "-C", "prefer-dynamic", "-C", "rpath",
+                "--crate-name", mod, "--crate-type", "dylib", "-L", f"dependency={deps}",
+                "-L", f"dependency={kit/'host'}", "-L", f"native={kit/'native'}",
+                "--extern", lib("mod_api"), "--extern", lib("horizon_client_render"),
+                "--extern", lib("horizon_mod_host"), folder / "src/entry.rs", "-o", target,
+                env=env(NATIVE_ID=identity, CARGO_PKG_VERSION=info["version"]))
+        command("codesign", "--force", "--sign", "-", target)
+        put(marker, fingerprint + " " + sha(target))
+    return dict(file=target.name, sha256=sha(target), kind="mod", mod=mod, identity=identity)
+
+
+def native_product(base, pin, selected, profile):
+    for record in sorted((LAUNCH / "versions").glob("native-*/native-mods.json"),
+                         key=lambda p:p.stat().st_mtime_ns, reverse=True):
+        data = read(record)
+        if (data.get("base"), data.get("horizon"), data.get("profile"), data.get("target")) != (
+                base, pin, profile, "client"):
+            continue
+        if data.get("left_out") or {m["id"] for m in data["mods"]} != set(selected):
+            continue
+        require((record.parent / ".installed").is_file(), "Incomplete native build")
+        return record.parent, data
+    raise RuntimeError("The launcher produced no complete, matching mod set. Inspect its build report.")
+
+
+def build_native(names, pin, profile):
+    require(CLI.is_file(), f"Project launcher missing at {CLI}")
+    info = [snapshot(name, pin) for name in names]
+    folder = stage_native(names, pin)
+    kit = sdk(pin)
+    selected = [k for k in names if k not in CUSTOM_ENTRY]
+    out = generated(DEV / "products" / pin / profile)
+    if selected:
+        tag = base_version(pin, kit)
+        command(CLI, "native-build", folder, "--version", tag, "--profile", profile, "--trust-native-code",
+                cwd=DEV, env=env(HORIZON_LAUNCHER_DEVELOPER_SDK=kit))
+        compiled, data = native_product(tag, pin, selected, profile)
+        libraries = data["libraries"]
+        for row in libraries:
+            require(sha(compiled / row["file"]) == row["sha256"], f"Changed native output: {row['mod']}")
+    else:
+        compiled, libraries = None, []
+    for key in names:
+        if key in CUSTOM_ENTRY:
+            libraries.append(custom_entry(key, pin, kit, out))
+    require({r["mod"] for r in libraries if r["kind"] == "mod"} == set(names),
+            "Native library selection differs from requested mods")
+    require(info == [snapshot(name, pin) for name in names], "Mod inputs changed during compilation")
+    require(revision() == pin, "Engine changed during compilation")
+    result = {"sdk": str(kit), "compiled": str(compiled) if compiled else None,
+              "profile": profile, "horizon": pin, "rust": RUST, "mods": info, "libraries": libraries}
+    record = out / "products.json"
+    put(record, json.dumps(result, indent=2) + "\n")
+    print(record)
+
+
+def prepare():
+    """Compile the pinned exporters, reusing the game's verified import."""
+    generated(ENGINE / ".local")
+    generated(ENGINE / "exporters")
+    java = Path.home() / "Library/Application Support/tsmc.minecraft/runtime/java-runtime-epsilon/jre.bundle/Contents/Home"
+    require((FAST / "horizon-prepare").is_file(), "Run dev tools first")
+    settings = env(JAVA_TOOL_OPTIONS="-Djava.awt.headless=true -XX:ActiveProcessorCount=2")
+    if (java / "bin/javac").is_file():
+        settings["JAVA_HOME"] = str(java)
+    answer = output(FAST / "horizon-prepare", "compile-exporters", "--root", ENGINE, env=settings)
+    prepared = Path(answer.splitlines()[-1])
+    target = ENGINE / "exporters"
+    require(prepared == target or prepared.is_relative_to(ENGINE / ".local/exporters"),
+            f"Unexpected preparer output {prepared}")
+    if prepared != target:
+        for directory in ["server", "client"]:
+            for f in (prepared / directory).rglob("*"):
+                if f.is_file(): clone(f, target / f.relative_to(prepared))
+        clone(prepared / "manifest.json", target / "manifest.json")
+    require((target / "manifest.json").exists(), "Missing exporter receipt")
+    print(target)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("task", choices=("doctor", "sdk", "wasm", "tools", "mods", "stage", "prepare"))
+    parser.add_argument("names", nargs="*")
+    parser.add_argument("--deep", action="store_true", help="rehash the SDK")
+    args = parser.parse_args()
+    pin = revision()
+    if args.task == "doctor":
+        return doctor(pin, args.deep)
+    with lock():
+        if args.task == "sdk":
+            return sdk(pin)
+        if args.task == "prepare":
+            return prepare()
+        if args.task == "tools":
+            return companions()
+        if args.task == "wasm":
+            return wasm(resolve(args.names) or WASM, pin, wasm_tool())
+        names = resolve(args.names) or list(NATIVE)
+        require(all(name in NATIVE for name in names), "Use dev wasm for WebAssembly packages")
+        if args.task == "stage":
+            return print(stage_native(names, pin))
+        return build_native(names, pin, "optimized")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, KeyError, ValueError, RuntimeError, subprocess.CalledProcessError) as e:
+        sys.exit(f"mcr: {e}")

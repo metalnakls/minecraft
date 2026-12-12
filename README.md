@@ -59,3 +59,44 @@ Fresh Animations comes from the Java installation or the pinned Modrinth
 download. Painted Pixels is imported only from an existing installation.
 
 Use major.minor release tags only. A new Mac profile starts fullscreen. Battery Mode follows macOS Low Power Mode. HDR Auto requires XDR-class or reference headroom.
+
+
+## Local development
+
+Use one checkout per project. The default root is `~/mcr`, with the engine
+at `horizon/`, this branch at `minecraft/`, and an independent Git checkout
+under `mods/` for each port. The command `~/mcr/dev` points to this branch's
+`dev.py`. Use Python 3.11 or newer. The engine sources and Git directories
+remain backed up. Keep `target/`, `horizon/.local/` and generated exporters
+excluded from Time Machine. Leave build caches in place across sessions.
+
+- `./dev doctor` checks the compiler, repository roots, mod IDs, manifests,
+  helper sources and SDK pins. Add `--deep` for a full SDK content check.
+- `./dev tools` builds the companion tools and WebAssembly runtime with the
+  project compiler at `target/launcher/rust/<version>-aarch64-apple-darwin`.
+  It needs matching rust-src. The isolated Horizon launcher is under
+  `target/tools/Horizon.app`. No system Rust or launcher settings are changed.
+- `./dev prepare` validates the export bundle against the pinned Java import
+  in `horizon/.local/`. The initial import uses horizon-prepare with the
+  player's 26.3 client, manifest and matching server JAR.
+- `./dev sdk` uses Horizon's prebuilt builder once per engine commit, Rust
+  version and host. It checks every artifact before promoting the new SDK.
+  A changed or incomplete build never replaces a working cache. Commit the
+  engine before rebuilding and keep HEAD stable while it runs.
+- `./dev stage mcui` checks the mod's files and stages the minimal inputs.
+  `./dev mods mcui` builds that mod against the cached SDK. Omit the names
+  to build the full native set. The launcher emits one dynamic library per
+  mod. Mods touching the same game function also need coordinated dispatch
+  in libhorizon_patch.dylib. The client executable stays fixed. Spatial GUI
+  supplies its own panel entry point.
+- `./dev wasm world_atlas chunkmap ipn` rebuilds individual WebAssembly
+  packages in isolated workspaces with a shared compilation cache. Only
+  generated staging manifests change. Each checkout keeps its original
+  pin until it has been explicitly updated.
+- `python3 -B -m unittest test_dev` checks staging, cache integrity, omitted
+  packages and repository separation. These tests run without a game window.
+
+BetterF3, Mod Menu and the experimental Streams sampler stay outside the
+native selection. Local test maps are independent of release defaults.
+Review permissions and distribution rights before selecting release inputs.
+The private Living Horizon checkout remains local.
