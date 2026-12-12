@@ -119,6 +119,11 @@ func verifyPayload(_ bundle:URL,_ tag:String)throws {
     }
     let receipt=try JSONDecoder().decode(Receipt.self,from:Data(contentsOf:resources.appendingPathComponent("native-mods.json")))
     let native=defaults.appendingPathComponent("native")
+    let modIDs=receipt.libraries.filter{$0.kind != "patch"}.map(\.mod)
+    guard receipt.mods.sorted()==modIDs.sorted(), Set(modIDs).count==modIDs.count,
+        Set(receipt.libraries.map(\.file)).count==receipt.libraries.count else{
+        throw Failure("Native mod list differs from the included libraries")
+    }
     for library in receipt.libraries {
         guard !library.file.contains("/"), library.file.hasSuffix(".dylib"),
               !linked(native,library.file),
@@ -132,6 +137,8 @@ func verifyPayload(_ bundle:URL,_ tag:String)throws {
               exists(native.appendingPathComponent(path))
         else{throw Failure("Missing native mod")}
     }
+    let revision=text(resources.appendingPathComponent("profile-revision")) ?? tag
+    try syncProfile(defaults,root,tag+"-"+revision,checkOnly:true)
 }
 
 final class UpdateSession {

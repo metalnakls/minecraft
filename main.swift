@@ -36,7 +36,8 @@ func player()throws->String {
         guard let name=pairs(text(file) ?? "",":")["name"],validName(name) else{throw Failure("Check the name in horizon-player.txt.")}
         return name.lowercased()
     }
-    NSApp.activate(ignoringOtherApps:true)
+    guard !args.contains("--check-profile") else{throw Failure("Missing test profile username.")}
+    NSApplication.shared.activate(ignoringOtherApps:true)
     let prompt=NSAlert()
     prompt.messageText="What’s your Minecraft username?"
     prompt.informativeText="Use your exact Java username, including capital letters, to keep your offline inventory and position. Use 1–16 letters, numbers or underscores."
@@ -142,7 +143,15 @@ func handoff(_ file:String,_ arguments:[String]) throws -> Never {
     throw Failure(String(cString:strerror(errno)))
 }
 func start()throws {
-    if args.count==2 && args.first=="--install-at" {try replace(URL(fileURLWithPath:args[1]));return}
+    let installing=args.count==2 && args.first=="--install-at"
+    if args==["--verify-payload"] || installing {
+        guard let tag=text(res.appendingPathComponent("tag"))?.trimmingCharacters(in:.whitespacesAndNewlines),
+              Release.valid(tag) else{throw Failure("Invalid release tag")}
+        try verifyPayload(app,tag)
+        if installing {try replace(URL(fileURLWithPath:args[1]))}
+        else {print("Verified",tag)}
+        return
+    }
     if args.contains("--print-paths") || args.contains("--launcher"){try handoff("game-launch",args)}
     if args.isEmpty && !NSEvent.modifierFlags.intersection([.command,.option]).isEmpty {
         try handoff("game-launch",["--launcher"])
@@ -195,7 +204,7 @@ if args.count==2 && args[0]=="--verify-feed" {
     print(release.tag)
     exit(0)
 }
-_ = NSApplication.shared
+if args.isEmpty {_ = NSApplication.shared}
 do {try start()} catch {
     fputs(error.localizedDescription+"\n",stderr)
     if args.isEmpty {NSAlert(error:error).runModal()}

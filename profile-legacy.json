@@ -1,0 +1,14 @@
+{
+  "horizon-mods/world_atlas.hmod": "0dc32a8292aed60adb28edbe9c9000568f3c0d0919d525342849aa592680d5a3",
+  "horizon-mods/chunkmap.hmod": "dccaa7d8c8d716b781d9bd31bbe96e5f88b3e1cfe8251565bb6b6ae7ebd6a6ae",
+  "native/spatial_gui.dylib": "2d0e8a7ce95a937f65f2a66c0cf0a165d7d792a2c6e6d812759a072060b4d5ae",
+  "native/horizon-native-mods/spatial_gui/horizon-mod.toml": "f7b4ddb5e4413256bddf38cc4c71143489b4e679a18f79aeba9a03ecd441dcd2",
+  "native/horizon-native-mods/spatial_gui/Cargo.toml": "14fb31cefbee81683ddb052f1871e7434631eca528ab863e7a557192363bacc7",
+  "native/horizon-native-mods/spatial_gui/icon.png": "6476eedb98cb74f0358a218143177a507a985e33e5f35fbc3635e57377543a88",
+  "native/horizon-native-mods/spatial_gui/LICENSE": "b7616fd6008cd72d8e8b285b047b67d866ca476d5694a84d4b66683c45d27c17",
+  "native/horizon-native-mods/spatial_gui/src/lib.rs": "5c6567c793c4dcfedbbf5d0704cf7ddd93bd863556e040779c938e69e44104da",
+  "native/horizon-native-mods/spatial_gui/src/math.rs": "607b0402f2ed982414e748e28befd1aae3423552de15f703712d2a7044816053",
+  "native/horizon-native-mods/spatial_gui/src/transform.rs": "18f05d37886c22ced585e31be4ccc52b9613dc54a53023da67de08513171aa8d",
+  "native/horizon-native-mods/spatial_gui/src/entry.rs": "df2a70831423ba48102c4de0d5055b6e4f5f944411d6c3a1e5c6b3c38dab7312",
+  "native/horizon-native-mods/spatial_gui/assets/spatial_gui/lang/en_us.json": "8101e8ad9cbe5709b07b326592a288b661e8154f8af0987ee4d63c58e52de09e"
+}

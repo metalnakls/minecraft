@@ -48,22 +48,44 @@ func linked(_ root:URL,_ path:String)->Bool {
     return false
 }
 
-func syncProfile(_ source:URL,_ root:URL,_ tag:String)throws {
+// An older installer sometimes installed these files without listing them in
+// the receipt. Adopt only exact, known shipped bytes. All other edits stay local.
+private func legacyFiles(_ source:URL)throws->[String:String] {
+    let url=source.deletingLastPathComponent().appendingPathComponent("profile-legacy.json")
+    guard exists(url) else{return [:]}
+    return try JSONDecoder().decode([String:String].self,from:Data(contentsOf:url))
+}
+
+private func managedCode(_ path:String)->Bool {
+    path.hasPrefix("native/") && (path.hasSuffix(".dylib") ||
+        path.hasSuffix("/horizon-mod.toml") || path.hasSuffix("/.managed"))
+}
+
+func syncProfile(_ source:URL,_ root:URL,_ tag:String,checkOnly:Bool=false)throws {
     let receipt=root.appendingPathComponent(".mcr-release.json")
+    guard !linked(root,receipt.lastPathComponent) else{throw Failure("The release receipt is a link.")}
     let old = exists(receipt) ? try JSONDecoder().decode(Receipt.self,from:Data(contentsOf:receipt)) : Receipt()
     guard old.tag != tag else{return}
+    let legacy=try legacyFiles(source)
     var next=Receipt()
     next.tag=tag
     next.overrides=old.overrides
     let files=try fm.subpathsOfDirectory(atPath:source.path).filter{
         (try? source.appendingPathComponent($0).resourceValues(forKeys:[.isRegularFileKey]).isRegularFile)==true
     }
+    // Validate the entire merge before changing even one file. Keep large
+    // assets on disk until the corresponding operation actually runs.
+    var changes=[() throws -> Void]()
     for path in Set(files).union(old.files.keys).union(old.settings.keys).sorted() {
         if path.hasPrefix("resourcepacks/Painted Pixels v6/") || path.hasPrefix("resourcepacks/FreshAnimations_") {continue}
         let src=source.appendingPathComponent(path), dst=root.appendingPathComponent(path)
         // A local link is itself an override. Never write through linked packs.
         guard !path.hasPrefix("/"), !path.split(separator:"/").contains(".."),
-            !linked(root,path) else{continue}
+              !linked(source,path) else{throw Failure("Invalid defaults path: "+path)}
+        if linked(root,path) {
+            if managedCode(path) && exists(src){throw Failure("Linked native mod file: "+path)}
+            continue
+        }
         let config = !path.contains("/") && path.hasSuffix(".txt") || path.hasSuffix(".properties") && path.hasPrefix("config/") || path.hasPrefix("shaderpacks/.horizon-options/")
         if config {
             let sep:Character=path.contains("/") ? "=" : ":"
@@ -89,20 +111,33 @@ func syncProfile(_ source:URL,_ root:URL,_ tag:String)throws {
                     let key=String(line[..<i]);return result.removeValue(forKey:key).map{key+String(sep)+$0}
                 }
                 let extra=result.keys.sorted().map{$0+String(sep)+result[$0]!}
-                try put(Data(((lines+extra).joined(separator:"\n")+"\n").utf8),dst)
+                let data=Data(((lines+extra).joined(separator:"\n")+"\n").utf8)
+                changes.append {try put(data,dst)}
             }
         } else {
-            let bytes=exists(src) ? try Data(contentsOf:src) : nil
-            let new=bytes.map(digest)
+            let new=exists(src) ? try digest(Data(contentsOf:src,options:.mappedIfSafe)) : nil
             next.files[path]=new
-            if next.overrides.contains(path){continue}
-            let local=exists(dst) ? try digest(Data(contentsOf:dst)) : nil
+            let local=exists(dst) ? try digest(Data(contentsOf:dst,options:.mappedIfSafe)) : nil
+            let adopted=local != nil && old.files[path]==nil && legacy[path]==local
+            if adopted || (path.hasPrefix("native/") && local != nil &&
+                (local==old.files[path] || local==new)) {
+                next.overrides.remove(path)
+            }
             if local == new {continue}
-            if local != old.files[path]{next.overrides.insert(path);continue}
-            if let bytes=bytes { try put(bytes,dst) }
-            else if local != nil { try fm.removeItem(at:dst) }
+            if next.overrides.contains(path) || (!adopted && local != old.files[path]) {
+                if managedCode(path) && local != nil && new != nil {
+                    throw Failure("A modified native mod conflicts with this update: "+path)
+                }
+                next.overrides.insert(path)
+                continue
+            }
+            if new != nil {
+                changes.append {try put(Data(contentsOf:src,options:.mappedIfSafe),dst)}
+            } else if local != nil {changes.append {try fm.removeItem(at:dst)}}
         }
     }
+    if checkOnly{return}
+    for apply in changes {try apply()}
     try put(try JSONEncoder().encode(next),receipt)
 }
 

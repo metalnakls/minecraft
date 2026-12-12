@@ -6,14 +6,19 @@ Horizon 8c402229 plus the local changes through b47e79e7e1. Rust 2.1 uses the sa
 
 ## Launch and updates
 
-main.swift applies a previously verified release before starting the game.
-Updates.swift checks Pages once per 24 hours in a utility process that exits
-with the game. It validates rust.sig with Minecraft’s existing Ed25519
-public key and checks the GitHub archive digest before staging and again
-before installing. Offline play does not depend on the feed. The first
-installer trusts Pages over HTTPS. Bundle signatures remain ad hoc.
-Set MCR_SIGN_UPDATE to Sparkle's sign_update when packaging.
-Run Minecraft --verify-feed docs and check that modified manifests fail.
+On every online launch, Updates.swift checks stable two-component Rust tags
+on GitHub Releases. It verifies the Ed25519 signature on rust.txt, downloads
+the archive, then checks the digest, code signatures and native payload.
+An older release can supply its signed metadata via Pages. Future releases
+should attach rust.txt and rust.sig beside Minecraft-arm64.zip and keep Pages
+in sync for old installations. The initial installer trusts Pages over HTTPS.
+
+The MCUI mod receives a per-session status file in MCR_UPDATE_DIR. A click
+on the ready button requests a clean shutdown. The worker checks that the
+game exited successfully, locks the profile, rechecks the signed bytes, swaps
+the app and starts the installed version. Failed checks can be retried from
+the game. Closing the game normally leaves a verified download staged.
+No persistent agent is installed. Offline and isolated launches skip checks.
 
 The launcher asks for a missing username and imports Java resources once.
 Command or Option opens Horizon. Cache and staging exclusions use Foundation
@@ -21,7 +26,11 @@ on the named folder only. Never enumerate backup volumes inside the game.
 
 Profile.swift merges settings per key and content per file against the last
 release receipt. Changes to local files are overrides. A first import keeps
-existing values. Java saves are linked, never shipped. Never open the same
+existing values. The updater checks the merge before showing the update
+button and the installer repeats it before swapping the app. A local native
+code conflict stops the update. Exact previously shipped files omitted from
+the 3.0 receipt are identified by their hashes in `profile-legacy.json`.
+Java saves are linked, never shipped. Never open the same
 world concurrently. The public docs/skins/index.txt lists lowercase username,
 model and SHA-256. Both peers resolve the roster locally. Existing custom
 skins and authenticated textures take precedence.
