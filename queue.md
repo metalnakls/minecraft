@@ -1,0 +1,100 @@
+# Minecraft 4 development queue
+
+Updated 2026-12-12 · launcher branch `rust`
+
+**Start here.** Reproduce the shimmer on distant LOD and Distant Horizons (DH) chunks before changing the renderer. Then compare the same view after the Horizon sync. In parallel, port applicable Java Diorama fixes in its own repo. Keep the current playable app and working SDK available.
+
+This file owns the project queue. Update it in place at each handoff. Record the source revision, installed revision, evidence and next check separately. Git preserves earlier states. Keep private captures, player details and machine logs out of the repo.
+
+## Work order · 2026-12-12
+
+No active jobs or pending decisions. Follow the main checkout’s queue across worktrees. A plan alone grants no permission to change or publish anything.
+
+| Priority | Owner | Status and next action |
+| --- | --- | --- |
+| 1 | Renderer | Open. Capture distant shimmer before the sync and compare the same route afterward. |
+| 2 | Engine | Blocked on seven merge conflicts. Preserve the tested Shift repair and repeat input tests after integration. |
+| 3 | Diorama | Rust base checked. Compare Java waypoint parsing and server session behavior next. |
+| 4 | Mod maintainers | Settings inventory complete. Fix the six gaps and verify Continuity. Sound Physics and RoadWeaver remain deferred. |
+| 5 | Launcher | Local install verified. Check the update flow and Home interactions before a release. |
+
+## What is running
+
+| Component | State | Next check |
+| --- | --- | --- |
+| Local Minecraft 4.0 | Signed app verified with engine `f19bcf059c`, launcher `5400add4`, MCUI `a93f6c1`. All 20 native libraries and IPN verified against the installed profile. | Test the latest Home and update states on screen. Public feed still points to 3.0 at review. |
+| Horizon | Local engine contains startup audio work `83d687565b` and shader commits through `6361452b1d`. Upstream fetched only. | Integrate in the checkout containing Shift repair `40f88113d1`. Keep the separate shader checkout. |
+| Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects, restrictions and waypoint exchange against a matching Java server. |
+| DHMaps | Independent Rust port `e544942` on private branch `rust`. K opens the orbit map. | Check camera settings and return to gameplay. Keep Diorama and DHMaps as the only map mods. |
+
+## 1. Distant terrain shimmer · high priority
+
+The visible defect is flickering distant blocks while standing, panning or moving. Near-block softness, map tiles and water animation are separate reports. Anti-aliasing did not eliminate it. Keep full LOD, shaders, the configured render scale, native HUD and TAA off in the player profile.
+
+1. Capture the same ridge, camera, time and render distance while stationary, slowly rotating, then crossing a detail boundary. Record short sequences, frame times and visible tile changes. One still cannot establish temporal stability.
+2. In an isolated test profile compare local far terrain with DH server terrain, then the same geometry with shaders off. Check rock and grass edges separately from water. If only a tile swap flashes, follow coverage and seam ownership. If fixed geometry still sparkles, compare depth bias, mip selection, shadows and the Metal resolve at the same camera pose.
+3. Trace DH input through `crates/horizon-client/src/lod_net.rs`, the terrain mesh and coverage in `crates/horizon-client-render/src/lod/`, then `gfx/lod.rs` and the Metal finishing passes. Review local changes `3a4934db1f` and `b8d5c19ea1`. Related upstream reports [7590](https://github.com/horizon-rust/horizon/issues/7590) and [4360](https://github.com/horizon-rust/horizon/issues/4360) concern water. Check their fixes before assigning the same cause to land.
+4. Accept when repeated paths show stable distant edges and transitions with no new holes, ghosting or near-terrain blur. Record p95 and p99 alongside the moving 60 FPS target.
+
+**Cold-load lag remains open.** The first 542 frames including startup averaged 42.7 FPS with a 1.88 s maximum. The next 6,503 averaged 54.8 FPS. The player reported smooth play during that run. Another launch rebuilt 3,127 of the first 4,096 mesh requests versus 1,603 previously. The finished mesh cache measured 510 MiB against a 512 MiB cap. Eviction is a hypothesis. Compare two identical routes across restart, preserving the cache. Record hit rate, segment turnover, main-thread stalls, GPU passes and chunk generation separately. Living Horizon animation also ran in a smooth sample. Do not infer causation from sampling frequency.
+
+## 2. Horizon update
+
+| Layer | Owner and current boundary |
+| --- | --- |
+| Upstream | [horizon-rust/horizon](https://github.com/horizon-rust/horizon/compare/d89cc79506...8e1dd44003) main moved from `d89cc79506` to `8e1dd44003`. At review, 150 upstream commits touched 902 paths. |
+| Integration | Engine checkout owns windowing, input, terrain, rendering and SDK hooks. Launcher owns build receipts, profile migration, signatures and updates. Each mod owns its code and SDK manifest. |
+| Local behavior | Preserve macOS fullscreen restoration, NotchFill, adaptive half-resolution world and Metal passes, native HUD, per-display HDR, refresh tracking, scroll scaling, Command-comma, Low Power Mode, preview transitions and separate native libraries. |
+
+**Merge is pending.** The isolated Shift checkout has 203 local commits beyond the common base. A read-only merge preview found seven conflicting files. No conflict resolution has been applied. Recheck live heads before editing. From the workspace root use:
+
+```sh
+git -C horizon worktree list
+git -C horizon fetch --no-tags --no-recurse-submodules origin refs/heads/main:refs/remotes/origin/main
+git -C horizon rev-list --left-right --count 40f88113d1...origin/main
+git -C horizon merge-tree --write-tree --name-only 40f88113d1 origin/main
+```
+
+| Conflict under the engine root | Preserve and test |
+| --- | --- |
+| `Cargo.lock` | Resolve from the merged manifests with pinned tooling. Inspect dependency deltas. |
+| `crates/horizon-client-render/src/gfx.rs`, `gfx/surface_setup.rs`, `gfx/world_post.rs`, `shader_ui.rs` under the same source root | Trace surface format through HDR changes, shader selection, scaled world and final HUD composition. Test switching displays and disabling HDR. |
+| `crates/horizon-client/src/game.rs` and `crates/horizon-client/src/sprint.rs` | Check movement, controller ownership, focus, shortcuts and menu transitions. Test missed Shift press and release with hold and toggle modes. |
+
+Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/horizon/pull/21231), [terrain allocations](https://github.com/horizon-rust/horizon/pull/21602), [shader bind groups](https://github.com/horizon-rust/horizon/pull/21949) and [single inventory shortcut dispatch](https://github.com/horizon-rust/horizon/pull/22067). The sampling cache and our finished meshes in `lod/finished.rs` have different owners. Measure each. Confirm Metal actually uses a changed rendering path before attributing gains to it.
+
+## 3. Diorama update
+
+| Layer | Owner and current boundary |
+| --- | --- |
+| Upstream | [Java reference](https://github.com/SunkenInTime/diorama/tree/8b46174ece10890c1ada4648cf5f45a35a00cc78) defines behavior and the server protocol. [Rust master](https://github.com/ikbenvlad/diorama-horizon/tree/84912962fa470f201907940059a751c739482181) already matches our upstream base. Java changes require a separate comparison. |
+| Integration | [Our Rust fork](https://github.com/metalnakls/diorama-horizon/tree/rust) lives in `mods/diorama/mixins/diorama/engine`. Follow `src/integration/runtime.rs` from connection, keyboard and packet hooks to `server.rs`, `share.rs`, the tile store and UI. |
+| Local behavior | Keep the working store from `97cfc4f`, 22 registered settings, M/J/U controls and multiplayer support. Preserve local waypoints separately from operator pins. Review the incomplete DTL2 and context-menu drafts before adopting them. |
+
+- [ ] **Waypoint sharing.** Rust currently recognizes Xaero chat shares. Compare [Java WaypointShare](https://github.com/SunkenInTime/diorama/blob/8b46174ece10890c1ada4648cf5f45a35a00cc78/src/main/java/dev/diorama/waypoint/WaypointShare.java) and commits `bc99ff9`, `afbd76b`, `f21ef4d`. Test quoted names, brackets, negative coordinates, malformed quotes and long numbers. Verify one Add action and no accidental chat edits. Java mixin [543](https://github.com/SunkenInTime/diorama/pull/543) is a compatibility reference for the Rust hook.
+- [ ] **Server state.** Compare `3566a1a`, `d84d373` and `bd37214`. Test join, dimension change, a second hello, delayed old packets and reconnect to another server. Ensure radar restrictions and remote players never leak across visits. Check version 2 packets against the Java server. Server policy owns distant player visibility.
+- [ ] **Remaining gaps.** Shared terrain requests, drawings, cave exploration masking and DH database import are incomplete. Track plugin overlays separately. Check whether each Java GPU baker or Waystones fix has an equivalent path here before porting it.
+- [ ] Run `cargo test --locked --lib` from `mods/diorama` with an excluded Cargo target. Test saved tiles, minimap zoom, dragging and reconnects in the packaged client. Verify settings after restart.
+
+## 4. Mod and settings queue
+
+**21 managed mods installed.** The 13 with registration calls still need behavioral verification. A registered control can be inert. For each option compare upstream defaults, label, range and persistence. Change it in Options → Mods, check the owning feature immediately, restart and verify the override survives an update.
+
+| Status | Mods and open work |
+| --- | --- |
+| Registered, verify in game (12) | Diorama, Spatial GUI, Living Horizon, Distant Horizons, AppleSkin, Chat Heads, ShulkerBoxTooltip, 3D Skin Layers, Not Enough Animations, Mouse Tweaks, Inventory Profiles Next and AmbientSounds. AmbientSounds currently supplies cave and wind loops. Other recordings, air-pocket scanning, crossfades and pitch curves remain. |
+| Registered, known wiring gap (1) | Continuity has four controls. Only Connected Textures drives the current mesh path. Wire emissive textures, custom layers and manual culling to the renderer. |
+| Missing SDK controls (6) | Dynamic Crosshair JSON5 and live reload, OrthoCamera JSON controls, Presence Footsteps gain and wet mix, DHMaps camera and LOD options, Show My World capture and fade options, Sound Physics Remastered attenuation. Sound Physics remains low priority. |
+| Review ownership (2) | MCUI uses inline controls. RoadWeaver has server-owned datapack behavior and deferred feature gaps. Inventory these before adding client settings. |
+| Queued ports | BlockRunner including `blockrunner:block_speeds` on `minecraft:block` and server join, Viper Tree Feller, Veinminer. |
+
+## 5. Next integration and acceptance
+
+- [ ] Keep the running app, SDK and shader checkout intact during integration. Use the independent Shift checkout. Coordinate rendering changes with the shader owner. Preserve each mod as a separately replaceable library or WebAssembly package.
+- [ ] Run focused tests before building. For engine changes finalize one clean engine revision, check hook targets and update each native pin. Reuse the SDK and compiler caches. Follow [local development](README.md#local-development) for `./dev doctor`, `./dev sdk`, `./dev mods`, `./dev wasm` and packaging. Mod-only changes use the matching cached SDK.
+- [ ] Verify Home at 40% optical logo center and 60% row top, most recent entry selected, two actions to its left, dirt fallback, server counts, sticky LAN and both panorama directions. Check safe areas on all screens. Verify the update button through checking, available, downloading, verifying, ready and retry.
+- [ ] Verify the signed installed app, mod hashes and profile overrides. Record cold and warm runs with full LOD. Confirm new and existing player profiles before publishing. A source push does not release an app.
+
+## Ideas
+
+- Evaluate a larger finished-mesh cache only if a controlled restart comparison confirms eviction. Keep current defaults during diagnosis.

@@ -1,4 +1,6 @@
 Develop MCR Rust on this branch. The Java launcher is legacy.
+
+Read [queue.md](queue.md) before resuming MCR work. Keep it as the single development tracker. Update affected entries after changes, checks and installs.
 Read README.md before changing launch, packaging, defaults or Pages.
 Read the icon section of README.md before changing the app icon.
 Exclude scratch and caches from Time Machine before populating them.
