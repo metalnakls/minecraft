@@ -2,13 +2,13 @@
 
 Updated 2026-12-12 · launcher branch `rust`
 
-**Start here.** Shift alone must crouch and release reliably without Option. This is the first 5.0 acceptance check. The main SDK is verified. Finish the mods and signed bundle. Preserve the working 4.0 installation.
+**Start here.** Shift alone must crouch and release reliably without Option. This is the first 5.0 acceptance check. 5.0 is ready for local installation approval. Preserve the working 4.0 installation.
 
 This file owns the project queue. Update it in place at each handoff. Record the source revision, installed revision, evidence and next check separately. Git preserves earlier states. Keep private captures, player details and machine logs out of the repo.
 
 ## Work order · 2026-12-12
 
-**5.0 scope.** With the SDK verified, rebuild the implemented mods and stage a signed app for installation approval. Shift is first. Validate existing features. W moved all still-queued implementation to release 6. Do not hold 5.0 for those items.
+**5.0 scope.** The local ad hoc signed app passed deep signature verification and offline payload checks with existing and absent profile paths. Verified the compiled grass icon catalog and bundled IPN hash. No install or publication. Shift is first. Validate existing features. W moved all still-queued implementation to release 6. Do not hold 5.0 for those items.
 
 **Priority 1 · Shift on macOS.** Input owner. W reported crouching worked with Shift+Option but not reliably with Shift alone. The local Karabiner double-tap Caps Lock rule used lazy Shift. All four mappings now exclude Minecraft. Configuration validation and reload passed. The installed 4.0 lacks engine repair `40f88113d1`. Main `708857853d` includes it. Keep this open until physical input passes. Test Shift alone while still and moving, release, rapid repeats, Shift+Option, Command and focus changes. Cover hold and toggle modes without breaking double-tap sprint. Synthetic key input cannot establish Karabiner behavior.
 
@@ -23,7 +23,7 @@ This file owns the project queue. Update it in place at each handoff. Record the
 - **Standalone Metal shader mod · refactor complete · 5.0 validation pending.** Renderer owner · 2026-12-12. Interface `b5da47e0db` integrated on main through `708857853d`. Use the coordinated 5.0 SDK rebuild. Keep the canceled engine port excluded.
   - Mod `metal_shaders` on `minecraftmetalshaders` branch `rust` at `5f28ca7` targets `708857853d`. It includes upstream snapshot `387fe19` plus separate integration and fixes. Launcher `90c54fcb` adds the custom native build, signed packaging and a path to rebuild only the mod when its inputs change. The new branch is local. No publication or installation.
   - Passed 8 unit and 10 offscreen GPU tests on the updated engine frame layout. 11 launcher and packaging tests passed. A native probe registered 71 options on 10 pages and rendered a sky LUT twice across a shader-only change. The probe used a separate contract library with cached 4.0 SDK dependencies. All 42 comparison files including the probe, contract, engine, SDK metadata, shared hook and other native libraries retained their hashes.
-  - 5.0 integration owner to verify the final client and renderer, the new SDK, all 21 native mods plus IPN, signed bundle, missing and disabled provider fallback, live shader selection and persistence. Use the existing Metal settings page. Inventory remaining upstream settings and PTGI separately. Keep the 4.0 app unchanged until 5.0.
+  - 5.0 SDK and signed bundle verified with all 22 mods. Integration owner to verify live client and renderer behavior, missing and disabled provider fallback, live shader selection and persistence. Use the existing Metal settings page. Inventory remaining upstream settings and PTGI separately. Keep the 4.0 app unchanged until 5.0.
 - **Blocky water · implementation ready for 5.0 checks.** Renderer · 2026-12-12. `fe0f10b` smooths sky and block light at shared water corners. Launcher `a915d6bd` stages the two upload hooks. Continuity `bf75172` aligns the shared upload signatures. All five combined injections generated. Three corner tests passed. Upload helper type-checked with cached 4.0 metadata. `5f28ca7` limits broad sunset glints to grazing angles. Water rendered identically at a fixed clock and changed after one second offscreen. Live motion still needs comparison. Verify compilation with the final SDK and compare the cave pool in game. Keep 4.0 clear water and foam fixes.
 
 - **F3 and Diorama safe areas · release 6.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
@@ -40,7 +40,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 | Priority | Owner | Status and next action |
 | --- | --- | --- |
 | 1 | Input | Verify physical Shift without Option on the installed client and on 5.0. See the acceptance steps above. |
-| 2 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra verified all 649 SDK files for `708857853d` and the executable arm64 client. All 21 native mods built with 80 hook injections after refreshing exporters and seven dependency locks. Both ride camera tests passed. IPN is building. Keep the 4.0 install intact. |
+| 2 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra verified all 649 SDK files for `708857853d` and the executable arm64 client. All 21 native mods built with 80 hook injections after refreshing exporters and seven dependency locks. Both ride camera tests passed. IPN built and verified. Keep the 4.0 install intact. |
 | 3 | Renderer | Check the standalone Metal mod, blocky water and distant shimmer on the same route in 5.0. |
 | 4 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are deferred to release 6. |
 | 5 | Mod maintainers | Check six newly wired settings pages and Continuity. Further Sound Physics and RoadWeaver work remains deferred. |
@@ -56,7 +56,7 @@ Canceled by W on 2026-12-12. Build stopped before installation. Do not merge or 
 | Component | State | Next check |
 | --- | --- | --- |
 | Local Minecraft 4.0 | Signed app verified with engine `f19bcf059c`, launcher `5400add4`, MCUI `a93f6c1`. All 20 native libraries and IPN verified against the installed profile. | Test the latest Home and update states on screen. The public archive excludes local resource packs. |
-| Horizon | Main `708857853d` includes the upstream merge, Shift repair and standalone provider interface. Resumed SDK build passed deep verification. | SDK client verified before signing against SHA-256 `b31700d3b45fd8cb7fcb6116b02a5496dcd6bda00d016949fbe0b9757eaf11e4` before signing. |
+| Horizon | Main `708857853d` includes the upstream merge, Shift repair and standalone provider interface. Resumed SDK build passed deep verification. | SDK client verified against SHA-256 `b31700d3b45fd8cb7fcb6116b02a5496dcd6bda00d016949fbe0b9757eaf11e4` before signing. |
 | Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects and restrictions. Defer waypoint exchange to release 6. |
 | DHMaps | Independent Rust port `e544942` on branch `rust`. K opens the orbit map. | Check camera settings and return to gameplay. Keep Diorama and DHMaps as the only map mods. |
 
