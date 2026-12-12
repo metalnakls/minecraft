@@ -16,7 +16,23 @@ import dev
 from dev import clone, read, require, sha
 
 HERE = Path(__file__).resolve().parent
-MAPS = {"dhmaps", "diorama"}
+# Require an explicit release decision when the workspace gains a mod.
+RELEASE_MODS = frozenset("""
+    show_my_world dhmaps diorama spatial_gui living_horizon distant_horizons mcui
+    appleskin_hzn chat_heads continuity dynamiccrosshair footstep_layers orthocamera
+    shulkerboxtooltip_sparticle skins_3d not_enough_animations mousetweaks
+    ambientsounds sound_physics_remastered roadweaver ipn
+""".split())
+
+
+def check_release_mods(ids):
+    selected = set(ids) | set(dev.WASM)
+    require(selected == RELEASE_MODS and selected == set(dev.PROJECTS),
+            f"Release mod mismatch: missing {sorted(RELEASE_MODS - selected)}, "
+            f"unreviewed {sorted((selected | set(dev.PROJECTS)) - RELEASE_MODS)}")
+
+
+
 ADAPTIVE = {"batteryMode":"auto", "overlay":"off", "guiScale":"0", "debugGuiScale":"0",
             "overrideHeight":"0", "overrideWidth":"0", "autoMaxFps":"true", "targetFps":"0",
             "dynamicResolution":"false", "upscaling":"native", "resolutionScale":"50", "hdr":"auto"}
@@ -49,7 +65,8 @@ def verified_products(record, pin, local):
     require(record.resolve() == (dev.product_folder(pin, "optimized", ids) / "products.json").resolve(),
             "Use the workspace product receipt for the selected native set")
     require("mcui" in ids and "spatial_gui" in ids, "MCUI and Spatial GUI are required in this app")
-    require(local or not (set(ids) & (MAPS | {"living_horizon"})), "Exclude test maps and private mods from distribution")
+    if not local:
+        check_release_mods(ids)
     require(products["mods"] == [dev.snapshot(m, pin, allow_dirty=False) for m in ids],
             "Mod sources changed since compilation")
     compiled = Path(products["compiled"])
@@ -167,7 +184,7 @@ def native_packages(record, compiled, ids, libraries, runtime_names, resources, 
 
 
 def wasm_packages(pin, defaults, local):
-    selected = [key for key in dev.WASM if local or key not in MAPS]
+    selected = list(dev.WASM)
     for name in selected:
         dev.snapshot(name, pin, allow_dirty=False)
         artifact = dev.wasm_artifact(name,pin)
@@ -189,7 +206,7 @@ def notices(resources, selected):
                     clone(item, destination)
 
 
-def settings(profile, defaults, selected):
+def settings(profile, defaults, selected, *, local=True):
     for key in ["options.txt", "horizon-graphics.txt", "horizon-mods.txt", "horizon-extras.txt"]:
         rows = {}
         file = profile / key
@@ -201,6 +218,10 @@ def settings(profile, defaults, selected):
             require("/Users/" not in value, f"Local path in {key}")
             if field.startswith("mod.") and field[4:] not in selected | {"flesh_to_leather", "mod_menu"}:
                 continue
+            if not local and field in {"resourcePacks", "incompatibleResourcePacks"}:
+                value = json.dumps([pack for pack in json.loads(value)
+                                    if pack == "vanilla" or pack.startswith("file/FreshAnimations_")],
+                                   separators=(",", ":"))
             rows[field] = ADAPTIVE.get(field, value)
         if key == "horizon-mods.txt":
             for mod in sorted(selected):
@@ -215,6 +236,8 @@ def settings(profile, defaults, selected):
         require(sha(original) == "2caac39306a051b53ae489137fa2a3a204fc8f156860fcbc4568275392a7e5c6",
                 "Local flesh_to_leather differs from the managed package")
         clone(original, defaults / "horizon-mods" / original.name)
+    if not local:
+        return
     for pack in (profile / "resourcepacks").iterdir():
         if pack.name.startswith((".", "FreshAnimations_")) or pack.name == "Painted Pixels v6":
             continue
@@ -313,7 +336,11 @@ def stage(tag, record, profile, local):
     wasm = wasm_packages(pin, defaults, local)
     selected = set(ids) | set(wasm)
     notices(resources, selected)
-    settings(profile, defaults, selected)
+    settings(profile, defaults, selected, local=local)
+    if not local:
+        # Keep exact checkout revisions without recording local paths or remotes.
+        mods = read(record)["mods"] + [dev.snapshot(m, pin, allow_dirty=False) for m in wasm]
+        dev.put(resources / "mod-revisions.json", json.dumps(mods, indent=2) + "\n")
     dev.put(resources / "profile-revision", profile_revision(resources, pin))
     launchers(bin_dir, cache)
     icon(contents, icons, tag)

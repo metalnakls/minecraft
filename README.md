@@ -52,11 +52,14 @@ from this directory with the approved two-component tag. The local app lands
 in `~/mcr/target/dev/package/Minecraft.app`. The current installed profile
 is checked read-only. No release, upload or Pages edit occurs.
 
-For an approved distribution, select a suitable mod set with `dev mods`,
-pass its `--products` receipt, and use `--release-dir` with an empty output
-directory instead of `--stage-only`. The archive and both signed feed files
-go into that directory. The export excludes test maps, private mods,
-credentials, private skins and third-party shaders.
+For 4.0 run the full native and WebAssembly builds. Use `--release-dir`
+with an empty destination instead of `--stage-only`. The public package must
+match all 21 reviewed checkouts in `RELEASE_MODS`. Update that set only after
+reviewing changes to `dev.PROJECTS`. The signed app records checkout revisions
+in `mod-revisions.json` and includes the runtime packages for first launch.
+The installer needs no access to individual Git repositories. Local resource
+packs stay on the player's Mac. Check the selection with
+`python3 -B -m unittest test_package.Release`.
 Review pack redistribution rights and provide corresponding engine source
 before publishing. Deploy the release before switching Pages to rust/docs.
 Retain the Java appcast and historical installer paths.
@@ -129,8 +132,8 @@ excluded from Time Machine. Leave build caches in place across sessions.
 BetterF3, Mod Menu and the experimental Streams sampler stay outside the
 native selection. Diorama and DHMaps are the only local map mods. Saved maps and waypoints stay outside the package.
 Review permissions and distribution rights before selecting release inputs.
-The private Living Horizon checkout remains local.
+Living Horizon is included in 4.0.
 
-Diorama lives in its own checkout under `mods/diorama`. Run `./dev mods diorama` for the native package. Map packages are local only. Keep existing player overrides.
+Diorama lives in its own checkout under `mods/diorama`. Run `./dev mods diorama` for the native package. Both map packages ship in 4.0. Keep existing player overrides.
 
 The hook compiler exposes installed mod IDs through `cfg(mcr_mod = "…")` for optional integrations. Show My World previews stay in the excluded local cache/panoramas folder. DHMaps uses K for the orbit view alongside Diorama.

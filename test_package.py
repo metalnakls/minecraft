@@ -9,6 +9,18 @@ import dev
 import package
 
 
+class Release(unittest.TestCase):
+    def test_require_complete_workspace(self):
+        package.check_release_mods(dev.NATIVE)
+        for mod in dev.NATIVE:
+            with self.assertRaisesRegex(RuntimeError, mod):
+                package.check_release_mods(set(dev.NATIVE) - {mod})
+        with patch.object(dev, "WASM", ()), self.assertRaisesRegex(RuntimeError, "ipn"):
+            package.check_release_mods(dev.NATIVE)
+        with self.assertRaisesRegex(RuntimeError, "unreviewed"):
+            package.check_release_mods((*dev.NATIVE, "unreviewed"))
+
+
 class Package(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(dir=dev.DEV)
@@ -25,7 +37,7 @@ class Package(unittest.TestCase):
         dev.put(player/"horizon-mods.txt", "mod.mcui:false\nmod.personal:true\nmod.chunkmap:true\nmod.world_atlas:false\nmod.xaero_minimap:false\n")
         dev.put(player/"horizon-mods/personal.hmod", b"not managed")
         dev.put(player/"resourcepacks/Painted Pixels v6/pack.png", b"private")
-        package.settings(player, defaults, package.MAPS | {"mcui"})
+        package.settings(player, defaults, {"dhmaps", "diorama", "mcui"})
         self.assertEqual((defaults/"options.txt").read_text(), "guiScale:0\n")
         self.assertEqual((defaults/"horizon-graphics.txt").read_text(), "resolutionScale:50\noverlay:off\nhdr:auto\n")
         self.assertEqual(set((defaults/"horizon-mods.txt").read_text().splitlines()),
