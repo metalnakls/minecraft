@@ -2,13 +2,13 @@
 
 Updated 2026-12-12 · launcher branch `rust`
 
-**Start here.** Prioritize the Horizon update on main. The renderer owner handles the separate install and standalone Metal shader mod. For the separate LOD investigation reproduce the shimmer on distant LOD and Distant Horizons (DH) chunks before changing the renderer. Then compare the same view after the Horizon sync. In parallel, port applicable Java Diorama fixes in its own repo. Keep the current playable app and working SDK available.
+**Start here.** Prioritize the Horizon update on main. The standalone Metal shader mod is next for the renderer owner. For the separate LOD investigation reproduce the shimmer on distant LOD and Distant Horizons (DH) chunks before changing the renderer. Then compare the same view after the Horizon sync. In parallel, port applicable Java Diorama fixes in its own repo. Keep the current playable app and working SDK available.
 
 This file owns the project queue. Update it in place at each handoff. Record the source revision, installed revision, evidence and next check separately. Git preserves earlier states. Keep private captures, player details and machine logs out of the repo.
 
 ## Work order · 2026-12-12
 
-- **Standalone Metal shader mod · next after the current install.** Renderer owner. Move the pinned MSL library, local corrections, settings and pass management into an independently replaceable mod. Horizon currently links `horizon-native-metal-bloom` directly. Its existing shader pack API handles WGSL. Keep a versioned interface for Metal targets, depth, history, terrain and HDR in the engine. Preserve player settings. Demonstrate a shader-only update with unchanged engine, SDK, unrelated mod binaries and hook library. No release authorized.
+- **Standalone Metal shader mod · next for rendering.** Renderer owner. Move the pinned MSL library, local corrections, settings and pass management into an independently replaceable mod. Horizon currently links `horizon-native-metal-bloom` directly. Its existing shader pack API handles WGSL. Keep a versioned interface for Metal targets, depth, history, terrain and HDR in the engine. Preserve player settings. Demonstrate a shader-only update with unchanged engine, SDK, unrelated mod binaries and hook library. No release authorized.
 - **Blocky water · open.** Clear water and single-drop foam fixes already shipped in 4.0. Track blockiness separately from animation and distant terrain shimmer.
 
 - **F3 and Diorama safe areas · queued.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
@@ -32,9 +32,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 
 ## Metal shader port · 2026-12-12
 
-Renderer owner · local installation in progress in the separate Horizon checkout. Imported 84 runtime Metal sources and four profiles from GaelQuinta/minecraft-metal-shaders at `619ae935e1c373aa15c75af99b2416a9715eca03` in `c7fcc20588`. Horizon `06dcf63f7f` assembles the shared prelude and post, sky, clouds, weather and waves with separate local adapters. Integrated with the installed 4.0 base in `3cdbe18634`.
-
-Build and install locally without gameplay or offscreen tests. Keep the 4.0 mod set isolated. Remaining integration includes PTGI resources and dispatch, other unused passes and a settings comparison against the upstream profiles and Java controls. Keep the existing water history and terrain lighting corrections during integration. No runtime parity claim.
+Canceled by W on 2026-12-12. Build stopped before installation. Do not merge or ship the engine port `06dcf63f7f` or its 4.0 integration `3cdbe18634`. The app remains on `f19bcf059c`. No gameplay or offscreen tests ran. The detached upstream snapshot `c7fcc20588` contains 84 Metal sources and four profiles from GaelQuinta/minecraft-metal-shaders at `619ae935e1c373aa15c75af99b2416a9715eca03` for reference during standalone mod work.
 
 ## What is running
 
