@@ -40,8 +40,10 @@ skins and authenticated textures take precedence.
 ## App icon
 
 `package.py` compiles `grass.icon` into `Assets.car` and sets
-`CFBundleIconName` from the compiler output. The icon has separate light and
-dark appearances. The original Creeper artwork remains in `minecraft.icon`.
+`CFBundleIconName` from the compiler output. Light keeps the original grass
+block. Dark uses three SVG layers for modern Cobblestone on the same 8×8
+grid. Clear and Tinted use the five highlight pixels in `Glass.svg`. macOS
+supplies the glass edge. The original Creeper artwork remains in `minecraft.icon`.
 
 ## Build and test
 

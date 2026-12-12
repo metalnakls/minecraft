@@ -21,6 +21,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 | 3 | Diorama | Rust base checked. Compare Java waypoint parsing and server session behavior next. |
 | 4 | Mod maintainers | Settings inventory complete. Fix the six gaps and verify Continuity. Sound Physics and RoadWeaver remain deferred. |
 | 5 | Launcher | Local install verified. Verify the 3.0 upgrade and Home interactions on screen. |
+| 6 | Launcher icon | Done · 2026-12-12. Light is unchanged. Dark uses modern Cobblestone. Clear and Tinted use pixel reflections with no inner frame. Verified the compiled SVG layers and all six native previews on macOS 26 and 27. Use on the next build. No new install or release. |
 
 ## Metal shader port · 2026-12-12
 

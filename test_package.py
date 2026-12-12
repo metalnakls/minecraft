@@ -21,6 +21,27 @@ class Release(unittest.TestCase):
             package.check_release_mods((*dev.NATIVE, "unreviewed"))
 
 
+class AppIcon(unittest.TestCase):
+    def test_artwork_is_separate_for_each_appearance(self):
+        icon = package.HERE / "grass.icon"
+        groups = dev.read(icon / "icon.json")["groups"]
+        # Icon Composer can preview more groups than actool accepts.
+        self.assertLessEqual(len(groups), 4)
+        visible = {"light": set(), "dark": set(), "tinted": set()}
+        for group in groups:
+            for layer in group["layers"]:
+                asset = icon / "Assets" / layer["image-name"]
+                self.assertTrue(asset.is_file(), asset)
+                hidden = {s.get("appearance"): s["value"] for s in layer.get("hidden-specializations", [])}
+                default = hidden.get(None, layer.get("hidden", False))
+                for appearance, artwork in visible.items():
+                    if not hidden.get(appearance, default):
+                        artwork.add(asset.name)
+        self.assertEqual(visible["light"], {"Grass.png", "Dirt.png", "Stone.png"})
+        self.assertEqual(visible["dark"], {"Cobblestone.svg", "Flecks.svg", "Recesses.svg"})
+        self.assertEqual(visible["tinted"], {"Glass.svg"})
+
+
 class Package(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(dir=dev.DEV)

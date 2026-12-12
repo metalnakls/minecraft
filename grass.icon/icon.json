@@ -1,4 +1,7 @@
 {
+  "features" : [
+    "refractivity"
+  ],
   "fill-specializations" : [
     {
       "value" : {
@@ -8,11 +11,54 @@
     {
       "appearance" : "dark",
       "value" : {
-        "automatic-gradient" : "srgb:0.16471,0.11765,0.10588,1.00000"
+        "automatic-gradient" : "srgb:0.14510,0.14902,0.16471,1.00000"
       }
+    },
+    {
+      "appearance" : "tinted",
+      "value" : "automatic"
     }
   ],
   "groups" : [
+    {
+      "blur-material" : null,
+      "layers" : [
+        {
+          "glass" : true,
+          "hidden-specializations" : [
+            {
+              "value" : true
+            },
+            {
+              "appearance" : "tinted",
+              "value" : false
+            }
+          ],
+          "image-name" : "Glass.svg",
+          "name" : "Reflections",
+          "fill-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : "system-light"
+            }
+          ]
+        }
+      ],
+      "name" : "Glass",
+      "refractivity" : {
+        "depth" : 0.12,
+        "enabled" : true,
+        "strength" : 0.26
+      },
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.26
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.44
+      }
+    },
     {
       "blur-material" : null,
       "hidden" : false,
@@ -25,6 +71,10 @@
             },
             {
               "appearance" : "dark",
+              "value" : true
+            },
+            {
+              "appearance" : "tinted",
               "value" : true
             }
           ],
@@ -42,8 +92,8 @@
               "value" : false
             }
           ],
-          "image-name" : "Grass Dark.png",
-          "name" : "Grass Dark"
+          "image-name" : "Cobblestone.svg",
+          "name" : "Cobblestone"
         }
       ],
       "name" : "Grass",
@@ -69,6 +119,10 @@
             {
               "appearance" : "dark",
               "value" : true
+            },
+            {
+              "appearance" : "tinted",
+              "value" : true
             }
           ],
           "image-name" : "Stone.png",
@@ -85,8 +139,8 @@
               "value" : false
             }
           ],
-          "image-name" : "Stone Dark.png",
-          "name" : "Stone Dark"
+          "image-name" : "Flecks.svg",
+          "name" : "Flecks"
         }
       ],
       "name" : "Stone",
@@ -112,6 +166,10 @@
             {
               "appearance" : "dark",
               "value" : true
+            },
+            {
+              "appearance" : "tinted",
+              "value" : true
             }
           ],
           "image-name" : "Dirt.png",
@@ -128,8 +186,8 @@
               "value" : false
             }
           ],
-          "image-name" : "Dirt Dark.png",
-          "name" : "Dirt Dark"
+          "image-name" : "Recesses.svg",
+          "name" : "Recesses"
         }
       ],
       "name" : "Dirt",
