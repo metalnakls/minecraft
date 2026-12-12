@@ -128,3 +128,5 @@ BetterF3, Mod Menu and the experimental Streams sampler stay outside the
 native selection. Local test maps are independent of release defaults.
 Review permissions and distribution rights before selecting release inputs.
 The private Living Horizon checkout remains local.
+
+Diorama lives in its own checkout under `mods/diorama`. Run `./dev mods diorama` for the native package. Map packages are local only. Keep existing player overrides.

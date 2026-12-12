@@ -16,7 +16,7 @@ import dev
 from dev import clone, read, require, sha
 
 HERE = Path(__file__).resolve().parent
-MAPS = {"world_atlas", "chunkmap", "xaero_minimap"}
+MAPS = {"diorama", "world_atlas", "chunkmap", "xaero_minimap"}
 ADAPTIVE = {"batteryMode":"auto", "overlay":"off", "guiScale":"0", "debugGuiScale":"0",
             "overrideHeight":"0", "overrideWidth":"0", "autoMaxFps":"true", "targetFps":"0",
             "dynamicResolution":"false", "upscaling":"native", "resolutionScale":"50", "hdr":"auto"}
@@ -205,7 +205,7 @@ def settings(profile, defaults, selected):
         if key == "horizon-mods.txt":
             for mod in sorted(selected):
                 # The two full maps claim the same key. Only one gets the initial binding.
-                rows.setdefault("mod." + mod, "false" if mod in {"chunkmap","xaero_minimap"} else "true")
+                rows.setdefault("mod." + mod, "false" if mod in MAPS - {"diorama"} else "true")
         dev.put(defaults / key, "".join(f"{k}:{v}\n" for k, v in rows.items()))
     for rel in ["shaderpacks/.horizon-options/metal_scene.txt", "config/mcopt.properties",
                 "config/orthocamera.json", "config/shulkerboxtooltip.json5"]:
