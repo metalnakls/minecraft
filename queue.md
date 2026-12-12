@@ -20,6 +20,12 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 | 4 | Mod maintainers | Settings inventory complete. Fix the six gaps and verify Continuity. Sound Physics and RoadWeaver remain deferred. |
 | 5 | Launcher | Local install verified. Verify the 3.0 upgrade and Home interactions on screen. |
 
+## Metal shader port · 2026-12-12
+
+Renderer owner · source only in the separate Horizon checkout. Imported 84 runtime Metal sources and four profiles from GaelQuinta/minecraft-metal-shaders at `619ae935e1c373aa15c75af99b2416a9715eca03` in `c7fcc20588`. Horizon `06dcf63f7f` assembles the shared prelude and post, sky, clouds, weather and waves with separate local adapters. The installed version and SDK are unchanged.
+
+Hold builds, tests and installation until requested. Remaining integration includes PTGI resources and dispatch, other unused passes and a settings comparison against the upstream profiles and Java controls. Keep the existing water history and terrain lighting corrections during integration. No runtime parity claim.
+
 ## What is running
 
 | Component | State | Next check |
