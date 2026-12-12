@@ -39,6 +39,7 @@ PROJECTS = {
     "ambientsounds": "ambientsounds", "sound_physics_remastered": "sound_physics_remastered",
     "roadweaver": "roadweaver/rust",
     "unbound_third_person": "unbound_third_person",
+    "veinminer": "veinminer",
     "ipn": "ipn",
 }
 # The older 4.0 engine already contains its own Metal implementation.
