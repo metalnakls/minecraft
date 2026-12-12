@@ -10,6 +10,7 @@ Updated 2026-12-13 · launcher branch `rust`
 4. Country Roads b50f484 with RoadWeaver fallback bec2867. Automatic Overworld generation and old-chunk survey. Skip lived-in chunks and detected construction. Test on a non-player world first. Verify local stake, road continuity and old-chunk performance. Fabric stake block entity and registry mapping remain unverified. No hosted changes.
 5. Veinminer 770f2db is server-only. Local Survival breaks automatically traverse connected matching ore with a suitable tool. Cap of 64 including the initial block. Three tests passed. Check durability, drops, claims and unmodified multiplayer.
 6. DHMaps 5c515da defaults to M. Diorama 7b24749 defaults to K. Click a local pin to open the existing editor with Save and Delete. Four projection and sky tests passed. Distant Horizons 344bb8b preserves opaque face flags. Compare the same hillside in game. The orbit camera uses only the loaded dimension. No cross-dimension preview.
+7. Single-click world launch · included in installed 6.0. MCUI 9c17848 routes a playable local world directly to launch after revalidation. Servers still use double-click. Installed sources and library hashes verified. Check one click, edit and delete hit areas, arrow navigation and locked saves in game.
 
 Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linked with 89 injections. IPN receipt verified. Signed local 6.0 stage passed existing and absent profile preflight with all 25 mods. 32 focused SDK tests plus six MCUI layout tests and the release selection test passed. Live checks above remain open. Installed local 6.0 via locked swap from 5.0 revision `588b12facb08` to `6d61a66d0a95`. Carried forward Metal `6eca196` via shader-only refresh. Verified both app signatures, installed payload, icon catalog and IPN. Public release remains 5.0.
 
@@ -17,7 +18,9 @@ Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linke
 
 ## Release 7
 
-Shared maps and world waypoints including migration review, Viper Tree Feller, single-click world launch and all other previously unassigned implementation and follow-up checks below. Keep death markers local.
+Unbound Third Person · Java 1.0.6 has ten bindings. Hold for freelook is registered in 6.0 and unbound by default. Remaining bindings are mod toggle, shoulder swap, zoom in and out, cycle profile and four camera directions. The option to ignore transparent blocks during camera collision is also missing.
+
+Shared maps and world waypoints including migration review, Viper Tree Feller and all other previously unassigned implementation and follow-up checks below. Keep death markers local.
 
 ## Backlog · unscheduled
 
@@ -30,8 +33,6 @@ This file owns the project queue. Update it in place at each handoff. Record the
 **5.0 scope.** The local ad hoc signed app passed deep signature verification and offline payload checks with existing and absent profile paths. Verified the compiled grass icon catalog and bundled IPN hash. Installed via locked bundle swap on 2026-12-12. Both signatures and installed payload verified. Published [5.0](https://github.com/metalnakls/minecraft/releases/tag/rust-5.0) at `095514b4` with 22 mods. Pages feed `0d8a0410` verified live alongside the installer. Download SHA-256 `f88775fa6667d8aa1216b83770f9f6fea6462078df0142e1abaee98c66e82bcd` matches the signed manifest accepted by 4.0. Live gameplay and upgrade checks remain pending. Shift is first. Validate existing features. Use the current priorities above. Do not hold 5.0 for those items.
 
 **5.0 verification · Shift on macOS.** Input owner. W reported crouching worked with Shift+Option but not reliably with Shift alone. The local Karabiner double-tap Caps Lock rule used lazy Shift. All four mappings now exclude Minecraft. Configuration validation and reload passed. The previous 4.0 lacked engine repair `40f88113d1`. Main `708857853d` includes it. Keep this open until physical input passes. Test Shift alone while still and moving, release, rapid repeats, Shift+Option, Command and focus changes. Cover hold and toggle modes without breaking double-tap sprint. Synthetic key input cannot establish Karabiner behavior.
-
-- **Single-click world launch · release 7.** MCUI Home should open a saved world with one click. Verify that selecting a world during startup or keyboard navigation never auto-launches it and adjacent actions remain independent.
 
 - **Quick Survival ↔ Creative switcher mod · backlog.** Queued 2026-12-12. Switch directly between the two modes when permitted. Verify singleplayer and multiplayer. Reflect the server-confirmed mode and handle denied requests.
 
