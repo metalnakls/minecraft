@@ -83,6 +83,7 @@ Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/h
 
 - **Diorama and DHMaps · queued.** WASD currently fails in both maps. Verify panning while focused without moving the player and restore normal input on close.
 - **Multiplayer · requested.** Show all server-reported players irrespective of team. Respect session restrictions. Check vertical and distance filters. Chat waypoint shares and operator pins exist. Automatic shared waypoint sync is still pending.
+- **Diorama server check · 2026-12-12.** Official Fabric 0.13.0 on 26.3 loaded at the verified startup and announced shared terrain and drawings. Team mode had no supported team provider. The official setting `far-players=everyone` supports cross-team visibility. Recheck live configuration and join with two clients before marking verified. Current management access failed. World-scoped operator pins carry a dimension and sync to clients. They do not provide collaborative edits to ordinary personal waypoints. Keep death markers local. No custom server component authorized.
 
 | Layer | Owner and current boundary |
 | --- | --- |
