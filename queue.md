@@ -2,7 +2,7 @@
 
 Updated 2026-12-12 · launcher branch `rust`
 
-**Start here.** Extract the standalone Metal shader mod next. For the separate LOD investigation reproduce the shimmer on distant LOD and Distant Horizons (DH) chunks before changing the renderer. Then compare the same view after the Horizon sync. In parallel, port applicable Java Diorama fixes in its own repo. Keep the current playable app and working SDK available.
+**Start here.** Prioritize the Horizon update on main. The renderer owner handles the separate install and standalone Metal shader mod. For the separate LOD investigation reproduce the shimmer on distant LOD and Distant Horizons (DH) chunks before changing the renderer. Then compare the same view after the Horizon sync. In parallel, port applicable Java Diorama fixes in its own repo. Keep the current playable app and working SDK available.
 
 This file owns the project queue. Update it in place at each handoff. Record the source revision, installed revision, evidence and next check separately. Git preserves earlier states. Keep private captures, player details and machine logs out of the repo.
 
@@ -13,7 +13,7 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 - **F3 and Diorama safe areas · queued.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
 - **DHMaps time of day · queued.** Only daytime appears with shaders enabled. Check night and dawn with shaders on and off. The map sky hook currently blends time toward noon and suppresses weather.
-- **4.1 settings · active.** Wire six mod settings pages including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
+- **4.1 settings · paused for Horizon.** Wire six mod settings pages including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
 
 **MCUI · 4.1** — Armor visibility implemented in `e61ee4d`. The 4.0 client sent the setting only to Horizon and integrated worlds. MCUI now sends changes on other servers using the skin customization byte. Verified Java 26.3 byte forwarding in server code. The native MCUI build and both armor tests passed. Check two clients on join, toggle and reconnect before release. Proxies that filter the high bit can prevent sync. 4.0 Pages and release downloads verified.
 
@@ -23,8 +23,8 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 
 | Priority | Owner | Status and next action |
 | --- | --- | --- |
-| 1 | Renderer | Open. Capture distant shimmer before the sync and compare the same route afterward. |
-| 2 | Engine | Blocked on seven merge conflicts. Preserve the tested Shift repair and repeat input tests after integration. |
+| 1 | Engine | All seven conflicts resolved in the main checkout. Input tests passed 231/231. Client and renderer checks pending. |
+| 2 | Renderer | Open. Capture distant shimmer before the sync and compare the same route afterward. |
 | 3 | Diorama | Rust base checked. Compare Java waypoint parsing and server session behavior next. |
 | 4 | Mod maintainers | Settings inventory complete. Fix the six gaps and verify Continuity. Sound Physics and RoadWeaver remain deferred. |
 | 5 | Launcher | Local install verified. Verify the 3.0 upgrade and Home interactions on screen. |
@@ -64,14 +64,7 @@ The visible defect is flickering distant blocks while standing, panning or movin
 | Integration | Engine checkout owns windowing, input, terrain, rendering and SDK hooks. Launcher owns build receipts, profile migration, signatures and updates. Each mod owns its code and SDK manifest. |
 | Local behavior | Preserve macOS fullscreen restoration, NotchFill, adaptive half-resolution world and Metal passes, native HUD, per-display HDR, refresh tracking, scroll scaling, Command-comma, Low Power Mode, preview transitions and separate native libraries. |
 
-**Merge is pending.** The isolated Shift checkout has 203 local commits beyond the common base. A read-only merge preview found seven conflicting files. No conflict resolution has been applied. Recheck live heads before editing. From the workspace root use:
-
-```sh
-git -C horizon worktree list
-git -C horizon fetch --no-tags --no-recurse-submodules origin refs/heads/main:refs/remotes/origin/main
-git -C horizon rev-list --left-right --count 40f88113d1...origin/main
-git -C horizon merge-tree --write-tree --name-only 40f88113d1 origin/main
-```
+**Merge in progress.** Main includes Shift repair `40f88113d1` and is integrating the 155 upstream commits through `7b5a79d98e`. All seven paths are resolved. Keep the existing SDK and separate shader build intact. Validate the merged client and renderer before advancing any mod pins.
 
 | Conflict under the engine root | Preserve and test |
 | --- | --- |
