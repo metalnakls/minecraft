@@ -8,6 +8,8 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 ## Work order · 2026-12-12
 
+- **Show My World and MCUI · queued after Horizon.** A multiplayer server on Home keeps showing the default panorama. Trace capture on pause and disconnect through the cache write and server selection key. Verify the same preview after reopening Home and after restart. Compare two servers and a local world.
+
 - **Standalone Metal shader mod · next for rendering.** Renderer owner. Move the pinned MSL library, local corrections, settings and pass management into an independently replaceable mod. Horizon currently links `horizon-native-metal-bloom` directly. Its existing shader pack API handles WGSL. Keep a versioned interface for Metal targets, depth, history, terrain and HDR in the engine. Preserve player settings. Demonstrate a shader-only update with unchanged engine, SDK, unrelated mod binaries and hook library. No release authorized.
 - **Blocky water · open.** Clear water and single-drop foam fixes already shipped in 4.0. Track blockiness separately from animation and distant terrain shimmer.
 
