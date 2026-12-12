@@ -8,6 +8,8 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 ## Work order · 2026-12-12
 
+**MCUI · 4.1** — Armor visibility implemented in `e61ee4d`. The 4.0 client sent the setting only to Horizon and integrated worlds. MCUI now sends changes on other servers using the skin customization byte. Verified Java 26.3 byte forwarding in server code. The native MCUI build and both armor tests passed. Check two clients on join, toggle and reconnect before release. Proxies that filter the high bit can prevent sync. 4.0 Pages and release downloads verified.
+
 Published [4.0](https://github.com/metalnakls/minecraft/releases/tag/rust-4.0) from `7b778fa6`. The 3.0 archive had two native mods and one WebAssembly mod. The 4.0 download matched the signed feed and passed payload preflight for fresh and existing profiles. Verified 20 native mods plus IPN against all 21 public repositories. Release packaging rejects missing or unreviewed mods. The Pages feed in this revision selects 4.0. Check a fresh installation and the 3.0 upgrade in game when available.
 
 Follow the main checkout’s queue across worktrees. A plan alone grants no permission to change or publish anything.
