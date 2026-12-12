@@ -54,9 +54,9 @@ from this directory with the approved two-component tag. The local app lands
 in `~/mcr/target/dev/package/Minecraft.app`. The current installed profile
 is checked read-only. No release, upload or Pages edit occurs.
 
-For 4.0 run the full native and WebAssembly builds. Use `--release-dir`
+For 6.0 run the full native and WebAssembly builds. Use `--release-dir`
 with an empty destination instead of `--stage-only`. The public package must
-match all 21 reviewed checkouts in `RELEASE_MODS`. Update that set only after
+match all 25 selected checkouts in `RELEASE_MODS`. Update that set only after
 reviewing changes to `dev.PROJECTS`. The signed app records checkout revisions
 in `mod-revisions.json` and includes the runtime packages for first launch.
 The installer needs no access to individual Git repositories. Local resource
@@ -167,3 +167,11 @@ values in the profile's private `.mcr-shader-style.json` before changing either
 Metal properties file. Frame targets, resolution, quality presets, shadow
 distance and resolution, reflection budgets and unknown keys stay local.
 The profile test binary accepts `--style-only` for in-memory checks.
+
+### Release 6 local integration
+
+Run `./dev mods unbound_third_person mcui show_my_world` to check the camera and Home adapters.
+M opens DHMaps and K opens Diorama by default. Click a pin in DHMaps to edit it in Diorama.
+Country Roads takes priority at level load. With it disabled RoadWeaver supplies village roads.
+Use a non-player world for old-chunk verification. Check the server registry before any Fabric rollout.
+Veinminer uses authoritative Survival breaks and requires the appropriate tool. Test with ore on both sides of a protected boundary.
