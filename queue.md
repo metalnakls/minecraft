@@ -13,7 +13,7 @@ Updated 2026-12-13 · launcher branch `rust`
 
 Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linked with 89 injections. IPN receipt verified. Signed local 6.0 stage passed existing and absent profile preflight with all 25 mods. 32 focused SDK tests plus six MCUI layout tests and the release selection test passed. Live checks above remain open. Installed and public version stays 5.0.
 
-**Server-side harvesting.** RightClickHarvest and JamLib requested from the server owner. Version confirmation pending. No client mod required on Play Hosting.
+**Server-side harvesting.** Play Hosting owner verified RightClickHarvest 4.7.2 and JamLib 2.3.3 against the published checksums. World saved. One approved restart completed. Both mods loaded and a player reconnected. Crop behavior still needs a live check. No client mod required on Play Hosting.
 
 ## Release 7
 
