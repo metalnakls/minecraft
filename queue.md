@@ -2,13 +2,13 @@
 
 Updated 2026-12-12 · launcher branch `rust`
 
-**Start here.** Shift alone must crouch and release reliably without Option. This is the first 5.0 acceptance check. Keep the SDK build running on main. Preserve the working 4.0 installation.
+**Start here.** Shift alone must crouch and release reliably without Option. This is the first 5.0 acceptance check. The main SDK is verified. Finish the mods and signed bundle. Preserve the working 4.0 installation.
 
 This file owns the project queue. Update it in place at each handoff. Record the source revision, installed revision, evidence and next check separately. Git preserves earlier states. Keep private captures, player details and machine logs out of the repo.
 
 ## Work order · 2026-12-12
 
-**5.0 scope.** Finish the SDK, rebuild the implemented mods and stage a signed app for installation approval. Shift is first. Validate existing features. W moved all still-queued implementation to release 6. Do not hold 5.0 for those items.
+**5.0 scope.** With the SDK verified, rebuild the implemented mods and stage a signed app for installation approval. Shift is first. Validate existing features. W moved all still-queued implementation to release 6. Do not hold 5.0 for those items.
 
 **Priority 1 · Shift on macOS.** Input owner. W reported crouching worked with Shift+Option but not reliably with Shift alone. The local Karabiner double-tap Caps Lock rule used lazy Shift. All four mappings now exclude Minecraft. Configuration validation and reload passed. The installed 4.0 lacks engine repair `40f88113d1`. Main `708857853d` includes it. Keep this open until physical input passes. Test Shift alone while still and moving, release, rapid repeats, Shift+Option, Command and focus changes. Cover hold and toggle modes without breaking double-tap sprint. Synthetic key input cannot establish Karabiner behavior.
 
@@ -38,7 +38,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 | Priority | Owner | Status and next action |
 | --- | --- | --- |
 | 1 | Input | Verify physical Shift without Option on the installed client and on 5.0. See the acceptance steps above. |
-| 2 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra owns the resumed 5.0 SDK build for `708857853d`. Verify the complete SDK receipt before building mods. Keep the 4.0 install intact. |
+| 2 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra verified all 649 SDK files for `708857853d` and the executable arm64 client. The 21 native mods and IPN are building. Keep the 4.0 install intact. |
 | 3 | Renderer | Check the standalone Metal mod, blocky water and distant shimmer on the same route in 5.0. |
 | 4 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are deferred to release 6. |
 | 5 | Mod maintainers | Check six newly wired settings pages and Continuity. Further Sound Physics and RoadWeaver work remains deferred. |
@@ -54,7 +54,7 @@ Canceled by W on 2026-12-12. Build stopped before installation. Do not merge or 
 | Component | State | Next check |
 | --- | --- | --- |
 | Local Minecraft 4.0 | Signed app verified with engine `f19bcf059c`, launcher `5400add4`, MCUI `a93f6c1`. All 20 native libraries and IPN verified against the installed profile. | Test the latest Home and update states on screen. The public archive excludes local resource packs. |
-| Horizon | Main `708857853d` includes the upstream merge, Shift repair and standalone provider interface. SDK build interrupted during compilation and assigned to Terra for resumption. | Verify all SDK file hashes and the client executable. |
+| Horizon | Main `708857853d` includes the upstream merge, Shift repair and standalone provider interface. Resumed SDK build passed deep verification. | Check the packaged client against SHA-256 `b31700d3b45fd8cb7fcb6116b02a5496dcd6bda00d016949fbe0b9757eaf11e4` before signing. |
 | Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects and restrictions. Defer waypoint exchange to release 6. |
 | DHMaps | Independent Rust port `e544942` on branch `rust`. K opens the orbit map. | Check camera settings and return to gameplay. Keep Diorama and DHMaps as the only map mods. |
 
