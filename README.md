@@ -43,9 +43,18 @@ dark appearances. The original Creeper artwork remains in `minecraft.icon`.
 
 ## Build and test
 
-Run package.py with the approved tag, excluded scratch root containing source
-and build/fast, profile path, installed horizon-ctl and release directory.
-The export excludes maps, credentials, private skins and third-party shaders.
+Build native libraries and WebAssembly packages with `~/mcr/dev mods` and
+`~/mcr/dev wasm` after the initial setup described below. Then run
+`python3 -B package.py "$tag" --stage-only --profile "$HOME/Library/Application Support/mcr"`
+from this directory with the approved two-component tag. The local app lands
+in `~/mcr/target/dev/package/Minecraft.app`. The current installed profile
+is checked read-only. No release, upload or Pages edit occurs.
+
+For an approved distribution, select a suitable mod set with `dev mods`,
+pass its `--products` receipt, and use `--release-dir` with an empty output
+directory instead of `--stage-only`. The archive and both signed feed files
+go into that directory. The export excludes test maps, private mods,
+credentials, private skins and third-party shaders.
 Review pack redistribution rights and provide corresponding engine source
 before publishing. Deploy the release before switching Pages to rust/docs.
 Retain the Java appcast and historical installer paths.
@@ -59,10 +68,10 @@ World rendering defaults to 50% on both axes with dynamic scaling off.
 The HUD stays native. On Mac the engine selects automatic GUI scale and
 remembers window mode locally. Never import or remove fullscreen preferences.
 
-Use --features horizon-game/system-allocator --message-format=json for the
-Mac client. Save Cargo output as artifacts.jsonl in scratch. package.py uses
-that exact artifact set to compile native projects with src/entry.rs.
-Profile.swift installs new mods on a release change. Keep native libraries
+The fixed client, runtime libraries and build identity come from the same
+verified SDK. Packaging checks `products.json`, native library hashes, package
+manifests and WebAssembly source receipts before signing. It never rebuilds
+the engine. Profile.swift installs new mods on a release change. Keep native libraries
 under the profile's native folder with expected hashes in the signed app.
 Fresh Animations comes from the Java installation or the pinned Modrinth
 download. Painted Pixels is imported only from an existing installation.
@@ -108,8 +117,8 @@ excluded from Time Machine. Leave build caches in place across sessions.
   packages in isolated workspaces with a shared compilation cache. Only
   generated staging manifests change. Each checkout keeps its original
   pin until it has been explicitly updated.
-- `python3 -B -m unittest test_dev` checks staging, cache integrity, omitted
-  packages and repository separation. These tests run without a game window.
+- `python3 -B -m unittest test_dev test_package` checks staging, cache integrity,
+  default changes, omitted packages and repository separation without a game window.
 
 BetterF3, Mod Menu and the experimental Streams sampler stay outside the
 native selection. Local test maps are independent of release defaults.

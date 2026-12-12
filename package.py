@@ -1,112 +1,362 @@
-"""Package a tested build. Run from the rust checkout with an excluded scratch root."""
-import sys, subprocess, shutil, plistlib, re, hashlib, os, json
+"""Stage a local MCR app or export signed release files from verified mod products."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
 from pathlib import Path
-tag, scratch, profile, ctl, out=sys.argv[1:]
-assert re.fullmatch(r'rust-[0-9]+\.[0-9]+',tag)
-d,p,ctl,dest=map(Path,(scratch,profile,ctl,out))
-def run(*args): subprocess.run(args,check=True)
-def copy(src,dst):
-    dst.parent.mkdir(parents=True,exist_ok=True)
-    shutil.copyfile(src,dst)
-def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
-assert subprocess.check_output(['tmutil','isexcluded',d]).startswith(b'[Excluded]')
-app=d/'stage/Minecraft.app'
-# Only regenerate the disposable, explicitly staged application.
-assert not app.is_symlink() and d.resolve() not in [Path.home(),Path('/')]
-if app.exists():
-    assert (app/'Contents/Resources/import/research-lock.json').exists()
-    shutil.rmtree(app)
-bin=app/'Contents/MacOS';res=app/'Contents/Resources'
-bin.mkdir(parents=True);res.mkdir()
-source=d/'source'
-copy(source/'research-lock.json',res/'import/research-lock.json')
-shutil.copytree(source/'mods/horizon/src/test/java',res/'import/mods/horizon/src/test/java')
-for src,key in [(ctl,'horizon-ctl'),(d/'build/fast/horizon-official','horizon-client'),(d/'build/fast/horizon-prepare','horizon-prepare')]:
-    copy(src,bin/key);(bin/key).chmod(0o755)
-receipt=json.loads((ctl.parent/'native-mods.json').read_text())
-projects=sorted(f.parent.parent for f in (source/'mods').glob('*/src/entry.rs')
-                if (f.parent.parent/'horizon-mod.toml').is_file())
-assert all(row['mod'] in [m.name for m in projects] for row in receipt['libraries']), 'Unaccounted native library'
-copy(ctl.parent/'native-mods.json',res/'native-mods.json')
-(bin/'native-mods.json').symlink_to('../Resources/native-mods.json')
-os.environ['CLANG_MODULE_CACHE_PATH']=str(d/'build/clang')
-run('swiftc','-O','-target','arm64-apple-macos12.0','Profile.swift','Updates.swift','main.swift','-o',bin/'Minecraft')
-run('rustc','-O','--edition=2024','bootstrap.rs','-o',bin/'game-launch')
-icons=d/'stage/icons';icons.mkdir(exist_ok=True)
-icon=Path('grass.icon').resolve()
-run('xcrun','actool','--compile',icons,'--platform','macosx','--minimum-deployment-target','26.0','--app-icon',icon.stem,'--output-partial-info-plist',icons/'partial.plist','--enable-icon-stack-fallback-generation=disabled',icon)
-copy(icons/'Assets.car',res/'Assets.car')
-info=plistlib.loads(Path('Info.plist').read_bytes())
-info.update(CFBundleVersion=tag[5:],CFBundleShortVersionString=tag[5:],CFBundleIconName=plistlib.loads((icons/'partial.plist').read_bytes())['CFBundleIconName'])
-assert 'CFBundleIconFile' not in info
-(app/'Contents/Info.plist').write_bytes(plistlib.dumps(info))
-for path in ('prepare.sh','docs/install.sh','LICENSE','THIRD_PARTY_NOTICES.md'):copy(path,res/Path(path).name)
-(res/'tag').write_text(tag)
-roster=Path('docs/skins')
-for row in (roster/'index.txt').read_text().splitlines():
-    name,model,h=row.split()
-    assert re.fullmatch('[a-z0-9_]{1,16}',name) and model in ('classic','slim') and sha(roster/(name+'.png'))==h
-shutil.copytree(roster,res/'skins')
-defaults=res/'defaults';defaults.mkdir()
-adaptive={'batteryMode':'auto','overlay':'off','guiScale':'0','debugGuiScale':'0','overrideHeight':'0','overrideWidth':'0','autoMaxFps':'true','targetFps':'0','dynamicResolution':'false','upscaling':'native','resolutionScale':'50','hdr':'auto'}
-private={'fullscreen','exclusiveFullscreen','spatialGui','lastServer','soundDevice','fullscreenResolution','maxFps','joinedFirstServer'}
-for key in ['options.txt','horizon-graphics.txt','horizon-mods.txt','horizon-extras.txt']:
-    rows=[]
-    for line in (p/key).read_text().splitlines():
-        field,sep,value=line.partition(':')
-        if sep and field not in private:
-            assert '/Users/' not in value
-            rows.append(field+':'+adaptive.get(field,value))
-    (defaults/key).write_text('\n'.join(rows)+'\n')
-for rel in ['shaderpacks/.horizon-options/metal_scene.txt','config/mcopt.properties','config/orthocamera.json','config/shulkerboxtooltip.json5']:
-    if (p/rel).is_file():copy(p/rel,defaults/rel)
-for mod in (p/'horizon-mods').glob('*.hmod'):copy(mod,defaults/'horizon-mods'/mod.name)
-for path in (p/'resourcepacks').rglob('*'):
-    rel=path.relative_to(p)
-    if rel.parts[1]=='Painted Pixels v6' or rel.parts[1].startswith('FreshAnimations_'): continue
-    assert not path.is_symlink()
-    if path.is_file() and not any(c.startswith('.') for c in rel.parts):copy(path,defaults/rel)
-# Authorize a separate native library by hash. The launcher installs it
-# into the removable per-player native directory, outside the signed app.
-revision=subprocess.check_output(['git','-C',source,'rev-parse','HEAD'],text=True).strip()
-compiler=subprocess.check_output(['rustc','-V'],text=True).split()[1]
-artifacts=[json.loads(line) for line in (d/'artifacts.jsonl').read_text().splitlines()]
-assert artifacts[-1].get('success') and any('system-allocator' in a.get('features',[]) and a.get('target',{}).get('name')=='horizon_client' for a in artifacts)
-host,=[dict(a['env']) for a in artifacts if 'HORIZON_GAME_BUILD_ID' in dict(a.get('env',[]))]
-assert compiler==host['HORIZON_RUSTC_VERSION']
-engine=host['HORIZON_GAME_BUILD_ID']
-identity=engine+' '+compiler
-deps=d/'build/fast/deps'
-native=defaults/'native'
-receipt.update(libraries=[],mods=[])
-for mod in projects:
-    package=native/'horizon-native-mods'/mod.name
-    shutil.copytree(mod,package)
-    manifest=package/'horizon-mod.toml'
-    manifest.write_text(re.sub(r'^horizon = ".*"$','horizon = "'+engine+'"',manifest.read_text(),flags=re.M))
-    lib=native/(mod.name+'.dylib')
-    os.environ['NATIVE_ID']=identity
-    def dep(name):
-        file,=[f for a in artifacts if a.get('target',{}).get('name')==name for f in a['filenames'] if f.endswith('.rlib')]
-        return name+'='+str(file)
-    run('rustc','--edition=2024','-O','-A','dead_code','--crate-type','cdylib','-L','dependency='+str(deps),
-        '--extern',dep('mod_api'),'--extern',dep('horizon_client_render'),mod/'src/entry.rs','-o',lib)
-    run('codesign','--force','--sign','-',lib)
-    receipt['libraries'].append(dict(file=lib.name,sha256=sha(lib),mod=mod.name,identity=identity))
-    receipt['mods'].append(mod.name)
-(res/'native-mods.json').write_text(json.dumps(receipt))
-(res/'profile-revision').write_text(revision+sha(res/'native-mods.json'))
-assert not list(app.rglob('*.icns'))
-for path in bin.iterdir():
-    if not path.is_symlink():run('codesign','--force','--sign','-',path)
-run('codesign','--force','--sign','-',app)
-run('codesign','--verify','--deep','--strict',app)
-if os.getenv("MCR_STAGE_ONLY"):sys.exit(0)
-dest.mkdir(parents=True,exist_ok=True)
-archive=dest/'Minecraft-arm64.zip'
-run('ditto','-c','-k','--norsrc','--keepParent',app,archive)
-Path('docs/rust.txt').write_text(tag+' '+sha(archive)+'\n')
-signer=os.environ['MCR_SIGN_UPDATE']
-signature=subprocess.check_output([signer,'--account','metalnakls.minecraft','--disable-signing-warning','-p','docs/rust.txt'])
-Path('docs/rust.sig').write_bytes(signature)
-run(bin/'Minecraft','--verify-feed',Path('docs').resolve())
+import plistlib
+import re
+import shutil
+import subprocess
+import tomllib
+
+import dev
+from dev import clone, read, require, sha
+
+HERE = Path(__file__).resolve().parent
+MAPS = {"world_atlas", "chunkmap", "xaero_minimap"}
+ADAPTIVE = {"batteryMode":"auto", "overlay":"off", "guiScale":"0", "debugGuiScale":"0",
+            "overrideHeight":"0", "overrideWidth":"0", "autoMaxFps":"true", "targetFps":"0",
+            "dynamicResolution":"false", "upscaling":"native", "resolutionScale":"50", "hdr":"auto"}
+PRIVATE = {"fullscreen", "exclusiveFullscreen", "spatialGui", "lastServer", "soundDevice",
+           "fullscreenResolution", "maxFps", "joinedFirstServer"}
+
+
+def run(*args, **kwargs):
+    return subprocess.run(args, check=True, cwd=HERE, **kwargs)
+
+
+def files(source, dest):
+    require(source.is_dir() and not source.is_symlink(), f"Unsafe package root {source}")
+    for f in sorted(source.rglob("*")):
+        require(not f.is_symlink(), f"Linked package member {f}")
+        rel = f.relative_to(source)
+        if f.is_file() and not any(part.startswith(".") for part in rel.parts):
+            clone(f, dest / rel)
+
+
+def verified_products(record, pin, local):
+    products = read(record)
+    kit = dev.cached_sdk(pin)
+    require((products["horizon"], products["rust"], products["profile"], products["sdk"]) ==
+            (pin, dev.RUST, "optimized", str(kit)), "Product and engine identities differ")
+    require(not dev.git(dev.ENGINE, "status", "--porcelain"), "Uncommitted engine edits")
+    dev.sdk_identity(kit, pin, deep=True)
+    ids = [m["id"] for m in products["mods"]]
+    require(len(set(ids)) == len(ids) and set(ids) <= set(dev.NATIVE), "Invalid native mod set")
+    require(record.resolve() == (dev.product_folder(pin, "optimized", ids) / "products.json").resolve(),
+            "Use the workspace product receipt for the selected native set")
+    require("mcui" in ids and "spatial_gui" in ids, "MCUI and Spatial GUI are required in this app")
+    require(local or not (set(ids) & (MAPS | {"living_horizon"})), "Exclude test maps and private mods from distribution")
+    require(products["mods"] == [dev.snapshot(m, pin, allow_dirty=False) for m in ids],
+            "Mod sources changed since compilation")
+    compiled = Path(products["compiled"])
+    require(compiled.parent == dev.LAUNCH / "versions" and not compiled.is_symlink(), "Unknown launcher products")
+    data = read(compiled / "native-mods.json")
+    _, checked = dev.native_product(data["base"], pin, [m for m in ids if m not in dev.CUSTOM_ENTRY],
+                                    "optimized", compiled.name)
+    libraries = products["libraries"]
+    require([row for row in libraries if row["mod"] not in dev.CUSTOM_ENTRY] == checked["libraries"],
+            "Launcher libraries changed since compilation")
+    require(sorted(row["mod"] for row in libraries if row["kind"] == "mod") == sorted(ids),
+            "Missing or duplicate native mod")
+    require(len({row["file"] for row in libraries}) == len(libraries), "Duplicate library names")
+    versions = {entry["id"]: entry["version"] for entry in products["mods"]}
+    for row in libraries:
+        mod = row["mod"]
+        require(row["kind"] == "mod" or (row["kind"] == "patch" and mod == "horizon_patch"),
+                "Invalid native library role")
+        require(Path(row["file"]).name == row["file"] and row["file"].endswith(".dylib"),
+                "Invalid native library path")
+        require(row["identity"] == f"{pin} {mod} {versions.get(mod,'0')} {dev.RUST}",
+                f"Invalid native identity for {mod}")
+        source = record.parent if mod in dev.CUSTOM_ENTRY else compiled
+        lib = source / row["file"]
+        require(not lib.is_symlink() and sha(lib) == row["sha256"], f"Changed library {lib}")
+    return kit, compiled, ids, libraries
+
+
+def sign(path):
+    run("codesign", "--force", "--sign", "-", path)
+
+
+def runpaths(path):
+    lines = subprocess.check_output(["otool", "-l", path], text=True).splitlines()
+    return [lines[i + 2].strip().split(" (offset")[0].removeprefix("path ")
+            for i, line in enumerate(lines) if line.strip() == "cmd LC_RPATH"]
+
+
+def bind(path, native_names, runtime_names):
+    # The profile libraries move independently of the app and the SDK checkout.
+    edits = []
+    for directory in set(runpaths(path)):
+        if directory.rstrip("/") not in {"@loader_path", "@executable_path"}:
+            edits += ["-delete_rpath", directory]
+    targets = subprocess.check_output(["otool", "-L", path], text=True).splitlines()[1:]
+    for line in targets:
+        target = line.strip().split(" (compatibility")[0]
+        if target.startswith(("/System/Library/", "/usr/lib/")):
+            continue
+        name = Path(target).name
+        if name == path.name:
+            continue
+        require(name in native_names or name in runtime_names, f"Missing dependency {target} for {path}")
+        if name in runtime_names and target == "@rpath/" + name:
+            # The fixed client already has @executable_path in LC_RPATH.
+            continue
+        relative = ("@loader_path/" if name in native_names else "@executable_path/") + name
+        if target != relative:
+            edits += ["-change", target, relative]
+    if edits:
+        run("install_name_tool", *edits, path)
+    sign(path)
+
+
+def runtime(kit, bin_dir, resources):
+    # The SDK supplies the immutable application entry and host. Build no game here.
+    clone(kit / "bin/horizon-client", bin_dir / "horizon-client")
+    shared = list((kit / "deps").glob("*.dylib"))
+    std, = (dev.TOOLCHAIN.parent / "lib/rustlib" / dev.HOST / "lib").glob("libstd-*.dylib")
+    runtime_names = {file.name for file in [*shared, std]}
+    for file in [*shared, std]:
+        clone(file, bin_dir / file.name)
+    for name in sorted(runtime_names | {"horizon-client"}):
+        bind(bin_dir / name, set(), runtime_names)
+    for name in ("horizon-ctl", "horizon-prepare"):
+        clone(dev.FAST / name, bin_dir / name)
+        sign(bin_dir / name)
+    clone(dev.FAST / "horizon-wasm-std.wasm", resources / "horizon-wasm-std.wasm")
+    for name in ("native-mods.json", "horizon-wasm-std.wasm"):
+        (bin_dir / name).symlink_to("../Resources/" + name)
+    return runtime_names
+
+
+def native_packages(record, compiled, ids, libraries, runtime_names, resources, pin):
+    native = resources / "defaults/native"
+    packages = native / "horizon-native-mods"
+    for mod in ids:
+        destination = packages / mod
+        if mod in dev.CUSTOM_ENTRY:
+            source, _ = dev.project(mod)
+            for f in dev.sources(source):
+                clone(f, destination / f.relative_to(source))
+        else:
+            files(compiled / "horizon-native-mods" / mod, destination)
+        manifest = tomllib.loads((destination / "horizon-mod.toml").read_text())
+        require(manifest["id"] == mod and manifest["native"]["horizon"] == pin,
+                f"{mod} packaged for the wrong SDK")
+    names = {row["file"] for row in libraries}
+    installed = []
+    for row in libraries:
+        mod = row["mod"]
+        if row["kind"] == "patch":
+            affected = [m for m in ids if any(dev.project(m)[1]["native"].get(k) for k in ("module","mixin"))]
+            dev.put(packages / mod / ".managed", "".join(m + "\n" for m in sorted(affected)))
+        source = record.parent if mod in dev.CUSTOM_ENTRY else compiled
+        dest = native / row["file"]
+        clone(source / row["file"], dest)
+        require(sha(dest) == row["sha256"], f"Unexpected bytes for {mod}")
+        bind(dest, names, runtime_names)
+        installed.append(dict(row, sha256=sha(dest)))
+    receipt = {"mods": sorted(ids), "libraries": installed, "upstream": pin}
+    dev.put(resources / "native-mods.json", json.dumps(receipt, indent=2) + "\n")
+
+
+def wasm_packages(pin, defaults, local):
+    selected = [key for key in dev.WASM if local or key not in MAPS]
+    for name in selected:
+        dev.snapshot(name, pin, allow_dirty=False)
+        artifact = dev.wasm_artifact(name,pin)
+        require(artifact is not None, f"Stale WebAssembly package {name}")
+        clone(artifact, defaults / "horizon-mods" / artifact.name)
+    return selected
+
+
+def notices(resources, selected):
+    # Native package readers omit some licence filenames. Keep them beside
+    # the app's own notices, including notices at the parent project root.
+    for mod in sorted(selected):
+        source = dev.project(mod)[0].resolve()
+        root = (dev.REPOS / dev.PROJECTS[mod].split("/")[0]).resolve()
+        for folder in dict.fromkeys([root, source]):
+            for item in folder.iterdir():
+                if item.is_file() and item.name.upper().startswith(("LICENSE","LICENCE","NOTICE","COPYING")):
+                    destination = resources / "notices" / mod / item.relative_to(root)
+                    clone(item, destination)
+
+
+def settings(profile, defaults, selected):
+    for key in ["options.txt", "horizon-graphics.txt", "horizon-mods.txt", "horizon-extras.txt"]:
+        rows = {}
+        file = profile / key
+        require(not file.is_symlink(), f"Linked defaults source: {key}")
+        for line in file.read_text().splitlines():
+            field, sep, value = line.partition(":")
+            if not sep or field in PRIVATE:
+                continue
+            require("/Users/" not in value, f"Local path in {key}")
+            if field.startswith("mod.") and field[4:] not in selected | {"flesh_to_leather", "mod_menu"}:
+                continue
+            rows[field] = ADAPTIVE.get(field, value)
+        if key == "horizon-mods.txt":
+            for mod in sorted(selected):
+                # The two full maps claim the same key. Only one gets the initial binding.
+                rows.setdefault("mod." + mod, "false" if mod in {"chunkmap","xaero_minimap"} else "true")
+        dev.put(defaults / key, "".join(f"{k}:{v}\n" for k, v in rows.items()))
+    for rel in ["shaderpacks/.horizon-options/metal_scene.txt", "config/mcopt.properties",
+                "config/orthocamera.json", "config/shulkerboxtooltip.json5"]:
+        if (profile / rel).is_file():
+            clone(profile / rel, defaults / rel)
+    original = profile / "horizon-mods/flesh_to_leather-1.0.0.hmod"
+    if original.is_file():
+        require(sha(original) == "2caac39306a051b53ae489137fa2a3a204fc8f156860fcbc4568275392a7e5c6",
+                "Local flesh_to_leather differs from the managed package")
+        clone(original, defaults / "horizon-mods" / original.name)
+    for pack in (profile / "resourcepacks").iterdir():
+        if pack.name.startswith((".", "FreshAnimations_")) or pack.name == "Painted Pixels v6":
+            continue
+        dest = defaults / "resourcepacks" / pack.name
+        if pack.is_dir():
+            files(pack, dest)
+        else:
+            clone(pack, dest)
+
+
+def launchers(bin_dir, cache):
+    env = dict(os.environ, CLANG_MODULE_CACHE_PATH=str(cache), SWIFT_MODULECACHE_PATH=str(cache),
+               TMPDIR=str(cache))
+    products = dev.generated(dev.DEV / "package/tools")
+    sdk = dev.output("xcrun","--sdk","macosx","--show-sdk-build-version",cwd=HERE)
+    for name, command, sources in [
+        ("Minecraft", ["swiftc","-O","-target","arm64-apple-macos12.0"], ["Profile.swift","Updates.swift","main.swift"]),
+        ("game-launch", [str(dev.TOOLCHAIN / "rustc"),"-O","--edition=2024"], ["bootstrap.rs"]),
+    ]:
+        product, stamp = products / name, products / (name + ".json")
+        key = {"flags":command, "source":{file:sha(HERE / file) for file in sources},
+               "compiler":dev.output(command[0], "--version", cwd=HERE, env=env),
+               "sdk":sdk}
+        if not (product.is_file() and stamp.is_file() and read(stamp)==dict(key,sha256=sha(product))):
+            run(*command, *sources, "-o", product, env=env)
+            sign(product)
+            dev.put(stamp,json.dumps(dict(key,sha256=sha(product))))
+        clone(product, bin_dir / name)
+
+
+def icon(contents, icons, tag):
+    source = HERE / "grass.icon"
+    try:
+        run("xcrun", "actool", "--compile", icons, "--platform", "macosx", "--minimum-deployment-target", "26.0",
+            "--app-icon", source.stem, "--output-partial-info-plist", icons / "partial.plist",
+            "--enable-icon-stack-fallback-generation=disabled", source, stdout=subprocess.PIPE)
+    finally:
+        # actool can emit an extra fallback even with the flag above.
+        (icons / (source.stem + ".icns")).unlink(missing_ok=True)
+    clone(icons / "Assets.car", contents / "Resources/Assets.car")
+    info = plistlib.loads((HERE / "Info.plist").read_bytes())
+    name = plistlib.loads((icons / "partial.plist").read_bytes())["CFBundleIconName"]
+    require(name == source.stem and "CFBundleIconFile" not in info, "Unexpected app icon")
+    info.update(CFBundleVersion=tag[5:], CFBundleShortVersionString=tag[5:], CFBundleIconName=name)
+    dev.put(contents / "Info.plist", plistlib.dumps(info))
+
+
+def bundle_resources(resources, tag):
+    src = dev.ENGINE
+    clone(src / "research-lock.json", resources / "import/research-lock.json")
+    files(src / "exporters", resources / "import/exporters")
+    files(src / "mods/horizon/src/test/java", resources / "import/mods/horizon/src/test/java")
+    for name in ("prepare.sh","docs/install.sh","LICENSE","THIRD_PARTY_NOTICES.md","profile-legacy.json"):
+        clone(HERE / name, resources / Path(name).name)
+    dev.put(resources / "tag", tag)
+    roster = HERE / "docs/skins"
+    for row in (roster / "index.txt").read_text().splitlines():
+        name, model, expected = row.split()
+        require(re.fullmatch("[a-z0-9_]{1,16}", name) and model in ("classic","slim"), "Invalid skin row")
+        skin = roster / f"{name}.png"
+        require(sha(skin) == expected, f"Invalid skin: {name}")
+        clone(skin, resources / "skins" / skin.name)
+    clone(roster / "index.txt", resources / "skins/index.txt")
+
+
+def profile_revision(resources, pin):
+    # Defaults-only releases must advance the profile even if the game is unchanged.
+    digest = hashlib.sha256(pin.encode())
+    for path in [resources / "native-mods.json", resources / "profile-legacy.json",
+                 *sorted((resources / "defaults").rglob("*"))]:
+        if path.is_file():
+            digest.update(str(path.relative_to(resources)).encode() + b"\0" + bytes.fromhex(sha(path)))
+    return digest.hexdigest()
+
+
+def stage(tag, record, profile, local):
+    pin = dev.revision()
+    kit, compiled, ids, libraries = verified_products(record, pin, local)
+    scratch = dev.generated(dev.DEV / "package")
+    cache = dev.generated(dev.DEV / "updater-tests")
+    icons = dev.generated(scratch / "icons")
+    app = scratch / "Minecraft.app"
+    contents, resources = app / "Contents", app / "Contents/Resources"
+    bin_dir = contents / "MacOS"
+    if app.exists():
+        require(not app.is_symlink() and (scratch / ".staged").is_file() and
+                (scratch / ".staged").read_text() == str(app), "Unowned application in staging")
+        shutil.rmtree(app)
+    dev.put(scratch / ".staged", str(app))
+    bin_dir.mkdir(parents=True)
+    resources.mkdir()
+    defaults = resources / "defaults"
+    bundle_resources(resources, tag)
+    runtime_names = runtime(kit, bin_dir, resources)
+    native_packages(record, compiled, ids, libraries, runtime_names, resources, pin)
+    wasm = wasm_packages(pin, defaults, local)
+    selected = set(ids) | set(wasm)
+    notices(resources, selected)
+    settings(profile, defaults, selected)
+    dev.put(resources / "profile-revision", profile_revision(resources, pin))
+    launchers(bin_dir, cache)
+    icon(contents, icons, tag)
+    require(not list(app.rglob("*.icns")), "Unexpected legacy icon")
+    require(dev.revision() == pin, "Engine changed during packaging")
+    sign(app)
+    run("codesign", "--verify", "--deep", "--strict", app)
+    run(bin_dir / "Minecraft", "--verify-payload",
+        env=dict(os.environ, MCR_DATA_DIR=str(profile), MCR_OFFLINE="1"))
+    print(f"{app}: {len(ids)} native mods plus {len(wasm)} workspace WebAssembly packages")
+    return app
+
+
+def export(app, dest, tag):
+    signer = os.environ["MCR_SIGN_UPDATE"]
+    dest.mkdir(parents=True, exist_ok=True)
+    archive = dest / "Minecraft-arm64.zip"
+    require(not any((dest/n).exists() for n in (archive.name, "rust.txt", "rust.sig")),
+            "Choose an empty release destination")
+    run("ditto", "-c", "-k", "--norsrc", "--keepParent", app, archive)
+    dev.put(dest / "rust.txt", tag + " " + sha(archive) + "\n")
+    signature = subprocess.check_output([signer, "--account", "metalnakls.minecraft",
+                                         "--disable-signing-warning", "-p", dest / "rust.txt"])
+    dev.put(dest / "rust.sig", signature)
+    run(app / "Contents/MacOS/Minecraft", "--verify-feed", dest)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tag")
+    parser.add_argument("--profile", type=Path, required=True)
+    parser.add_argument("--products", type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--stage-only", action="store_true")
+    mode.add_argument("--release-dir", type=Path)
+    args = parser.parse_args()
+    require(re.fullmatch(r"rust-(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", args.tag), "Tag must be rust-major.minor")
+    require(not (args.release_dir and os.getenv("MCR_STAGE_ONLY")), "Local staging cannot export an archive")
+    with dev.lock("native"), dev.lock("tools"):
+        record = args.products or dev.product_folder(dev.revision(), "optimized", dev.NATIVE) / "products.json"
+        app = stage(args.tag, record.resolve(), args.profile.resolve(), args.stage_only)
+        if args.release_dir:
+            export(app, args.release_dir.resolve(), args.tag)
+
+
+if __name__ == "__main__":
+    main()

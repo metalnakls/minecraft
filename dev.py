@@ -76,6 +76,7 @@ def read(path):
 
 
 def put(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(data, str):
         data = data.encode()
     if path.is_file() and not path.is_symlink() and path.read_bytes() == data:
@@ -323,12 +324,36 @@ def wasm_tool():
     return tool
 
 
-def wasm(names, pin, tool):
+def wasm_source(name, pin):
+    item = snapshot(name, pin)
+    if name == "world_atlas":
+        item["explore"] = source_digest(project(name)[0].parent / "atlas-explore")
+    return item
+
+
+def wasm_artifact(name, pin):
+    """Validate a previous build before either skipping it or shipping it."""
+    require(name in WASM, f"{name} is a native mod")
+    folder = ENGINE / ".local/wasm" / name / "target/horizon-mod"
+    artifact, record = folder / f"{name}.hmod", folder / f"{name}.json"
+    if not artifact.is_file() or not record.is_file() or artifact.is_symlink() or record.is_symlink():
+        return None
+    expected = {"mod":wasm_source(name,pin), "sha256":sha(artifact), "horizon":pin, "rust":RUST}
+    return artifact if read(record) == expected else None
+
+
+def wasm(names, pin, tool=None):
     generated(ENGINE / ".local")
     stages = generated(ENGINE / ".local/wasm")
     cache = DEV / "wasm/target/horizon-mod"
     for name in names:
-        require(name in WASM, f"{name} is a native mod")
+        cached = wasm_artifact(name,pin)
+        if cached:
+            print("Reusing",cached)
+            continue
+        if tool is None:
+            tool = wasm_tool()
+        before = wasm_source(name, pin)
         path, _ = project(name)
         if name == "world_atlas":
             stage_project(path.parent / "atlas-explore", stages / "atlas-explore")
@@ -349,7 +374,10 @@ def wasm(names, pin, tool):
         report = json.loads(output(tool, "horizon-mod", "check", artifact, "--json", cwd=stage, env=env()))
         require(report["ok"] and report["report"]["id"] == name and report["report"]["wasm"],
                 f"Invalid WebAssembly package for {name}")
-        print(artifact, sha(artifact))
+        require(before == wasm_source(name, pin) and revision() == pin, "WebAssembly inputs changed during compilation")
+        record = {"mod": before, "sha256": sha(artifact), "horizon": pin, "rust": RUST}
+        put(target / f"{name}.json", json.dumps(record, indent=2) + "\n")
+        print(artifact, record["sha256"])
 
 
 
@@ -542,7 +570,7 @@ def main():
         if args.task == "tools":
             return companions()
         if args.task == "wasm":
-            return wasm(resolve(args.names) or WASM, pin, wasm_tool())
+            return wasm(resolve(args.names) or WASM, pin)
         names = resolve(args.names) or list(NATIVE)
         require(all(name in NATIVE for name in names), "Use dev wasm for WebAssembly packages")
         if args.task == "stage":
