@@ -8,7 +8,9 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 ## Work order · 2026-12-12
 
-Launcher 4.0 release in progress. The public 3.0 archive contains two native mods and one WebAssembly mod. Signed 4.0 archive verified with 20 native mods and IPN. All 21 repositories are public. Publish the release then switch Pages and check the live archive. Follow the main checkout’s queue across worktrees. A plan alone grants no permission to change or publish anything.
+Published [4.0](https://github.com/metalnakls/minecraft/releases/tag/rust-4.0) from `7b778fa6`. The 3.0 archive had two native mods and one WebAssembly mod. The 4.0 download matched the signed feed and passed payload preflight for fresh and existing profiles. Verified 20 native mods plus IPN against all 21 public repositories. Release packaging rejects missing or unreviewed mods. The Pages feed in this revision selects 4.0. Check a fresh installation and the 3.0 upgrade in game when available.
+
+Follow the main checkout’s queue across worktrees. A plan alone grants no permission to change or publish anything.
 
 | Priority | Owner | Status and next action |
 | --- | --- | --- |
@@ -16,13 +18,13 @@ Launcher 4.0 release in progress. The public 3.0 archive contains two native mod
 | 2 | Engine | Blocked on seven merge conflicts. Preserve the tested Shift repair and repeat input tests after integration. |
 | 3 | Diorama | Rust base checked. Compare Java waypoint parsing and server session behavior next. |
 | 4 | Mod maintainers | Settings inventory complete. Fix the six gaps and verify Continuity. Sound Physics and RoadWeaver remain deferred. |
-| 5 | Launcher | Local install verified. Check the update flow and Home interactions before a release. |
+| 5 | Launcher | Local install verified. Verify the 3.0 upgrade and Home interactions on screen. |
 
 ## What is running
 
 | Component | State | Next check |
 | --- | --- | --- |
-| Local Minecraft 4.0 | Signed app verified with engine `f19bcf059c`, launcher `5400add4`, MCUI `a93f6c1`. All 20 native libraries and IPN verified against the installed profile. | Test the latest Home and update states on screen. Public feed still points to 3.0 at review. |
+| Local Minecraft 4.0 | Signed app verified with engine `f19bcf059c`, launcher `5400add4`, MCUI `a93f6c1`. All 20 native libraries and IPN verified against the installed profile. | Test the latest Home and update states on screen. The public archive excludes local resource packs. |
 | Horizon | Local engine contains startup audio work `83d687565b` and shader commits through `6361452b1d`. Upstream fetched only. | Integrate in the checkout containing Shift repair `40f88113d1`. Keep the separate shader checkout. |
 | Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects, restrictions and waypoint exchange against a matching Java server. |
 | DHMaps | Independent Rust port `e544942` on branch `rust`. K opens the orbit map. | Check camera settings and return to gameplay. Keep Diorama and DHMaps as the only map mods. |
