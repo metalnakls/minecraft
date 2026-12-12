@@ -8,9 +8,11 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 ## Work order · 2026-12-12
 
-**5.0 scope.** The local ad hoc signed app passed deep signature verification and offline payload checks with existing and absent profile paths. Verified the compiled grass icon catalog and bundled IPN hash. Installed via locked bundle swap on 2026-12-12. Both signatures and installed payload verified. No publication. Shift is first. Validate existing features. W moved all still-queued implementation to release 6. Do not hold 5.0 for those items.
+**5.0 scope.** The local ad hoc signed app passed deep signature verification and offline payload checks with existing and absent profile paths. Verified the compiled grass icon catalog and bundled IPN hash. Installed via locked bundle swap on 2026-12-12. Both signatures and installed payload verified. Preparing public package. Publication pending. Shift is first. Validate existing features. W moved all still-queued implementation to release 6. Do not hold 5.0 for those items.
 
 **Priority 1 · Shift on macOS.** Input owner. W reported crouching worked with Shift+Option but not reliably with Shift alone. The local Karabiner double-tap Caps Lock rule used lazy Shift. All four mappings now exclude Minecraft. Configuration validation and reload passed. The previous 4.0 lacked engine repair `40f88113d1`. Main `708857853d` includes it. Keep this open until physical input passes. Test Shift alone while still and moving, release, rapid repeats, Shift+Option, Command and focus changes. Cover hold and toggle modes without breaking double-tap sprint. Synthetic key input cannot establish Karabiner behavior.
+
+- **Single-click world launch · release 6.** MCUI Home should open a saved world with one click. Verify that selecting a world during startup or keyboard navigation never auto-launches it and adjacent actions remain independent.
 
 - **Quick Survival ↔ Creative switcher mod · release 6.** Queued 2026-12-12. Switch directly between the two modes when permitted. Verify singleplayer and multiplayer. Reflect the server-confirmed mode and handle denied requests.
 
