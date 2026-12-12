@@ -53,6 +53,43 @@ class Workspace(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             dev.sdk_identity(self.root, pin, deep=True)
 
+    def test_metal_inputs_include_all_three_layers(self):
+        mod = self.root / "metal_shaders"
+        paths = ["upstream/shade/water.metal", "build.rs", "native/bridge.m",
+                 "native/horizon_water.metal", "src/settings.rs", "shaders/metal_weather.wgsl"]
+        for name in paths:
+            (mod / name).parent.mkdir(parents=True, exist_ok=True)
+            (mod / name).write_text(name)
+        for name in paths:
+            previous = dev.source_digest(mod)
+            (mod / name).write_text("changed")
+            self.assertNotEqual(dev.source_digest(mod), previous, name)
+        (mod / "native/link").symlink_to(mod / "build.rs")
+        with self.assertRaises(RuntimeError):
+            dev.source_digest(mod)
+
+    def test_shader_only_update_retains_full_set_and_hook(self):
+        pin = "f"*40
+        record = self.root / "products.json"
+        other = {"id":"mcui", "source":"same"}
+        old = {"id":"metal_shaders", "source":"before"}
+        new = dict(old, source="after")
+        hook = {"mod":"horizon_patch", "sha256":"hook"}
+        rows = [hook, {"mod":"mcui", "sha256":"ui"}, {"mod":"metal_shaders", "sha256":"old"}]
+        record.write_text(json.dumps(dict(horizon=pin, profile="optimized", sdk=str(self.root),
+                                          rust=dev.RUST, mods=[other,old], libraries=rows)))
+        updated = dict(rows[2], sha256="new")
+        with patch.object(dev, "METAL_PROVIDER", True), patch.object(dev, "revision", return_value=pin), \
+                patch.object(dev, "snapshot", side_effect=[other,new]), \
+                patch.object(dev, "custom_entry", return_value=updated) as compile_mod:
+            self.assertFalse(dev.refresh_metal(record, [dict(other, source="changed"),new],
+                                               pin, self.root, "optimized"))
+            self.assertTrue(dev.refresh_metal(record, [other,new], pin, self.root, "optimized"))
+            compile_mod.assert_called_once_with("metal_shaders", pin, self.root, self.root)
+        saved = dev.read(record)
+        self.assertEqual(saved["libraries"], [hook,rows[1],updated])
+        self.assertEqual(saved["mods"], [other,new])
+
     def test_partial_native_results_rejected(self):
         record = self.root/"versions/native-one/native-mods.json"
         record.parent.mkdir(parents=True)

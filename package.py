@@ -25,6 +25,10 @@ RELEASE_MODS = frozenset("""
 """.split())
 
 
+if dev.METAL_PROVIDER:
+    RELEASE_MODS = RELEASE_MODS | {"metal_shaders"}
+
+
 def check_release_mods(ids):
     selected = set(ids) | set(dev.WASM)
     require(selected == RELEASE_MODS and selected == set(dev.PROJECTS),
@@ -199,6 +203,9 @@ def notices(resources, selected):
     for mod in sorted(selected):
         source = dev.project(mod)[0].resolve()
         root = (dev.REPOS / dev.PROJECTS[mod].split("/")[0]).resolve()
+        if mod == "metal_shaders":
+            for name in ("upstream/LICENSE", "upstream/NOTICE", "upstream/LICENSES/MIT-Photon.txt"):
+                clone(root / name, resources / "notices" / mod / name)
         for folder in dict.fromkeys([root, source]):
             for item in folder.iterdir():
                 if item.is_file() and item.name.upper().startswith(("LICENSE","LICENCE","NOTICE","COPYING")):

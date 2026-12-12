@@ -40,8 +40,12 @@ PROJECTS = {
     "roadweaver": "roadweaver/rust",
     "ipn": "ipn",
 }
+# The older 4.0 engine already contains its own Metal implementation.
+METAL_PROVIDER = (ENGINE / "crates/horizon-native-metal-bloom/src/provider.rs").is_file()
+if METAL_PROVIDER:
+    PROJECTS["metal_shaders"] = "metal_shaders"
 WASM = ("ipn",)
-CUSTOM_ENTRY = ("spatial_gui",)
+CUSTOM_ENTRY = ("spatial_gui", "metal_shaders") if METAL_PROVIDER else ("spatial_gui",)
 NATIVE = tuple(k for k in PROJECTS if k not in WASM)
 RUNTIME = "native-mods.json"
 
@@ -281,9 +285,23 @@ def sources(src):
                     yield item
 
 
+def build_inputs(folder):
+    yield from sources(folder)
+    if folder.name != "metal_shaders":
+        return
+    # Native shaders and assembly are build inputs, not player configuration.
+    for name in ("build.rs", "native", "upstream"):
+        root = folder / name
+        require(not root.is_symlink() and root.exists(), f"Missing or linked shader input: {root}")
+        for path in ([root] if root.is_file() else sorted(root.rglob("*"))):
+            require(not path.is_symlink(), f"Linked shader input: {path}")
+            if path.is_file() and not any(part.startswith(".") for part in path.relative_to(folder).parts):
+                yield path
+
+
 def source_digest(folder):
     digest = hashlib.sha256()
-    for path in sources(folder):
+    for path in build_inputs(folder):
         digest.update(path.relative_to(folder).as_posix().encode() + b"\0")
         digest.update(bytes.fromhex(sha(path)))
     return digest.hexdigest()
@@ -464,6 +482,24 @@ def stage_native(names, pin, *, libraries=False):
     return folder
 
 
+def metal_entry(folder, out, lib, settings):
+    # Reuse the exact Cargo assembly logic, compiling only the two native adapters.
+    compiler = out / "assemble"
+    command("rustc", "--edition=2024", "--cfg", "mcr_native", "build.rs", "-o", compiler,
+            cwd=folder, env=settings)
+    command(compiler, cwd=folder, env=settings)
+    args = ["--cfg", "mcr_native", "-l", "framework=Foundation", "-l", "framework=Metal"]
+    for name in ("bridge", "clouds"):
+        obj = out / (name + ".o")
+        command("xcrun", "clang", "-O2", "-fobjc-arc", "-fblocks", "-c",
+                folder / "native" / (name + ".m"), "-o", obj, env=settings)
+        args.extend(["-C", "link-arg=" + str(obj)])
+    for name in ("wgpu", "glam", "bytemuck", "log", "horizon_native_metal_bloom",
+                 "horizon_java_properties", "horizon_shader_api"):
+        args.extend(["--extern", lib(name)])
+    return [*args, folder / "src/lib.rs"]
+
+
 def custom_entry(mod, pin, kit, destination):
     info = snapshot(mod, pin)
     folder, _ = project(mod)
@@ -477,16 +513,28 @@ def custom_entry(mod, pin, kit, destination):
             return f"{name}={dylib}"
         require(len(candidates) == 1, f"SDK lacks an unambiguous {name} dependency")
         return f"{name}={candidates[0]}"
-    fingerprint = hashlib.sha256((identity + "".join(sha(p) for p in sources(folder))).encode()).hexdigest()
+    inputs = info["source"] if mod == "metal_shaders" else "".join(sha(p) for p in sources(folder))
+    fingerprint = hashlib.sha256((identity + inputs).encode()).hexdigest()
     marker = destination / (mod + ".input")
     if not (target.exists() and marker.is_file() and marker.read_text() == fingerprint + " " + sha(target)):
-        command("rustc", "--edition=2024", "-O", "-C", "prefer-dynamic", "-C", "rpath",
-                "--crate-name", mod, "--crate-type", "dylib", "-L", f"dependency={deps}",
-                "-L", f"dependency={kit/'host'}", "-L", f"native={kit/'native'}",
-                "--extern", lib("mod_api"), "--extern", lib("horizon_client_render"),
-                "--extern", lib("horizon_mod_host"), folder / "src/entry.rs", "-o", target,
-                env=env(NATIVE_ID=identity, CARGO_PKG_VERSION=info["version"]))
-        command("codesign", "--force", "--sign", "-", target)
+        settings = env(NATIVE_ID=identity, CARGO_PKG_VERSION=info["version"])
+        if mod == "metal_shaders":
+            out = generated(destination / "metal-build")
+            settings["OUT_DIR"] = str(out)
+            entry = metal_entry(folder, out, lib, settings)
+        else:
+            entry = ["--extern", lib("horizon_client_render"), folder / "src/entry.rs"]
+        with tempfile.TemporaryDirectory(dir=destination) as tmp:
+            built = Path(tmp) / target.name
+            command("rustc", "--edition=2024", "-O", "-C", "prefer-dynamic", "-C", "rpath",
+                    "--crate-name", mod, "--crate-type", "dylib", "-L", f"dependency={deps}",
+                    "-L", f"dependency={kit/'host'}", "-L", f"native={kit/'native'}",
+                    "--extern", lib("mod_api"), "--extern", lib("horizon_mod_host"),
+                    *entry, "-o", built, env=settings)
+            command("codesign", "--force", "--sign", "-", built)
+            command("codesign", "--verify", "--strict", built)
+            require(snapshot(mod, pin) == info, "Native inputs changed while compiling")
+            os.replace(built, target)
         put(marker, fingerprint + " " + sha(target))
     return dict(file=target.name, sha256=sha(target), kind="mod", mod=mod, identity=identity)
 
@@ -528,10 +576,39 @@ def cached_sdk(pin):
     return kit
 
 
+def refresh_metal(record, info, pin, kit, profile):
+    """Update an existing full receipt only when all other inputs match."""
+    if not record.is_file() or not METAL_PROVIDER:
+        return False
+    saved = read(record)
+    if (saved["horizon"], saved["profile"], saved["sdk"], saved["rust"]) != (pin, profile, str(kit), RUST):
+        return False
+    def other(mods):
+        return [row for row in mods if row["id"] != "metal_shaders"]
+    if other(info) != other(saved["mods"]) or info == saved["mods"]:
+        return False
+    rows = saved["libraries"]
+    slots = [i for i, row in enumerate(rows) if row["mod"] == "metal_shaders"]
+    if len(slots) != 1:
+        return False
+    # Packaging still validates all library digests and the untouched hook receipt.
+    rows[slots[0]] = custom_entry("metal_shaders", pin, kit, record.parent)
+    require(revision() == pin and info == [snapshot(m["id"], pin) for m in info],
+            "Workspace changed during the Metal build")
+    saved["mods"] = info
+    put(record, json.dumps(saved, indent=2) + "\n")
+    return True
+
+
 def build_native(names, pin, profile):
     kit = cached_sdk(pin)
     require(CLI.is_file(), f"Project launcher missing at {CLI}")
     info = [snapshot(name, pin) for name in names]
+    if set(names) == set(NATIVE) and "metal_shaders" in names:
+        record = product_folder(pin, profile, names) / "products.json"
+        if refresh_metal(record, info, pin, kit, profile):
+            print(record)
+            return
     src = stage_native(names, pin)
     folder = stage_native(names, pin, libraries=True)
     selected = [k for k in names if k not in CUSTOM_ENTRY]

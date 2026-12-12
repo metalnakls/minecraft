@@ -88,6 +88,23 @@ Use major.minor release tags only. A new Mac profile starts fullscreen. Battery 
 
 ## Local development
 
+### Native Metal mod
+
+The 4.1 engine exposes a versioned renderer interface to `mods/metal_shaders`
+on the `rust` branch of `minecraftmetalshaders`. Use the same SDK pin as
+the other native mods. The mod supplies Metal libraries, WGSL, settings
+definitions and pass state. The engine retains the existing property files,
+GPU resources and command submission. Keep shader edits in the mod.
+
+Build the SDK and full set once per engine revision. For shader edits use
+`./dev mods`. With only Metal inputs changed the existing full receipt is
+updated without rebuilding the engine, shared hook or other mods. A separate
+`./dev mods metal_shaders` builds an isolated subset. Only a full receipt
+can stage the complete app. Restage and sign the app to authorize the new
+library hash. No shader code is loaded from unchecked profile files.
+
+### Workspace
+
 Use independent Git checkouts for concurrent engine work. Keep the active SDK checkout pinned. The default root is `~/mcr`, with the engine
 at `horizon/`, this branch at `minecraft/`, and an independent Git checkout
 under `mods/` for each port. The command `~/mcr/dev` points to this branch's
