@@ -40,6 +40,7 @@ PROJECTS = {
     "roadweaver": "roadweaver/rust",
     "unbound_third_person": "unbound_third_person",
     "veinminer": "veinminer",
+    "country_roads": "country_roads",
     "ipn": "ipn",
 }
 # The older 4.0 engine already contains its own Metal implementation.
