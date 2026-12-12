@@ -33,6 +33,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 | Priority | Owner | Status and next action |
 | --- | --- | --- |
 | 1 | Input | Verify physical Shift without Option on the installed client and on 5.0. See the acceptance steps above. |
+| 1b | Input | Command-comma opens Settings from gameplay with the cursor hidden. Escape releases capture explicitly. Check the options entry and exit paths from gameplay, pause and Home. Preserve the active SDK revision during compilation. |
 | 2 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra owns the resumed 5.0 SDK build for `708857853d`. Verify the complete SDK receipt before building mods. Keep the 4.0 install intact. |
 | 3 | Renderer | Check the standalone Metal mod, blocky water and distant shimmer on the same route in 5.0. |
 | 4 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are deferred to release 6. |
