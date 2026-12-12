@@ -58,7 +58,12 @@ def verified_products(record, pin, local):
     _, checked = dev.native_product(data["base"], pin, [m for m in ids if m not in dev.CUSTOM_ENTRY],
                                     "optimized", compiled.name)
     libraries = products["libraries"]
-    require([row for row in libraries if row["mod"] not in dev.CUSTOM_ENTRY] == checked["libraries"],
+    def launcher_rows(rows):
+        return [row for row in rows if row["mod"] not in dev.CUSTOM_ENTRY and row["mod"] != "horizon_patch"]
+    hooks = [r for r in libraries if r["mod"] == "horizon_patch"]
+    require(len(hooks) == 1 and read(record.parent / "hook-input.json")[1] == hooks[0]["sha256"],
+            "Missing or stale hook library")
+    require(launcher_rows(libraries) == launcher_rows(checked["libraries"]),
             "Launcher libraries changed since compilation")
     require(sorted(row["mod"] for row in libraries if row["kind"] == "mod") == sorted(ids),
             "Missing or duplicate native mod")
@@ -66,13 +71,13 @@ def verified_products(record, pin, local):
     versions = {entry["id"]: entry["version"] for entry in products["mods"]}
     for row in libraries:
         mod = row["mod"]
-        require(row["kind"] == "mod" or (row["kind"] == "patch" and mod == "horizon_patch"),
+        require(row["kind"] == "mod" or (row["kind"] == "patch" and mod in {"horizon_patch", "horizon_registry_deps"}),
                 "Invalid native library role")
         require(Path(row["file"]).name == row["file"] and row["file"].endswith(".dylib"),
                 "Invalid native library path")
         require(row["identity"] == f"{pin} {mod} {versions.get(mod,'0')} {dev.RUST}",
                 f"Invalid native identity for {mod}")
-        source = record.parent if mod in dev.CUSTOM_ENTRY else compiled
+        source = record.parent if mod in dev.CUSTOM_ENTRY or mod == "horizon_patch" else compiled
         lib = source / row["file"]
         require(not lib.is_symlink() and sha(lib) == row["sha256"], f"Changed library {lib}")
     return kit, compiled, ids, libraries
@@ -138,12 +143,9 @@ def native_packages(record, compiled, ids, libraries, runtime_names, resources, 
     packages = native / "horizon-native-mods"
     for mod in ids:
         destination = packages / mod
-        if mod in dev.CUSTOM_ENTRY:
-            source, _ = dev.project(mod)
-            for f in dev.sources(source):
-                clone(f, destination / f.relative_to(source))
-        else:
-            files(compiled / "horizon-native-mods" / mod, destination)
+        source, _ = dev.project(mod)
+        for f in dev.sources(source):
+            clone(f, destination / f.relative_to(source))
         manifest = tomllib.loads((destination / "horizon-mod.toml").read_text())
         require(manifest["id"] == mod and manifest["native"]["horizon"] == pin,
                 f"{mod} packaged for the wrong SDK")
@@ -154,7 +156,7 @@ def native_packages(record, compiled, ids, libraries, runtime_names, resources, 
         if row["kind"] == "patch":
             affected = [m for m in ids if any(dev.project(m)[1]["native"].get(k) for k in ("module","mixin"))]
             dev.put(packages / mod / ".managed", "".join(m + "\n" for m in sorted(affected)))
-        source = record.parent if mod in dev.CUSTOM_ENTRY else compiled
+        source = record.parent if mod in dev.CUSTOM_ENTRY or mod == "horizon_patch" else compiled
         dest = native / row["file"]
         clone(source / row["file"], dest)
         require(sha(dest) == row["sha256"], f"Unexpected bytes for {mod}")

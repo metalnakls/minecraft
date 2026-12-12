@@ -104,6 +104,10 @@ excluded from Time Machine. Leave build caches in place across sessions.
   tool is built by Cargo from the clean checkout. It processes Horizon's
   fresh source copy, so repeated staging keeps the tool's compiled inputs.
 - `./dev stage mcui` checks the mod's files and stages the minimal inputs.
+  For a local engine, the launcher builds independent libraries from staged
+  inputs. The local hook generator checks the original mixins against the
+  pinned SDK and links their dispatch library in target/dev. Packaging verifies
+  the receipt and ships the full manifests. Keep the SDK and hook caches.
   `./dev mods mcui` requires the matching cached SDK. It never starts an
   engine build or waits for an SDK build. Run `./dev sdk` explicitly after
   an engine change. Omit mod names to build the full native set. A subset

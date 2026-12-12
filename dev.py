@@ -391,6 +391,31 @@ def companions():
         require((FAST / name).is_file(), f"Missing {name}")
 
 
+def prepared_base(tag):
+    # The CLI checks the base version's own prepared directory, even for
+    # mod-only compilation. Reference the verified local Java import once.
+    folder = LAUNCH / "versions" / tag
+    require(folder.parent == LAUNCH / "versions" and tag.startswith("developer-")
+            and not folder.is_symlink(), "Unexpected developer installation")
+    game = read(folder / "research-lock.json")["minecraft"]["version"]
+    require(re.fullmatch(r"[0-9.]+",game) and
+            sha(folder / "research-lock.json") == sha(ENGINE / "research-lock.json"),
+            "Developer installation and Java import target different versions")
+    destination = folder / ".local/horizon-client" / game
+    if not destination.exists() and not destination.is_symlink():
+        resources = DEV / "exporters/resources"
+        manifest = resources / "horizon-resources.json"
+        require(manifest.is_file() and read(manifest)["minecraft"] == game
+                and all(p.stat().st_size > 0 for p in resources.glob("*.json")),
+                "Missing prepared developer resources. Run ./dev prepare first.")
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        destination.symlink_to(resources, target_is_directory=True)
+    require((destination / "horizon-resources.json").is_file() and
+            read(destination / "horizon-resources.json")["minecraft"] == game,
+            f"Invalid prepared resources at {destination}")
+    return tag
+
+
 def base_version(pin, kit):
     base = generated(DEV / "base")
     program = base / "horizon-client"
@@ -405,7 +430,7 @@ def base_version(pin, kit):
     if stamp.exists():
         saved = read(stamp)
         if saved["inputs"] == signature and (LAUNCH / "versions" / saved["version"] / ".installed").exists():
-            return saved["version"]
+            return prepared_base(saved["version"])
     require(not git(ENGINE, "status", "--porcelain"), "Commit engine changes before installing the developer base.")
     result = output(CLI, "--json", "developer-install", ENGINE, "--program", program, "--trust-unsigned",
                     env=env(), cwd=DEV)
@@ -413,20 +438,35 @@ def base_version(pin, kit):
     require(tag.startswith("developer-") and (LAUNCH / "versions" / tag / ".installed").exists(),
             f"Incomplete developer installation {tag}")
     put(stamp, json.dumps({"inputs": signature, "version": tag}))
-    return tag
+    return prepared_base(tag)
 
 
-def stage_native(names, pin):
+def stage_native(names, pin, *, libraries=False):
     # The native compiler accepts a group to resolve shared hooks. It produces
     # a library per mod. Hand-written entry points use the same SDK directly.
     selected = sorted(k for k in names if k not in CUSTOM_ENTRY)
     stamp = hashlib.sha256("\n".join(selected).encode()).hexdigest()[:16]
-    folder = generated(DEV / "native" / stamp)
+    folder = generated(DEV / ("libraries" if libraries else "native") / stamp)
     require({p.name for p in folder.iterdir()} <= set(selected),
             f"Foreign files in {folder}, refusing to compile them")
     for mod in selected:
         snapshot(mod, pin)
         stage_project(project(mod)[0], folder / mod)
+        if libraries:
+            # For an unpublished developer build the launcher can build the
+            # libraries, but its hook pass only resolves published sources.
+            # Compile the complete hook set separately from the local source.
+            manifest = folder / mod / "horizon-mod.toml"
+            original = manifest.read_text()
+            data = tomllib.loads(original)
+            hooks = data["native"]
+            require(set(hooks) <= {"game","horizon","mixins","mixin","module"},
+                    f"Unsupported local hook group in {mod}")
+            hooks.pop("mixin", None)
+            hooks.pop("module", None)
+            plain = re.split(r"(?m)^\s*\[\[native\.(?:module|mixin)\]\]",original,maxsplit=1)[0].rstrip()+"\n"
+            require(tomllib.loads(plain)==data, f"Cannot separate the hook declarations for {mod}")
+            put(manifest,plain)
     return folder
 
 
@@ -498,7 +538,8 @@ def build_native(names, pin, profile):
     kit = cached_sdk(pin)
     require(CLI.is_file(), f"Project launcher missing at {CLI}")
     info = [snapshot(name, pin) for name in names]
-    folder = stage_native(names, pin)
+    src = stage_native(names, pin)
+    folder = stage_native(names, pin, libraries=True)
     selected = [k for k in names if k not in CUSTOM_ENTRY]
     out = generated(product_folder(pin, profile, names))
     if selected:
@@ -510,6 +551,10 @@ def build_native(names, pin, profile):
         libraries = data["libraries"]
         for row in libraries:
             require(sha(compiled / row["file"]) == row["sha256"], f"Changed native output: {row['mod']}")
+        import local_hooks
+        patch = local_hooks.link(pin, src, compiled, libraries, out)
+        if patch is not None:
+            libraries = [r for r in libraries if r["mod"] != "horizon_patch"] + [patch]
     else:
         compiled, libraries = None, []
     for key in names:
