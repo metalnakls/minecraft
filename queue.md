@@ -32,7 +32,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 | --- | --- | --- |
 | 1 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra owns the resumed 5.0 SDK build for `708857853d`. Verify the complete SDK receipt before building mods. Keep the 4.0 install intact. |
 | 2 | Renderer | Open. Capture distant shimmer before the sync and compare the same route afterward. |
-| 3 | Maps | DHMaps is preferred. Use the same world waypoint list in DHMaps and Diorama. Verify two clients before taking on shared exploration and drawings. |
+| 3 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are deferred to release 6. |
 | 4 | Mod maintainers | Settings inventory complete. Fix the six gaps and verify Continuity. Sound Physics and RoadWeaver remain deferred. |
 | 5 | Launcher | Local install verified. Verify the 3.0 upgrade and Home interactions on screen. |
 | 6 | Launcher icon | Done · 2026-12-12. Light is unchanged. Dark uses modern Cobblestone. Clear and Tinted use pixel reflections with no inner frame. Verified the compiled SVG layers and all six native previews on macOS 26 and 27. Use on the next build. No new install or release. |
@@ -47,7 +47,7 @@ Canceled by W on 2026-12-12. Build stopped before installation. Do not merge or 
 | --- | --- | --- |
 | Local Minecraft 4.0 | Signed app verified with engine `f19bcf059c`, launcher `5400add4`, MCUI `a93f6c1`. All 20 native libraries and IPN verified against the installed profile. | Test the latest Home and update states on screen. The public archive excludes local resource packs. |
 | Horizon | Main `708857853d` includes the upstream merge, Shift repair and standalone provider interface. SDK build interrupted during compilation and assigned to Terra for resumption. | Verify all SDK file hashes and the client executable. |
-| Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects, restrictions and waypoint exchange against a matching Java server. |
+| Diorama | Rust port `bd08f46` on `rust`, including settings `776c79f`. Java comparison pending below. | Test reconnects and restrictions. Defer waypoint exchange to release 6. |
 | DHMaps | Independent Rust port `e544942` on branch `rust`. K opens the orbit map. | Check camera settings and return to gameplay. Keep Diorama and DHMaps as the only map mods. |
 
 ## 1. Distant terrain shimmer · high priority
@@ -93,12 +93,17 @@ Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/h
 | Integration | [Our Rust fork](https://github.com/metalnakls/diorama-horizon/tree/rust) lives in `mods/diorama/mixins/diorama/engine`. Follow `src/integration/runtime.rs` from connection, keyboard and packet hooks to `server.rs`, `share.rs`, the tile store and UI. |
 | Local behavior | Keep the working store from `97cfc4f`, 22 registered settings, M/J/U controls and multiplayer support. Keep death markers local. Regular multiplayer pins belong to the world. Review the incomplete DTL2 and context-menu drafts before adopting them. |
 
-- [ ] **Global waypoints by default.** DHMaps currently sends new pins to the local Diorama file and reads it on opening. Diorama separately renders server pins. Replace the split with one live world list from the server. Route normal create, move, rename and delete from either map through Diorama operator commands. No chat broadcast or manual Add step. Wait for server confirmation and handle collisions, rejected edits and reconnects. Both maps must refresh while open. Display markers on maps only. Never publish death markers.
-- [ ] **Existing pins.** The old local store identifies a server address but cannot distinguish worlds that reused it. Confirm the destination before migrating legacy regular pins. Preserve original values and prevent duplicate imports. The earlier Xaero chat parser remains a compatibility feature only.
-- [ ] **Acceptance.** Create a pin in DHMaps. Verify it immediately on the other client in Diorama. Rename and remove it from the other client. Check a late join, server restart, different dimensions, a different world and a local death. Confirm no shared pin is written to chat.
 - [ ] **Server state.** Compare `3566a1a`, `d84d373` and `bd37214`. Test join, dimension change, a second hello, delayed old packets and reconnect to another server. Ensure radar restrictions and remote players never leak across visits. Check version 2 packets against the Java server. Server policy owns distant player visibility.
 - [ ] **Remaining gaps.** Shared terrain requests, drawings, cave exploration masking and DH database import are incomplete. Track plugin overlays separately. Check whether each Java GPU baker or Waystones fix has an equivalent path here before porting it.
 - [ ] Run `cargo test --locked --lib` from `mods/diorama` with an excluded Cargo target. Test saved tiles, minimap zoom, dragging and reconnects in the packaged client. Verify settings after restart.
+
+### Release 6 · shared waypoints · deferred
+
+Keep waypoint sync, migration and the checks below out of 5.0. No automatic migration or server changes during this hold.
+
+- [ ] **Global waypoints by default.** DHMaps currently sends new pins to the local Diorama file and reads it on opening. Diorama separately renders server pins. Replace the split with one live world list from the server. Route normal create, move, rename and delete from either map through Diorama operator commands. No chat broadcast or manual Add step. Wait for server confirmation and handle collisions, rejected edits and reconnects. Both maps must refresh while open. Display markers on maps only. Never publish death markers.
+- [ ] **Existing pins.** The old local store identifies a server address but cannot distinguish worlds that reused it. Confirm the destination before migrating legacy regular pins. Preserve original values and prevent duplicate imports. The earlier Xaero chat parser remains a compatibility feature only.
+- [ ] **Acceptance.** Create a pin in DHMaps. Verify it immediately on the other client in Diorama. Rename and remove it from the other client. Check a late join, server restart, different dimensions, a different world and a local death. Confirm no shared pin is written to chat.
 
 ## 4. Mod and settings queue
 
