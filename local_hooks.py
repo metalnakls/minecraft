@@ -112,6 +112,8 @@ def link(pin, src, compiled, rows, out):
         common+=["-L",f"dependency={folder}"]
     common+=["-L",f"native={kit/'native'}"]
     args=common.copy()
+    for mod in ids:
+        args+=["--cfg", f'mcr_mod="{mod}"']
     for feature in sdk["game_features"]:
         args+=["--cfg",f'feature="{feature}"']
     for n in sorted(set(sdk["facade_crates"])|{"horizon_client"}):

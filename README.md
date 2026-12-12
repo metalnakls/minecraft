@@ -130,3 +130,5 @@ Review permissions and distribution rights before selecting release inputs.
 The private Living Horizon checkout remains local.
 
 Diorama lives in its own checkout under `mods/diorama`. Run `./dev mods diorama` for the native package. Map packages are local only. Keep existing player overrides.
+
+The hook compiler exposes installed mod IDs through `cfg(mcr_mod = "…")` for optional integrations. Show My World previews stay in the excluded local cache/panoramas folder. DHMaps uses K for the orbit view alongside Diorama.

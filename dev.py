@@ -26,6 +26,7 @@ TOOLCHAIN = LAUNCH / "rust" / f"{RUST}-{HOST}" / "bin"
 FAST = TARGET / "fast"
 COMPANIONS = ("horizon-ctl", "horizon-prepare", "horizon-server", "horizon-wasm-std.wasm")
 PROJECTS = {
+    "show_my_world": "show_my_world/rust",
     "dhmaps": "dhmaps",
     "diorama": "diorama/mixins/diorama/engine",
     "spatial_gui": "spatial_gui", "living_horizon": "living_horizon",

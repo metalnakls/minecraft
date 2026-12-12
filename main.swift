@@ -160,7 +160,7 @@ func start()throws {
     let lock=try acquireGameLock()
     defer{close(lock)}
     guard let tag=text(res.appendingPathComponent("tag"))?.trimmingCharacters(in:.whitespacesAndNewlines) else{throw Failure("Missing release tag")}
-    for sub in ["lod-mesh","player-skins","updates"] {
+    for sub in ["lod-mesh","player-skins","updates","panoramas"] {
         try exclude(root.appendingPathComponent("cache/"+sub))
     }
     let online=env["MCR_DATA_DIR"]==nil && env["MCR_OFFLINE"]==nil

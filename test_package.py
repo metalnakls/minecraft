@@ -29,7 +29,7 @@ class Package(unittest.TestCase):
         self.assertEqual((defaults/"options.txt").read_text(), "guiScale:0\n")
         self.assertEqual((defaults/"horizon-graphics.txt").read_text(), "resolutionScale:50\noverlay:off\nhdr:auto\n")
         self.assertEqual(set((defaults/"horizon-mods.txt").read_text().splitlines()),
-                         {"mod.mcui:false","mod.xaero_minimap:false","mod.world_atlas:false","mod.chunkmap:false","mod.diorama:true"})
+                         {"mod.mcui:false","mod.xaero_minimap:false","mod.world_atlas:false","mod.chunkmap:false","mod.diorama:true","mod.dhmaps:true"})
         self.assertFalse((defaults/"horizon-mods/personal.hmod").exists())
         self.assertFalse((defaults/"resourcepacks").exists())
 
