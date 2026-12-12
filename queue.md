@@ -32,7 +32,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 | --- | --- | --- |
 | 1 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra owns the resumed 5.0 SDK build for `708857853d`. Verify the complete SDK receipt before building mods. Keep the 4.0 install intact. |
 | 2 | Renderer | Open. Capture distant shimmer before the sync and compare the same route afterward. |
-| 3 | Diorama | Rust base checked. Compare Java waypoint parsing and server session behavior next. |
+| 3 | Maps | DHMaps is preferred. Use the same world waypoint list in DHMaps and Diorama. Verify two clients before taking on shared exploration and drawings. |
 | 4 | Mod maintainers | Settings inventory complete. Fix the six gaps and verify Continuity. Sound Physics and RoadWeaver remain deferred. |
 | 5 | Launcher | Local install verified. Verify the 3.0 upgrade and Home interactions on screen. |
 | 6 | Launcher icon | Done · 2026-12-12. Light is unchanged. Dark uses modern Cobblestone. Clear and Tinted use pixel reflections with no inner frame. Verified the compiled SVG layers and all six native previews on macOS 26 and 27. Use on the next build. No new install or release. |
@@ -81,19 +81,21 @@ The visible defect is flickering distant blocks while standing, panning or movin
 
 Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/horizon/pull/21231), [terrain allocations](https://github.com/horizon-rust/horizon/pull/21602), [shader bind groups](https://github.com/horizon-rust/horizon/pull/21949) and [single inventory shortcut dispatch](https://github.com/horizon-rust/horizon/pull/22067). The sampling cache and our finished meshes in `lod/finished.rs` have different owners. Measure each. Confirm Metal actually uses a changed rendering path before attributing gains to it.
 
-## 3. Diorama update
+## 3. DHMaps and Diorama
 
-- **Diorama and DHMaps · queued.** WASD currently fails in both maps. Verify panning while focused without moving the player and restore normal input on close.
-- **Multiplayer · requested.** Show all server-reported players irrespective of team. Respect session restrictions. Check vertical and distance filters. Chat waypoint shares and operator pins exist. Automatic shared waypoint sync is still pending.
-- **Diorama server check · 2026-12-12.** Live Fabric 26.3 startup confirmed one official Diorama 0.13.0 jar matching the release checksum and Java client. Visited land and shared drawings are enabled. The server reports no distant players because `far-players=team` has no supported team provider. The cross-team option is `far-players=everyone`. Verify with two clients after a settings change. Operator pins sync per world and carry a dimension. Ordinary personal waypoints lack shared editing. Keep death markers local. No custom server component authorized.
+- **Navigation · implemented in source.** Diorama `64d3eb9` and DHMaps `5809184` add WASD panning. Check camera-relative motion, editor focus, recentering and closing with the configured map key. Verify player position stays fixed.
+- **Player visibility.** Show all server-reported players irrespective of team. The server owner verified `far-players=everyone` on disk. A restart is required for activation. Verify with two clients. Show Mobs defaults off. Keep player and item settings independent.
+- **Diorama server · 2026-12-12.** Fabric 26.3 loads Diorama 0.13.0. Shared exploration and drawings are enabled on the server. Operator pins are world-owned and dimension-specific. Both regular players are operators. No custom server component is needed for operator edits.
 
 | Layer | Owner and current boundary |
 | --- | --- |
 | Upstream | [Java reference](https://github.com/SunkenInTime/diorama/tree/8b46174ece10890c1ada4648cf5f45a35a00cc78) defines behavior and the server protocol. [Rust master](https://github.com/ikbenvlad/diorama-horizon/tree/84912962fa470f201907940059a751c739482181) already matches our upstream base. Java changes require a separate comparison. |
 | Integration | [Our Rust fork](https://github.com/metalnakls/diorama-horizon/tree/rust) lives in `mods/diorama/mixins/diorama/engine`. Follow `src/integration/runtime.rs` from connection, keyboard and packet hooks to `server.rs`, `share.rs`, the tile store and UI. |
-| Local behavior | Keep the working store from `97cfc4f`, 22 registered settings, M/J/U controls and multiplayer support. Preserve local waypoints separately from operator pins. Review the incomplete DTL2 and context-menu drafts before adopting them. |
+| Local behavior | Keep the working store from `97cfc4f`, 22 registered settings, M/J/U controls and multiplayer support. Keep death markers local. Regular multiplayer pins belong to the world. Review the incomplete DTL2 and context-menu drafts before adopting them. |
 
-- [ ] **Waypoint sharing.** Rust currently recognizes Xaero chat shares. Compare [Java WaypointShare](https://github.com/SunkenInTime/diorama/blob/8b46174ece10890c1ada4648cf5f45a35a00cc78/src/main/java/dev/diorama/waypoint/WaypointShare.java) and commits `bc99ff9`, `afbd76b`, `f21ef4d`. Test quoted names, brackets, negative coordinates, malformed quotes and long numbers. Verify one Add action and no accidental chat edits. Java mixin [543](https://github.com/SunkenInTime/diorama/pull/543) is a compatibility reference for the Rust hook.
+- [ ] **Global waypoints by default.** DHMaps currently sends new pins to the local Diorama file and reads it on opening. Diorama separately renders server pins. Replace the split with one live world list from the server. Route normal create, move, rename and delete from either map through Diorama operator commands. No chat broadcast or manual Add step. Wait for server confirmation and handle collisions, rejected edits and reconnects. Both maps must refresh while open. Display markers on maps only. Never publish death markers.
+- [ ] **Existing pins.** The old local store identifies a server address but cannot distinguish worlds that reused it. Confirm the destination before migrating legacy regular pins. Preserve original values and prevent duplicate imports. The earlier Xaero chat parser remains a compatibility feature only.
+- [ ] **Acceptance.** Create a pin in DHMaps. Verify it immediately on the other client in Diorama. Rename and remove it from the other client. Check a late join, server restart, different dimensions, a different world and a local death. Confirm no shared pin is written to chat.
 - [ ] **Server state.** Compare `3566a1a`, `d84d373` and `bd37214`. Test join, dimension change, a second hello, delayed old packets and reconnect to another server. Ensure radar restrictions and remote players never leak across visits. Check version 2 packets against the Java server. Server policy owns distant player visibility.
 - [ ] **Remaining gaps.** Shared terrain requests, drawings, cave exploration masking and DH database import are incomplete. Track plugin overlays separately. Check whether each Java GPU baker or Waystones fix has an equivalent path here before porting it.
 - [ ] Run `cargo test --locked --lib` from `mods/diorama` with an excluded Cargo target. Test saved tiles, minimap zoom, dragging and reconnects in the packaged client. Verify settings after restart.
