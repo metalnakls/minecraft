@@ -156,3 +156,13 @@ Living Horizon is included in 4.0.
 Diorama lives in its own checkout under `mods/diorama`. Run `./dev mods diorama` for the native package. Both map packages ship in 4.0. Keep existing player overrides.
 
 The hook compiler exposes installed mod IDs through `cfg(mcr_mod = "…")` for optional integrations. Show My World previews stay in the excluded local cache/panoramas folder. DHMaps uses K for the orbit view alongside Diorama.
+
+## Shader style reset
+
+With Minecraft closed run `/Applications/Games/Minecraft.app/Contents/MacOS/Minecraft --reset-shader-style`
+using the installed app path. To undo use `--restore-shader-style`. Both commands
+apply only to the current profile. The launcher records the previous and new
+values in the profile's private `.mcr-shader-style.json` before changing either
+Metal properties file. Frame targets, resolution, quality presets, shadow
+distance and resolution, reflection budgets and unknown keys stay local.
+The profile test binary accepts `--style-only` for in-memory checks.

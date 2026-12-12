@@ -156,3 +156,76 @@ func linkWorlds(_ data:URL,_ java:URL)throws {
         return
     }
 }
+
+// Limit the opt-in reset to visual parameters. Unknown keys and settings
+// controlling resolution, sampling, shadows, reflections or FPS stay local.
+private let styleKeys = Set("""
+look ev exposure hdrSceneBrightness fog.sigma fog.coverage fog.lid fog.burnOff fog.type fog.base fog.hazeResidual
+fantasy.paintedSky fantasy.painterly fantasy.brush clouds.shadowStrength clouds.stormDeck clouds.stormHorizon
+clouds.stormCells clouds.alto clouds.density clouds.thickness clouds.wind water.color water.clarity waterWaves
+waterReflect water.falls water.torchCaustics skyRose glossy caveFog user.shadowSoftness user.godrays user.sunLight
+user.moonLight user.skyLight user.nightEv user.saturation user.contrast user.vibrance user.temperature user.tint
+user.purkinje user.autoExposure user.exposureSpeed user.bloom user.vignette user.haze user.mist user.morningMist
+user.cloudCoverage user.clearDays user.cloudOpacity user.glint user.caustics user.foam user.refraction
+user.netherFog user.netherFogGlow user.netherLight user.lavaGlow user.endFog user.endLight user.endSky
+user.leafWind user.distanceHaze user.wetness
+""".split(whereSeparator: { $0.isWhitespace }).map { "mcopt.shade." + $0 })
+
+func replacingStyle(_ current:String, with defaults:String) -> String {
+    func style(_ line:Substring) -> Bool {
+        guard let i=line.firstIndex(of:"=") else {return false}
+        return styleKeys.contains(String(line[..<i]).trimmingCharacters(in:.whitespaces))
+    }
+    let keep=current.split(separator:"\n",omittingEmptySubsequences:false).filter{!style($0)}
+    let desired=defaults.split(separator:"\n").filter(style)
+    var result=keep.joined(separator:"\n")
+    if !desired.isEmpty {
+        if !result.isEmpty && !result.hasSuffix("\n") {result+="\n"}
+        result+=desired.joined(separator:"\n")+"\n"
+    }
+    return result
+}
+
+private struct StyleChange: Codable {
+    let before:[String:String]
+    let after:[String:String]
+    let restoring:Bool
+}
+
+func changeShaderStyle(_ defaults:URL,_ root:URL,restore:Bool)throws {
+    let paths=["config/mcopt.properties","shaderpacks/.horizon-options/metal_scene.txt"]
+    let journal=".mcr-shader-style.json"
+    for path in paths+[journal] where linked(root,path) {throw Failure("Linked shader profile: "+path)}
+    let history=root.appendingPathComponent(journal)
+    var records=exists(history) ? try JSONDecoder().decode([StyleChange].self,from:Data(contentsOf:history)) : []
+    let last=records.last
+    if restore && last?.restoring != false {throw Failure("No shader style reset to undo.")}
+    var before=[String:String](), after=[String:String]()
+    for path in paths {
+        let file=root.appendingPathComponent(path)
+        let current=exists(file) ? try String(contentsOf:file,encoding:.utf8) : ""
+        let base=restore ? (last?.before[path] ?? "") :
+            try String(contentsOf:defaults.appendingPathComponent(path),encoding:.utf8)
+        before[path]=current
+        after[path]=replacingStyle(current,with:base)
+    }
+    if before==after {print("Shader style is already current.");return}
+    records.append(StyleChange(before:before,after:after,restoring:restore))
+    try put(JSONEncoder().encode(records),history)
+    guard try JSONDecoder().decode([StyleChange].self,from:Data(contentsOf:history)).last?.before==before
+        else {throw Failure("Could not verify shader history.")}
+    do {
+        for path in paths where before[path] != after[path] {
+            let file=root.appendingPathComponent(path)
+            try put(Data(after[path]!.utf8),file)
+            guard text(file)==after[path] else {throw Failure("Could not verify "+path)}
+        }
+    } catch {
+        for path in paths where before[path] != after[path] {
+            try put(Data(before[path]!.utf8),root.appendingPathComponent(path))
+        }
+        try put(JSONEncoder().encode(Array(records.dropLast())),history)
+        throw error
+    }
+    print(restore ? "Previous shader style restored." : "Shader style reset to release defaults.")
+}

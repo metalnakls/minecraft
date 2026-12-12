@@ -1,6 +1,13 @@
 import Foundation
 @main struct Tests {
     static func main()throws {
+        let local="mcopt.shade.drsFps=120\nmcopt.shade.user.bloom=33\nmcopt.shade.preset=performance\nmcopt.shade.resolution=0.5\nunknown=keep\n"
+        let bundled="mcopt.shade.user.bloom=182\nmcopt.shade.preset=quality\nmcopt.shade.drsFps=60\n"
+        let reset=replacingStyle(local,with:bundled)
+        precondition(reset=="mcopt.shade.drsFps=120\nmcopt.shade.preset=performance\nmcopt.shade.resolution=0.5\nunknown=keep\nmcopt.shade.user.bloom=182\n")
+        precondition(replacingStyle(reset,with:bundled)==reset)
+        precondition(pairs(replacingStyle(reset,with:local),"=")==pairs(local,"="))
+        if CommandLine.arguments.dropFirst().first=="--style-only" {print("Shader style checks passed");return}
         let base=URL(fileURLWithPath:CommandLine.arguments[1])
         let release=base.appendingPathComponent("defaults"),player=base.appendingPathComponent("player")
         func save(_ dir:URL,_ path:String,_ s:String)throws{try put(Data(s.utf8),dir.appendingPathComponent(path))}

@@ -159,6 +159,10 @@ func start()throws {
     try mkdir(root)
     let lock=try acquireGameLock()
     defer{close(lock)}
+    if args==["--reset-shader-style"] || args==["--restore-shader-style"] {
+        try changeShaderStyle(res.appendingPathComponent("defaults"),root,restore:args[0]=="--restore-shader-style")
+        return
+    }
     guard let tag=text(res.appendingPathComponent("tag"))?.trimmingCharacters(in:.whitespacesAndNewlines) else{throw Failure("Missing release tag")}
     for sub in ["lod-mesh","player-skins","updates","panoramas"] {
         try exclude(root.appendingPathComponent("cache/"+sub))
