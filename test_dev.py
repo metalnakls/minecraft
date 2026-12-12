@@ -61,18 +61,48 @@ class Workspace(unittest.TestCase):
         record.write_text(json.dumps(data))
         with patch.object(dev,"LAUNCH",self.root):
             with self.assertRaises(RuntimeError):
-                dev.native_product("dev","revision",["one"],"optimized")
+                dev.native_product("dev","revision",["one"],"optimized","native-one")
             data["left_out"] = []
             record.write_text(json.dumps(data))
             with self.assertRaises(RuntimeError):
-                dev.native_product("dev","revision",["one","two"],"optimized")
-            self.assertEqual(dev.native_product("dev","revision",["one"],"optimized")[0], record.parent)
+                dev.native_product("dev","revision",["one","two"],"optimized","native-one")
+            self.assertEqual(dev.native_product("dev","revision",["one"],"optimized","native-one")[0], record.parent)
 
     def test_aliases_and_independent_repositories(self):
         self.assertEqual(dev.resolve(["chatheads", "chat_heads", "world_atlas"]), ["chat_heads", "world_atlas"])
         with self.assertRaises(RuntimeError):
             dev.resolve(["../../x"])
         self.assertEqual(len(dev.PROJECTS), len({project.split("/")[0] for project in dev.PROJECTS.values()}))
+
+    def test_mod_command_never_compiles_an_sdk(self):
+        # Exercise the actual build entry before any signing or Cargo calls.
+        with patch.object(dev,"snapshot",return_value={}), patch.object(dev,"stage_native"), \
+                patch.object(dev,"sdk_path",return_value=self.root/"missing"), \
+                patch.object(dev,"command",side_effect=AssertionError("unexpected build")):
+            with self.assertRaisesRegex(RuntimeError, "dev sdk"):
+                dev.build_native(["mcui"],"a"*40,"optimized")
+
+    def test_a_single_mod_cannot_replace_the_full_inventory(self):
+        with patch.object(dev,"DEV",self.root):
+            full = dev.product_folder("a"*40,"optimized",dev.NATIVE)
+            subset = dev.product_folder("a"*40,"optimized",["mcui"])
+            self.assertNotEqual(full, subset)
+            self.assertEqual(full,dev.product_folder("a"*40,"optimized",list(reversed(dev.NATIVE))))
+
+    def test_native_build_uses_reported_selection_even_if_another_is_newer(self):
+        for key in ["native-exact", "native-other"]:
+            folder=self.root/"versions"/key
+            folder.mkdir(parents=True)
+            (folder/".installed").touch()
+            (folder/"native-mods.json").write_text(json.dumps({
+                "base":"dev","horizon":"revision","profile":"optimized","target":"client",
+                "mods":[{"id":"mcui"}],"left_out":[]}))
+        with patch.object(dev,"LAUNCH",self.root):
+            selected = dev.selected_version("native-exact built and selected for its instance.\n")
+            directory,_=dev.native_product("dev","revision",["mcui"],"optimized",selected)
+            self.assertEqual(directory.name,"native-exact")
+            with self.assertRaises(RuntimeError):
+                dev.selected_version("No matching build")
 
 
 if __name__ == "__main__":

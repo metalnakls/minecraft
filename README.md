@@ -84,8 +84,12 @@ excluded from Time Machine. Leave build caches in place across sessions.
   A changed or incomplete build never replaces a working cache. Commit the
   engine before rebuilding and keep HEAD stable while it runs.
 - `./dev stage mcui` checks the mod's files and stages the minimal inputs.
-  `./dev mods mcui` builds that mod against the cached SDK. Omit the names
-  to build the full native set. The launcher emits one dynamic library per
+  `./dev mods mcui` requires the matching cached SDK. It never starts an
+  engine build or waits for an SDK build. Run `./dev sdk` explicitly after
+  an engine change. Omit mod names to build the full native set. A subset
+  has its own output receipt under `products/<commit>/optimized/sets`.
+  The selected launcher version identifies the result even on a cache hit.
+  The launcher emits one dynamic library per
   mod. Mods touching the same game function also need coordinated dispatch
   in libhorizon_patch.dylib. The client executable stays fixed. Spatial GUI
   supplies its own panel entry point.

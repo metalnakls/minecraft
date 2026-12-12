@@ -104,10 +104,10 @@ def generated(path):
 
 
 @contextmanager
-def lock():
+def lock(group="workspace"):
     generated(TARGET)
     generated(DEV)
-    with (DEV / "workspace.lock").open("a") as stream:
+    with (DEV / f"{group}.lock").open("a") as stream:
         fcntl.flock(stream, fcntl.LOCK_EX)
         yield
 
@@ -428,32 +428,56 @@ def custom_entry(mod, pin, kit, destination):
     return dict(file=target.name, sha256=sha(target), kind="mod", mod=mod, identity=identity)
 
 
-def native_product(base, pin, selected, profile):
-    for record in sorted((LAUNCH / "versions").glob("native-*/native-mods.json"),
-                         key=lambda p:p.stat().st_mtime_ns, reverse=True):
-        data = read(record)
-        if (data.get("base"), data.get("horizon"), data.get("profile"), data.get("target")) != (
-                base, pin, profile, "client"):
-            continue
-        if data.get("left_out") or {m["id"] for m in data["mods"]} != set(selected):
-            continue
-        require((record.parent / ".installed").is_file(), "Incomplete native build")
-        return record.parent, data
-    raise RuntimeError("The launcher produced no complete, matching mod set. Inspect its build report.")
+def selected_version(report):
+    # native-build prints the selected version on its final line, even with --json.
+    lines = report.strip().splitlines()
+    versions = re.findall(r"(?<![\w/.-])native-[A-Za-z0-9_-]+(?![\w/-])", lines[-1] if lines else "")
+    require(len(versions) == 1, "The launcher didn't report an unambiguous native version")
+    return versions[0]
+
+
+def native_product(base, pin, selected, profile, version):
+    require(re.fullmatch(r"native-[A-Za-z0-9_-]+", version), "Invalid native version")
+    folder = LAUNCH / "versions" / version
+    require(not folder.is_symlink() and (folder / ".installed").is_file(), "Incomplete native build")
+    data = read(folder / "native-mods.json")
+    require((data.get("base"), data.get("horizon"), data.get("profile"), data.get("target")) ==
+            (base, pin, profile, "client"), "Native build belongs to a different engine or compiler profile")
+    require(not data.get("left_out") and sorted(m["id"] for m in data["mods"]) == sorted(selected),
+            f"Native build {version} omitted mods: {data.get('left_out')}")
+    return folder, data
+
+
+def product_folder(pin, profile, names):
+    root = DEV / "products" / pin / profile
+    if set(names) == set(NATIVE):
+        return root
+    digest = hashlib.sha256("\n".join(sorted(names)).encode()).hexdigest()[:16]
+    return root / "sets" / digest
+
+
+def cached_sdk(pin):
+    # Only the explicit SDK command may invoke the engine compiler.
+    kit = sdk_path(pin)
+    require((kit / "horizon-prebuilt.json").is_file(),
+            f"No completed SDK for {pin}. Run ./dev sdk separately.")
+    sdk_identity(kit, pin)
+    return kit
 
 
 def build_native(names, pin, profile):
+    kit = cached_sdk(pin)
     require(CLI.is_file(), f"Project launcher missing at {CLI}")
     info = [snapshot(name, pin) for name in names]
     folder = stage_native(names, pin)
-    kit = sdk(pin)
     selected = [k for k in names if k not in CUSTOM_ENTRY]
-    out = generated(DEV / "products" / pin / profile)
+    out = generated(product_folder(pin, profile, names))
     if selected:
         tag = base_version(pin, kit)
-        command(CLI, "native-build", folder, "--version", tag, "--profile", profile, "--trust-native-code",
-                cwd=DEV, env=env(HORIZON_LAUNCHER_DEVELOPER_SDK=kit))
-        compiled, data = native_product(tag, pin, selected, profile)
+        report = output(CLI, "native-build", folder, "--version", tag, "--profile", profile, "--trust-native-code",
+                        cwd=DEV, env=env(HORIZON_LAUNCHER_DEVELOPER_SDK=kit))
+        print(report)
+        compiled, data = native_product(tag, pin, selected, profile, selected_version(report))
         libraries = data["libraries"]
         for row in libraries:
             require(sha(compiled / row["file"]) == row["sha256"], f"Changed native output: {row['mod']}")
@@ -505,7 +529,11 @@ def main():
     pin = revision()
     if args.task == "doctor":
         return doctor(pin, args.deep)
-    with lock():
+    # An SDK build holds its own lease. It must not block source checks or
+    # a cached mod build, and the mod path never waits for a new SDK.
+    group = {"mods":"native", "stage":"native", "wasm":"tools", "tools":"tools"}.get(args.task,args.task)
+    with lock(group):
+        require(revision() == pin, "Engine changed while waiting for the build lock")
         if args.task == "sdk":
             return sdk(pin)
         if args.task == "prepare":
