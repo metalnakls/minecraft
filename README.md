@@ -106,10 +106,13 @@ library hash. No shader code is loaded from unchecked profile files.
 
 ### Workspace
 
-Use independent Git checkouts for concurrent engine work. Keep the active SDK checkout pinned. The launcher finds the workspace from its own location. Move the entire folder as a unit
-including hidden Git data and symlinks. Keep the engine checkout and its Git owner
-`native-metal-bloom/` together. The shader link points to its sibling checkout.
-Use Git with relative worktree support. Review current engine changes
+Use the main checkout for each repository. The engine owns its Git data
+in `horizon/.git`. The launcher and packaging live in `minecraft/`.
+The shader mod lives in `metal_shaders/` and is linked from `mods/`.
+The launcher finds the workspace from its own location. Move the entire folder
+as a unit including hidden Git data and symlinks.
+
+Review current engine changes
 with `git -C horizon diff --stat origin/main...HEAD` from the workspace root.
 Use `git -C mods/mcui log` or `git -C mods/metal_shaders log` for mod history.
 The historical imports in Horizon do not represent the current mod sources.
