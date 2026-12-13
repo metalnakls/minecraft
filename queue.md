@@ -2,11 +2,17 @@
 
 Updated 2026-12-13 · launcher branch `rust`
 
+## Next SDK rebuild · required Horizon history cleanup
+
+Engine owner · queued 2026-12-13. Complete this before pinning the next SDK. Keep the current SDK at 708857853d until that work starts. The fork contains 208 commits above e42f66f356. Its mods directory matches that base even though 89 commits touch the path.
+
+1. Preserve existing refs and unpublished work. Compare the fork with the selected upstream revision. Identify engine fixes and shared interfaces separately from old mod imports, removals and shader implementations.
+2. Build clean fork history from upstream with only reviewed engine changes and generic SDK hooks. Keep MCUI, Metal Shaders and every other mod implementation and its history in its own repository. Check the renderer and client too. An empty mods diff alone is insufficient.
+3. Review the resulting commit list and full upstream diff before rebuilding. Confirm no mod payloads or mod-only commits remain. Obtain explicit approval before replacing shared history. Build the SDK once and validate the client, renderer, independent mods and a shader-only update.
+
 ## Workspace maintenance · 2026-12-13
 
 - Launcher owner · local portability complete. Launcher, MCUI and shader repositories now travel with the workspace. Retired old installer outputs and engine build caches. Preserved unpushed launcher edits in Git. Kept the shared SDK and native tools. Relative links and product receipts support relocation. Verified the SDK, 25 mod repositories and two portability tests. External move deferred. Verify again after an actual move.
-- Engine history review · Horizon 708857853d has 208 commits above e42f66f356. Its mods directory matches that base. Keep engine integration separate from mod repositories. Revisit consolidation only alongside a future SDK upgrade. No history rewrite authorized.
-
 - Launcher owner · complete. Cleared 31 old native builds and six superseded engine cache sets. All 24 native mods target the verified 708857853d SDK. Retired four Codex engine worktrees after preserving their history locally. Moved the active Rust shader checkout beside Horizon and verified the mod link, source digest and offline Cargo metadata. Kept the separate integration worktree for review of four unmatched commits.
 
 ## Install report and gameplay requests · 2026-12-13
@@ -21,7 +27,7 @@ Updated 2026-12-13 · launcher branch `rust`
 ## Release 6 · 2026-12-13
 
 1. Unbound Third Person · priority. Local port c549221. Camera-relative steering, orbit, five presets, mount and flight handling, interaction alignment and zoom. Two SDK tests passed. Check movement, F5, collision, profile persistence and MCUI mount handoff in game. Transparent collision overrides and Java shortcut parity remain open.
-2. MCUI 7e75097 releases the mouse on Command-comma. MCUI 324a7e6 handles focus changes. Two simulated checks passed. Build paused after the report narrowed the issue to switching apps and Spaces. Handle window uncover events too. Rebuild and verify both transitions in game.
+2. MCUI 7e75097 releases the mouse on Command-comma. MCUI 5d35cd7 refreshes the hidden cursor after switching apps and uncovering a Space. Two simulated checks passed. Verify the combined build and both transitions in game.
 3. Show My World b8b0c07 captures 2048 × 1024 previews and seeds missing server captures during play. MCUI 9c17848 enlarges server images. Eight preview tests and six layout tests passed. Check quick disconnect, revisit and restart with two servers.
 4. Country Roads b50f484 with RoadWeaver fallback bec2867. Automatic Overworld generation and old-chunk survey. Skip lived-in chunks and detected construction. Test on a non-player world first. Verify local stake, road continuity and old-chunk performance. Fabric stake block entity and registry mapping remain unverified. No hosted changes.
 5. Veinminer 770f2db is server-only. Local Survival breaks automatically traverse connected matching ore with a suitable tool. Cap of 64 including the initial block. Three tests passed. Check durability, drops, claims and unmodified multiplayer.
