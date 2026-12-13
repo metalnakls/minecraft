@@ -101,6 +101,8 @@ Canceled by W on 2026-12-12. Build stopped before installation. Do not merge or 
 
 ## 1. Distant terrain shimmer · high priority
 
+**Renderer · 2026-12-13 · shader built locally.** Metal `e6588b4` filters repeating far textures at one texel per pixel. At five camera offsets the offscreen Metal test measured green 0.00056–1.72070 before and 0.40112 throughout after. Two-pixel stripes retained contrast. Four-texel seam and water checks passed. Verified standalone library hash. No install or profile change. [Upstream #98](https://github.com/GaelQuinta/minecraft-metal-shaders/pull/98) addresses stationary temporal upscaling. This engine includes a still-cycle adaptation but the tested Rust profile has TAA off. Verify the live ridge separately with the camera still and moving. Preserve the installed camera mod. Unbound orbit experiment `f6a0176` remains paused and uninstalled.
+
 **Renderer · 2026-12-12 · partial fix.** Metal mod `57c6313` reproduces a brightness jump on fixed geometry when a four-texel footprint crosses a tiled sprite boundary. Repeat sampling with explicit mip selection on packed far faces stabilized all four offscreen camera offsets. Near faces retain the host sampler. This does not verify DH tile transitions or stationary ridge flicker. Keep the route comparison open.
 
 The visible defect is flickering distant blocks while standing, panning or moving. Near-block softness, map tiles and water animation are separate reports. Anti-aliasing did not eliminate it. Keep full LOD, shaders, the configured render scale, native HUD and TAA off in the player profile.
