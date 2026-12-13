@@ -40,6 +40,8 @@ Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linke
 
 ## Release 7
 
+- **Home Polaroid cards · MCUI · queued 2026-12-13.** Keep the Polaroid layout. Center the full server icon at its original aspect ratio inside the preview without cropping or stretching. A square icon stays square with equal space on both sides. Keep the player count and connection badge legible. Replace the bright white card stock on worlds, servers, New World and Add Server with a softer gray. Try the button gray first. Check caption contrast and hover and selection states.
+
 Unbound Third Person · Java 1.0.6 has ten bindings. Hold for freelook is registered in 6.0 and unbound by default. Remaining bindings are mod toggle, shoulder swap, zoom in and out, cycle profile and four camera directions. The option to ignore transparent blocks during camera collision is also missing.
 
 Shared maps and world waypoints including migration review, Viper Tree Feller and all other previously unassigned implementation and follow-up checks below. Keep death markers local.
