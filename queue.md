@@ -14,12 +14,12 @@ Updated 2026-12-13 · launcher branch `rust`
 ## Release 6 · 2026-12-13
 
 1. Unbound Third Person · priority. Local port c549221. Camera-relative steering, orbit, five presets, mount and flight handling, interaction alignment and zoom. Two SDK tests passed. Check movement, F5, collision, profile persistence and MCUI mount handoff in game. Transparent collision overrides and Java shortcut parity remain open.
-2. MCUI 7e75097 releases pointer capture when entering options from play. Check Command-comma, Escape and focus transitions.
+2. MCUI 7e75097 releases the mouse on Command-comma. Investigating the pointer staying visible during mouse look. Two simulated macOS transition checks passed. Verify join, Escape, settings and refocus in game.
 3. Show My World b8b0c07 captures 2048 × 1024 previews and seeds missing server captures during play. MCUI 9c17848 enlarges server images. Eight preview tests and six layout tests passed. Check quick disconnect, revisit and restart with two servers.
 4. Country Roads b50f484 with RoadWeaver fallback bec2867. Automatic Overworld generation and old-chunk survey. Skip lived-in chunks and detected construction. Test on a non-player world first. Verify local stake, road continuity and old-chunk performance. Fabric stake block entity and registry mapping remain unverified. No hosted changes.
 5. Veinminer 770f2db is server-only. Local Survival breaks automatically traverse connected matching ore with a suitable tool. Cap of 64 including the initial block. Three tests passed. Check durability, drops, claims and unmodified multiplayer.
 6. DHMaps 5c515da defaults to M. Diorama 7b24749 defaults to K. Click a local pin to open the existing editor with Save and Delete. Four projection and sky tests passed. Distant Horizons 344bb8b preserves opaque face flags. Compare the same hillside in game. The orbit camera uses only the loaded dimension. No cross-dimension preview.
-7. Single-click world launch · included in installed 6.0. MCUI 9c17848 routes a playable local world directly to launch after revalidation. Servers still use double-click. Installed sources and library hashes verified. Check one click, edit and delete hit areas, arrow navigation and locked saves in game.
+7. Single-click Home launch · MCUI 9c17848 installed for worlds. MCUI a5f2e7e removes the second click for saved servers. Seven layout tests passed. Local build underway. Check first click on an unselected server, Edit, Delete, arrow navigation and locked saves in game.
 
 Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linked with 89 injections. IPN receipt verified. Signed local 6.0 stage passed existing and absent profile preflight with all 25 mods. 32 focused SDK tests plus six MCUI layout tests and the release selection test passed. Live checks above remain open. Installed local 6.0 via locked swap from 5.0 revision `588b12facb08` to `6d61a66d0a95`. Carried forward Metal `6eca196` via shader-only refresh. Verified both app signatures, installed payload, icon catalog and IPN. Public release remains 5.0.
 
@@ -150,7 +150,6 @@ Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/h
 
 ### Release 6 · live checks
 
-- **Command-comma cursor.** Settings opens from gameplay with the cursor hidden. Escape explicitly releases capture. Verify entry and exit from gameplay, pause and Home.
 - Follow the current release order at the top.
 
 ### Release 7 · shared waypoints · deferred
