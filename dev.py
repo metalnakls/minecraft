@@ -16,7 +16,7 @@ import sys
 import tempfile
 import tomllib
 
-ROOT = Path(os.getenv("MCR_WORKSPACE", Path.home() / "mcr")).resolve()
+ROOT = Path(os.getenv("MCR_WORKSPACE", Path(__file__).resolve().parents[1])).resolve()
 ENGINE, REPOS, TARGET = ROOT / "horizon", ROOT / "mods", ROOT / "target"
 DEV, LAUNCH = TARGET / "dev", TARGET / "launcher"
 CLI = TARGET / "tools/Horizon.app/Contents/MacOS/horizon-launcher"
@@ -157,6 +157,20 @@ def sdk_path(pin):
     return TARGET / "sdk" / f"{pin}-{RUST}-{HOST}"
 
 
+def receipt_path(value):
+    """Resolve a generated product only within this workspace, including pre-move receipts."""
+    path = Path(value)
+    if path.is_absolute():
+        # Existing receipts contain a full path. Only retain a known target suffix.
+        if path.is_relative_to(ROOT):
+            path = path.relative_to(ROOT)
+        else:
+            require("target" in path.parts, "Unknown product path")
+            path = Path(*path.parts[path.parts.index("target"):])
+    require(path.parts[:1] == ("target",) and ".." not in path.parts, "Invalid product path")
+    return ROOT / path
+
+
 def sdk_identity(path, pin, deep=False):
     data = read(path / "horizon-prebuilt.json")
     require((data["commit"], data["target"], data["side"], data["profile"]) ==
@@ -216,13 +230,20 @@ def resolve(names):
     return list(dict.fromkeys(keys))
 
 
+def mod_changes(repo):
+    # Finder creates these in opened folders. Never suppress tracked changes.
+    status = git(repo, "status", "--porcelain", "--untracked-files=all")
+    return [line for line in status.splitlines()
+            if not (line.startswith("?? ") and Path(line[3:]).name == ".DS_Store")]
+
+
 def snapshot(mod, pin, allow_dirty=True):
     path, info = project(mod)
     repo = Path(git(path, "rev-parse", "--show-toplevel"))
     require(repo == (REPOS / PROJECTS[mod].split("/")[0]).resolve(),
             f"{mod} must have its own checkout")
     if not allow_dirty:
-        require(not git(repo, "status", "--porcelain"), f"Uncommitted {mod} changes")
+        require(not mod_changes(repo), f"Uncommitted {mod} changes")
     if mod in NATIVE:
         library = (ENGINE / "crates/horizon-mod-package/src/mixins_tool.rs").read_text()
         mixins = re.search(r'pub const REV: &str = "([a-f0-9]+)";', library)
@@ -252,10 +273,10 @@ def doctor(pin, deep=False):
         try:
             item = snapshot(name, pin)
             folder, info = project(name)
-            state = git(folder, "status", "--short", "--branch").splitlines()
+            state = mod_changes(REPOS / PROJECTS[name].split("/")[0])
             kind = "wasm" if name in WASM else f"native {len(info['native'].get('mixin', []))} mixins"
             print(f"{name:28} {item['version']:18} {item['revision'][:10]}  {kind}"
-                  + ("  local edits" if len(state) > 1 else ""))
+                  + ("  local edits" if state else ""))
         except (OSError, KeyError, RuntimeError, subprocess.CalledProcessError) as e:
             failures.append(f"{name}: {e}")
     require(not failures, "\n".join(failures))
@@ -382,7 +403,7 @@ def wasm(names, pin, tool=None):
             item = target / key
             (cache / key).mkdir(parents=True, exist_ok=True)
             if not item.is_symlink() and not item.exists():
-                item.symlink_to(cache / key, target_is_directory=True)
+                item.symlink_to(os.path.relpath(cache / key, item.parent), target_is_directory=True)
             require(item.resolve() == (cache / key).resolve(), f"Unexpected cache at {item}")
         command(tool, "horizon-mod", "build", "--wasm", cwd=stage, env=env())
         artifact = target / f"{name}.hmod"
@@ -424,7 +445,7 @@ def prepared_base(tag):
                 and all(p.stat().st_size > 0 for p in resources.glob("*.json")),
                 "Missing prepared developer resources. Run ./dev prepare first.")
         destination.parent.mkdir(parents=True,exist_ok=True)
-        destination.symlink_to(resources, target_is_directory=True)
+        destination.symlink_to(os.path.relpath(resources, destination.parent), target_is_directory=True)
     require((destination / "horizon-resources.json").is_file() and
             read(destination / "horizon-resources.json")["minecraft"] == game,
             f"Invalid prepared resources at {destination}")
@@ -598,7 +619,7 @@ def refresh_metal(record, info, pin, kit, profile):
     if not record.is_file() or not METAL_PROVIDER:
         return False
     saved = read(record)
-    if (saved["horizon"], saved["profile"], saved["sdk"], saved["rust"]) != (pin, profile, str(kit), RUST):
+    if (saved["horizon"], saved["profile"], receipt_path(saved["sdk"]), saved["rust"]) != (pin, profile, kit, RUST):
         return False
     def other(mods):
         return [row for row in mods if row["id"] != "metal_shaders"]
@@ -655,7 +676,8 @@ def build_native(names, pin, profile):
             "Native library selection differs from requested mods")
     require(info == [snapshot(name, pin) for name in names], "Mod inputs changed during compilation")
     require(revision() == pin, "Engine changed during compilation")
-    result = {"sdk": str(kit), "compiled": str(compiled) if compiled else None,
+    result = {"sdk": str(kit.relative_to(ROOT)),
+              "compiled": str(compiled.relative_to(ROOT)) if compiled else None,
               "profile": profile, "horizon": pin, "rust": RUST, "mods": info, "libraries": libraries}
     if "metal_shaders" in names and selected:
         result["metal_mesh"] = metal_mesh_digest(src / "metal_shaders")

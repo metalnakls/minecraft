@@ -61,8 +61,8 @@ def files(source, dest):
 def verified_products(record, pin, local):
     products = read(record)
     kit = dev.cached_sdk(pin)
-    require((products["horizon"], products["rust"], products["profile"], products["sdk"]) ==
-            (pin, dev.RUST, "optimized", str(kit)), "Product and engine identities differ")
+    require((products["horizon"], products["rust"], products["profile"], dev.receipt_path(products["sdk"])) ==
+            (pin, dev.RUST, "optimized", kit), "Product and engine identities differ")
     require(not dev.git(dev.ENGINE, "status", "--porcelain"), "Uncommitted engine edits")
     dev.sdk_identity(kit, pin, deep=True)
     ids = [m["id"] for m in products["mods"]]
@@ -74,7 +74,7 @@ def verified_products(record, pin, local):
         check_release_mods(ids)
     require(products["mods"] == [dev.snapshot(m, pin, allow_dirty=False) for m in ids],
             "Mod sources changed since compilation")
-    compiled = Path(products["compiled"])
+    compiled = dev.receipt_path(products["compiled"])
     require(compiled.parent == dev.LAUNCH / "versions" and not compiled.is_symlink(), "Unknown launcher products")
     data = read(compiled / "native-mods.json")
     _, checked = dev.native_product(data["base"], pin, [m for m in ids if m not in dev.CUSTOM_ENTRY],

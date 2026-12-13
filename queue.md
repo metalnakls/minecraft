@@ -4,6 +4,9 @@ Updated 2026-12-13 · launcher branch `rust`
 
 ## Workspace maintenance · 2026-12-13
 
+- Launcher owner · local portability complete. Launcher, MCUI and shader repositories now travel with the workspace. Retired old installer outputs and engine build caches. Preserved unpushed launcher edits in Git. Kept the shared SDK and native tools. Relative links and product receipts support relocation. Verified the SDK, 25 mod repositories and two portability tests. External move deferred. Verify again after an actual move.
+- Engine history review · Horizon 708857853d has 208 commits above e42f66f356. Its mods directory matches that base. Keep engine integration separate from mod repositories. Revisit consolidation only alongside a future SDK upgrade. No history rewrite authorized.
+
 - Launcher owner · complete. Cleared 31 old native builds and six superseded engine cache sets. All 24 native mods target the verified 708857853d SDK. Retired four Codex engine worktrees after preserving their history locally. Moved the active Rust shader checkout beside Horizon and verified the mod link, source digest and offline Cargo metadata. Kept the separate integration worktree for review of four unmatched commits.
 
 ## Install report and gameplay requests · 2026-12-13

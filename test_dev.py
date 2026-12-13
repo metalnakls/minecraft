@@ -10,6 +10,23 @@ import dev
 import sdk_build
 
 
+class Portability(unittest.TestCase):
+    def test_move(self):
+        new = Path("/example/mount ?/workspace")
+        with patch.object(dev, "ROOT", new):
+            for prefix in ("", "/old/place/"):
+                for suffix in ("target/sdk/pin", "target/launcher/versions/native-123"):
+                    self.assertEqual(dev.receipt_path(prefix + suffix), new / suffix)
+            for outside in ("../target/file", "target/../private", "/tmp/file"):
+                with self.assertRaises(RuntimeError):
+                    dev.receipt_path(outside)
+
+    def test_finder_metadata(self):
+        status = "?? .DS_Store\n?? src/.DS_Store\n M .DS_Store\n?? src/code.rs"
+        with patch.object(dev, "git", return_value=status):
+            self.assertEqual(dev.mod_changes(dev.ROOT), [" M .DS_Store", "?? src/code.rs"])
+
+
 class Workspace(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(dir=dev.DEV)

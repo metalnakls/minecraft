@@ -15,7 +15,7 @@ Read the [system guide](README.md#local-development) before updating the engine,
 
 ## Legacy Java integration
 
-Limit `minecraftmetalshaders` (`minecraft-metal-shaders`) to rendering. Keep menus and controls in `MCUI`. The launcher repository `metalnakls/minecraft` (`lan-installer/launcher-repo`) owns the runtime, launcher, general input, app identity, icons and Command or Command–Shift shortcuts.
+Limit `minecraftmetalshaders` (`minecraft-metal-shaders`) to rendering. Keep menus and controls in `MCUI`. The launcher repository `metalnakls/minecraft` (`minecraft/` in the workspace) owns the runtime, launcher, general input, app identity, icons and Command or Command–Shift shortcuts.
 
 Keep mixins, builds, branches and PRs with the same owner. Verify behavior across integrations before moving any responsibility.
 

@@ -106,7 +106,18 @@ library hash. No shader code is loaded from unchecked profile files.
 
 ### Workspace
 
-Use independent Git checkouts for concurrent engine work. Keep the active SDK checkout pinned. The default root is `~/mcr`, with the engine
+Use independent Git checkouts for concurrent engine work. Keep the active SDK checkout pinned. The launcher finds the workspace from its own location. Move the entire folder as a unit
+including hidden Git data and symlinks. Keep the engine checkout and its Git owner
+`native-metal-bloom/` together. The shader link points to its sibling checkout.
+Use Git with relative worktree support. Review current engine changes
+with `git -C horizon diff --stat origin/main...HEAD` from the workspace root.
+Use `git -C mods/mcui log` or `git -C mods/metal_shaders log` for mod history.
+The historical imports in Horizon do not represent the current mod sources.
+
+An explicit `MCR_WORKSPACE` overrides discovery. Product receipts resolve under the
+current target directory. After a move run `./dev doctor --deep` before building.
+
+The usual local root is `~/mcr` with the engine
 at `horizon/`, this branch at `minecraft/`, and an independent Git checkout
 under `mods/` for each port. The command `~/mcr/dev` points to this branch's
 `dev.py`. Use Python 3.11 or newer. The engine sources and Git directories
