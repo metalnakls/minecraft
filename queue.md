@@ -5,11 +5,11 @@ Updated 2026-12-13 · launcher branch `rust`
 ## Install report and gameplay requests · 2026-12-13
 
 - **Launcher owner · investigating.** Public Pages still serves 5.0. Downloaded archive matched the feed SHA-256, all 23 library hashes passed and the manifest includes 21 native mods plus IPN. MCUI, DHMaps and Diorama are enabled by default. Unbound Third Person, Country Roads and Veinminer require 6.0. Determine affected version and missing IDs before assigning cause. The same-version script reopens the app and matching profile receipts skip sync. Test clean install, upgrade, missing managed files and deliberate removals separately. Preserve local overrides.
-- **Creepers · 2026-12-13.** JJ’s exact Vanilla Tweaks Anti Creeper Grief 1.1.18 pack sets ExplosionRadius to zero as accepted. Hash verified in six local 26.3 saves. Older formats unchanged. Verified on Play Hosting in One. Server activation pending. Check after loading.
-- **Pet survival · local worlds and Play Hosting.** Automatically respawn dead pets when their owner next sleeps. Preserve ownership and names. Check offline owners, multiple pets, duplicate drops and reloads. Permanent invulnerability is out. Rust compatibility required.
-- **Anvil wear.** 12% per use across three stages in Survival. New rate pending.
+- **Creepers · 2026-12-13.** JJ’s exact Vanilla Tweaks Anti Creeper Grief 1.1.18 pack sets ExplosionRadius to zero as accepted. Hash verified in six local 26.3 saves. Older formats unchanged. Verified on Play Hosting in One. Enabled after one verified save and restart on Play Hosting. Local gameplay check pending.
+- **Pet survival · local worlds and Play Hosting.** Automatically respawn dead pets when their owner next sleeps. Preserve ownership and names. Check offline owners, multiple pets, duplicate drops and reloads. Permanent invulnerability is out. Look for an existing Rust-compatible solution. Drop the combined custom mod proposal.
+- **Anvil wear.** 12% per use across three stages in Survival. Keep 12% until a mod is selected.
 - **Name tags.** Free renaming for name tags only. Horizon blocks pickup at zero XP cost. Test at level zero and verify repair and enchantment prices remain unchanged.
-- **Leashes · 2026-12-13.** [Strong Leads](https://modrinth.com/mod/strong-leads) 1.0.0+26.3 selected. Server copy verified and awaiting restart. Local Rust behavior pending. Preserve deliberate release and fence knots.
+- **Leashes · 2026-12-13.** [Strong Leads](https://modrinth.com/mod/strong-leads) 1.0.0+26.3 selected. Verified loaded on Play Hosting after the approved restart. Local Rust behavior pending. Preserve deliberate release and fence knots.
 
 ## Release 6 · 2026-12-13
 
