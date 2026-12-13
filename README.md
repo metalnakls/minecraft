@@ -47,11 +47,11 @@ supplies the glass edge. The original Creeper artwork remains in `minecraft.icon
 
 ## Build and test
 
-Build native libraries and WebAssembly packages with `~/mcr/dev mods` and
-`~/mcr/dev wasm` after the initial setup described below. Then run
+From the workspace root build native libraries and WebAssembly packages with `./dev mods` and
+`./dev wasm` after the initial setup described below. Then run
 `python3 -B package.py "$tag" --stage-only --profile "$HOME/Library/Application Support/mcr"`
-from this directory with the approved two-component tag. The local app lands
-in `~/mcr/target/dev/package/Minecraft.app`. The current installed profile
+from the minecraft directory with the approved two-component tag. The local app lands
+in `target/dev/package/Minecraft.app` under the workspace root. The current installed profile
 is checked read-only. No release, upload or Pages edit occurs.
 
 For 6.0 run the full native and WebAssembly builds. Use `--release-dir`
@@ -117,11 +117,10 @@ The historical imports in Horizon do not represent the current mod sources.
 An explicit `MCR_WORKSPACE` overrides discovery. Product receipts resolve under the
 current target directory. After a move run `./dev doctor --deep` before building.
 
-The usual local root is `~/mcr` with the engine
+Work directly from the mounted workspace root with the engine
 at `horizon/`, this branch at `minecraft/`, and an independent Git checkout
-under `mods/` for each port. The command `~/mcr/dev` points to this branch's
-`dev.py`. Use Python 3.11 or newer. The engine sources and Git directories
-remain backed up. Keep `target/`, `horizon/.local/` and generated exporters
+under `mods/` for each port. The command `./dev` points to this branch's
+`dev.py`. Use Python 3.11 or newer. Check backup coverage for the source and Git directories after a move. Keep `target/`, `horizon/.local/` and generated exporters
 excluded from Time Machine. Leave build caches in place across sessions.
 
 - `./dev doctor` checks the compiler, repository roots, mod IDs, manifests,
