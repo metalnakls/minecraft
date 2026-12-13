@@ -31,12 +31,14 @@ the port complete.
 
 ## MCR pushes
 
-W authorizes automatic fast-forward pushes after each commit and a sync
-check at the end of each turn for this project, including all its mods.
-This covers metalnakls-owned public and private repositories and forks.
-Verify the outgoing commits and the live destination before pushing, then
-verify the remote tip. Use the existing named branch on the owned remote.
-If HEAD is detached, the destination is unclear, or earlier unpublished
-work lacks approval, keep the commits local and report the blocker.
-Never push to third-party upstreams or force-push. Branch creation, tags,
-PRs, Pages deployments and releases require separate approval.
+Commit scoped changes locally and automatically push fast-forward updates
+to the existing matching branch on the verified metalnakls repository or
+fork. This covers the launcher, Horizon, shaders and all mod repositories.
+Review the entire outgoing range for private information. Verify the
+authenticated account and live destination before pushing. Check the
+remote tip afterward and confirm sync before ending each turn.
+Honor explicit local holds. Keep work local if the destination is missing
+or unclear, HEAD is detached, the branches diverge or a privacy check fails.
+Report the affected repository. Never push to a third-party upstream or
+force-push. Branch and repository creation, PRs, tags, Pages deployments
+and releases require separate approval.

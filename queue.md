@@ -12,7 +12,7 @@ Engine owner · queued 2026-12-13. Complete this before pinning the next SDK. Ke
 
 ## Workspace maintenance · 2026-12-13
 
-- Launcher owner · local portability complete. Launcher, MCUI and shader repositories now travel with the workspace. Retired old installer outputs and engine build caches. Preserved unpushed launcher edits in Git. Kept the shared SDK and native tools. Relative links and product receipts support relocation. Verified the SDK, 25 mod repositories and two portability tests. External move deferred. Verify again after an actual move.
+- Launcher owner · local portability complete. Launcher, MCUI and shader repositories now travel with the workspace. Retired old installer outputs and engine build caches. Preserved unpushed launcher edits in Git. Kept the shared SDK and native tools. Relative links and product receipts support relocation. Verified the SDK, 25 mod repositories and two portability tests. External move complete. Verified all files and Git checkouts and repeated SDK and mod checks through the compatibility link. Automatic fast-forward sync applies to existing owned branches after privacy checks.
 - Launcher owner · complete. Cleared 31 old native builds and six superseded engine cache sets. All 24 native mods target the verified 708857853d SDK. Retired four Codex engine worktrees after preserving their history locally. Moved the active Rust shader checkout beside Horizon and verified the mod link, source digest and offline Cargo metadata. Kept the separate integration worktree for review of four unmatched commits.
 
 ## Install report and gameplay requests · 2026-12-13
