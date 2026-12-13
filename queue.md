@@ -40,6 +40,8 @@ Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linke
 
 ## Release 6.1
 
+- **First launch without Minecraft J · launcher owner · queued 2026-12-13.** Remove the hard stop in prepare.sh when the local 26.3 client JAR is missing. Reuse verified resources when available. Otherwise download the required client and server files, libraries and assets from official sources using the pinned manifest and verify their hashes. Provision any Java tools the importer needs privately without a system install. Show progress and allow retry after interruption. Preserve existing profiles and saves. Verify the public installer reaches Home and opens a world on a clean Mac with no Minecraft J, Java or cached resources. Confirm the next launch works offline without downloading again.
+
 - MCUI owner · carry over single-click server launch and cursor recovery after app and Space switches. Both changes are in source only. Build and verify the combined fixes in the client. Keep the unfinished camera experiment paused.
 
 ## Release 7
