@@ -17,7 +17,7 @@ Engine owner · queued 2026-12-13. Complete this before pinning the next SDK. Ke
 
 ## Install report and gameplay requests · 2026-12-13
 
-- **Launcher owner · investigating.** Public Pages still serves 5.0. Downloaded archive matched the feed SHA-256, all 23 library hashes passed and the manifest includes 21 native mods plus IPN. MCUI, DHMaps and Diorama are enabled by default. Unbound Third Person, Country Roads and Veinminer require 6.0. Determine affected version and missing IDs before assigning cause. The same-version script reopens the app and matching profile receipts skip sync. Test clean install, upgrade, missing managed files and deliberate removals separately. Preserve local overrides.
+- **Launcher owner · 6.0 published.** GitHub release assets verified against the signed package. Check propagation of the Pages feed separately.
 - **Creepers · 2026-12-13.** JJ’s exact Vanilla Tweaks Anti Creeper Grief 1.1.18 pack sets ExplosionRadius to zero as accepted. Hash verified in six local 26.3 saves. Older formats unchanged. Verified on Play Hosting in One. Enabled after one verified save and restart on Play Hosting. Local gameplay check pending.
 - **Pet survival · local worlds and Play Hosting.** Automatically respawn dead pets when their owner next sleeps. Preserve ownership and names. Check offline owners, multiple pets, duplicate drops and reloads. Permanent invulnerability is out. Look for an existing Rust-compatible solution. Drop the combined custom mod proposal.
 - **Anvil wear.** 12% per use across three stages in Survival. Keep 12% until a mod is selected.
@@ -34,9 +34,13 @@ Engine owner · queued 2026-12-13. Complete this before pinning the next SDK. Ke
 6. DHMaps 5c515da defaults to M. Diorama 7b24749 defaults to K. Click a local pin to open the existing editor with Save and Delete. Four projection and sky tests passed. Distant Horizons 344bb8b preserves opaque face flags. Compare the same hillside in game. The orbit camera uses only the loaded dimension. No cross-dimension preview.
 7. Single-click Home launch · MCUI 9c17848 installed for worlds. MCUI a5f2e7e removes the second click for saved servers. Seven layout tests passed. Standalone build verified. Combined cursor build paused before installation. Check first click on an unselected server, Edit, Delete, arrow navigation and locked saves in game.
 
-Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linked with 89 injections. IPN receipt verified. Signed local 6.0 stage passed existing and absent profile preflight with all 25 mods. 32 focused SDK tests plus six MCUI layout tests and the release selection test passed. Live checks above remain open. Installed local 6.0 via locked swap from 5.0 revision `588b12facb08` to `6d61a66d0a95`. Carried forward Metal `6eca196` via shader-only refresh. Verified both app signatures, installed payload, icon catalog and IPN. Public release remains 5.0.
+Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linked with 89 injections. IPN receipt verified. Signed local 6.0 stage passed existing and absent profile preflight with all 25 mods. 32 focused SDK tests plus six MCUI layout tests and the release selection test passed. Live checks above remain open. Installed local 6.0 via locked swap from 5.0 revision `588b12facb08` to `6d61a66d0a95`. Carried forward Metal `6eca196` via shader-only refresh. Verified both app signatures, installed payload, icon catalog and IPN. Released the installed 6.0 binaries including Metal e6588b4 with verified revisions for all 25 mods and local resource packs excluded.
 
 **Server-side harvesting.** Play Hosting owner verified RightClickHarvest 4.7.2 and JamLib 2.3.3 against the published checksums. World saved. One approved restart completed. Both mods loaded and a player reconnected. Crop behavior still needs a live check. No client mod required on Play Hosting.
+
+## Release 6.1
+
+- MCUI owner · carry over single-click server launch and cursor recovery after app and Space switches. Both changes are in source only. Build and verify the combined fixes in the client. Keep the unfinished camera experiment paused.
 
 ## Release 7
 
