@@ -420,7 +420,7 @@ def wasm(names, pin, tool=None):
 def companions():
     check_toolchain()
     command("cargo", "build", "--locked", "--profile", "fast",
-            "-p", "horizon-client-lib", "-p", "horizon-prepare", "-p", "horizon-server",
+            "-p", "horizon-ctl", "-p", "horizon-prepare", "-p", "horizon-server",
             "--bin", "horizon-ctl", "--bin", "horizon-prepare", "--bin", "horizon-server", env=env())
     wasm_tool()
     for name in COMPANIONS:
