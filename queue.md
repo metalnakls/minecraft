@@ -4,6 +4,9 @@ Updated 2026-12-20 · launcher branch `rust`
 
 ## Release 7.0 · installed locally
 
+- 2026-12-20 · Installed signed revision f176c06536ba over e28cfebee312. Verified payload, signature and removal of the local shader toggle binding. Includes horse orbit, per-server chat warning and server pin recovery. Verify mounted free look and repeated joins. LAN reopening is remembered per world.
+- In progress · Resolve the missing Fabric handshake first. Then verify both pack reload and terrain loading use the selected panorama. Check the spyglass in rear third person including restore on release. Nine preview tests and six steering tests passed. These do not cover the installed rendering path.
+
 Installed 2026-12-20 after clean exit under the exclusive profile lock. Verified both versions before the swap and the installed signature and payload afterward. Profile revision 5fd18afa3930 → e28cfebee312. First play on the installed build and visual comparison of horse and zombie armor remain pending. No public release.
 
 1. DHMaps · primary map on M. The 1.7.2 Fabric reference, Rust camera roll change and local shared terrain adapter are separate revisions. The dedicated Diorama channel supplies missing surface tiles around the orbit center for drawing and picking. Live chunks take precedence. Terrain uses daylight and plains tint pending biome fidelity checks. Server operator pins are world-owned. Local storage rejects direct regular multiplayer edits. Death markers stay local and legacy imports require confirmation. Three geometry and thirteen map tests passed. Signed stage verified with 25 native mods and IPN. M opened and closed the map offscreen. Verify on a compatible dedicated server, including restart persistence, panning and live terrain takeover. Drawing tools are out of scope.
@@ -198,10 +201,10 @@ Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/h
 
 ### Release 7 · shared waypoints · integration
 
-Maps owner · 2026-12-19. Both maps now use the live list in source. Seven protocol, isolation and editor tests passed. Verify the integrated build and two-client behavior. The import command now previews one regular pin and requires confirmation in the same session. Live verification pending. No automatic migration or server changes.
+Maps owner · 2026-12-20. Both maps use the same authoritative server list. 14 focused protocol, recovery and editor checks passed. Live failure on Fabric 26.3 with Diorama 0.13.0. The installed client registers after join but the server checks channel availability during join. Negotiate c:version and c:register during configuration. Verify a nonempty snapshot and an empty world independently. Keep the write confirmation gate.
 
 - [ ] **Global waypoints by default.** Verify both maps display one live world list from the server. Route normal create, move, rename and delete from either map through Diorama operator commands. No chat broadcast or manual Add step. Wait for server confirmation and handle collisions, rejected edits and reconnects. Both maps must refresh while open. Display markers on maps only. Never publish death markers.
-- [ ] **Existing pins.** The old local store identifies a server address but cannot distinguish worlds that reused it. Confirm the destination before migrating legacy regular pins. Preserve original values and prevent duplicate imports. The earlier Xaero chat parser remains a compatibility feature only.
+- [ ] **Existing pins.** One explicit server-scoped recovery request is pending. Preserve the originals. Publish regular pins only after the handshake. Confirm each server echo, skip conflicting names and never replay a confirmed deletion. Keep death markers local.
 - [ ] **Acceptance.** Create a pin in DHMaps. Verify it immediately on the other client in Diorama. Rename and remove it from the other client. Check a late join, server restart, different dimensions, a different world and a local death. Confirm no shared pin is written to chat.
 
 ## 4. Mod and settings queue
