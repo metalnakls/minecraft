@@ -13,6 +13,23 @@ func handoff(_ file:String,_ args:[String])throws->Never {fatalError("Unexpected
 
 @main struct UpdateTests {
     static func main()throws {
+        if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--progress" {
+            let file=root.appendingPathComponent("update-"+UUID().uuidString+".part")
+            precondition(UpdateSession.downloadedBytes(file)==nil)
+            try Data().write(to:file,options:.withoutOverwriting)
+            defer {try? fm.removeItem(at:file)}
+            let writer=try FileHandle(forWritingTo:file)
+            defer {try? writer.close()}
+            precondition(UpdateSession.downloadedBytes(file)==0)
+            for n in 1...8 {
+                try writer.write(contentsOf:Data(repeating:1,count:65536))
+                precondition(UpdateSession.downloadedBytes(file)==n*65536)
+            }
+            try writer.truncate(atOffset:0)
+            precondition(UpdateSession.downloadedBytes(file)==0)
+            print("Growing download and retry reset passed")
+            return
+        }
         if CommandLine.arguments.count==3,CommandLine.arguments[2]=="--hold-lock" {
             let lock=try acquireGameLock()
             try retainGameLock(lock)

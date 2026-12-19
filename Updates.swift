@@ -149,19 +149,27 @@ final class UpdateSession {
         let state=UpdateState(phase:phase,version:version,progress:progress,error:error)
         try put(JSONEncoder().encode(state),dir.appendingPathComponent("state.json"))
     }
+    static func downloadedBytes(_ file:URL)->Int? {
+        // URL resource values may be cached for the lifetime of the URL.
+        var metadata = stat()
+        guard lstat(file.path, &metadata)==0 else{return nil}
+        return Int(exactly:metadata.st_size)
+    }
     func fetch(_ url:String,_ name:String,_ limit:Int)throws {
         let file=dir.appendingPathComponent(name)
+        // Each attempt owns its output. Never report bytes left by a failed request.
+        if exists(file) { try fm.removeItem(at:file) }
         let task=Process()
         task.executableURL=URL(fileURLWithPath:"/usr/bin/curl")
         task.arguments=["-q","--proto","=https","--proto-redir","=https","-fsSL",
                         "--connect-timeout","10","--max-time",name=="app.zip" ? "600":"30",
-                        "--max-filesize",String(limit),"-o",file.path,url]
+                        "--speed-limit","1","--speed-time","30","--max-filesize",String(limit),"-o",file.path,url]
         try task.run()
         defer {if task.isRunning {task.terminate();task.waitUntilExit()}}
         var previous=0
         while task.isRunning {
             if getppid()==1 {throw Failure("Game closed")}
-            if name=="app.zip",let bytes=try? file.resourceValues(forKeys:[.fileSizeKey]).fileSize,bytes>previous {
+            if name=="app.zip",let bytes=Self.downloadedBytes(file),bytes>previous {
                 previous=bytes
                 try publish("downloading",min(1,Double(bytes)/Double(limit)))
             }
@@ -169,6 +177,10 @@ final class UpdateSession {
         }
         task.waitUntilExit()
         guard task.terminationStatus==0 else{throw Failure("Download failed (curl \(task.terminationStatus))")}
+        if name=="app.zip" {
+            guard Self.downloadedBytes(file)==limit else{throw Failure("Incomplete update download")}
+            try publish("downloading",1)
+        }
     }
     func check(_ current:String)throws->URL? {
         version=""
@@ -245,7 +257,13 @@ final class UpdateSession {
                     }
                     return
                 }
-                if ready==nil,exists(retry){try fm.removeItem(at:retry);break}
+                if ready==nil,exists(retry) {
+                    // Replace the previous failure before acknowledging the retry.
+                    version=""
+                    try publish("checking")
+                    try fm.removeItem(at:retry)
+                    break
+                }
             }
         }
     }
