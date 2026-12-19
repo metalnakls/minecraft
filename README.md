@@ -69,7 +69,7 @@ is checked read-only. No release, upload or Pages edit occurs.
 
 For 7.0 run the full native and WebAssembly builds. Use `--release-dir`
 with an empty destination instead of `--stage-only`. The public package must
-match all 25 selected checkouts in `RELEASE_MODS`. Update that set only after
+match all 26 selected checkouts in `RELEASE_MODS`. Update that set only after
 reviewing changes to `dev.PROJECTS`. The signed app records checkout revisions
 in `mod-revisions.json` and includes the runtime packages for first launch.
 The installer needs no access to individual Git repositories. Local resource
@@ -188,7 +188,7 @@ Living Horizon is included in 4.0.
 
 Diorama lives in its own checkout under `mods/diorama`. Run `./dev mods diorama` for the native package. Both map packages ship in 4.0. Keep existing player overrides.
 
-The hook compiler exposes installed mod IDs through `cfg(mcr_mod = "…")` for optional integrations. Show My World previews stay in the excluded local cache/panoramas folder. DHMaps uses K for the orbit view alongside Diorama.
+The hook compiler exposes installed mod IDs through `cfg(mcr_mod = "…")` for optional integrations. Show My World previews stay in the excluded local cache/panoramas folder. DHMaps uses M for the orbit view and Diorama uses K.
 
 ## Shader style reset
 

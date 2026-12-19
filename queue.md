@@ -5,8 +5,8 @@ Updated 2026-12-20 · launcher branch `rust`
 ## Release 7.0 · integration
 
 1. Shared terrain · top priority. Fullscreen Diorama requests missing chunks from the 26.3 dedicated server. Terrain uses daylight and plains tint pending biome fidelity checks. Drawings are out of scope. Keep world data out of other sessions and honor server restrictions. Loopback alone cannot verify dedicated map sharing.
-2. Continuity · wire emissive textures, custom layers and manual culling in 7.0. Correct F3 and Diorama safe areas in 7.0.
-3. Upstream · rechecked 16 tracked branches. Spatial GUI now uses upstream 0.1.2 metadata with the newer SDK. Check Java changes against Rust behavior. Horizon main still pins 26.3. Keep distant terrain shimmer queued pending an upstream fix.
+2. Continuity · pack emission, custom layer routing and manual glass culling connected. Six glass tests passed. Verify with a resource pack. Diorama safe area and F3 fixes built. Ten protocol, editor and coordinate tests passed. Offscreen MapTest confirmed F3 disappears on K and returns on close. Verify physical notch alignment.
+3. Upstream · rechecked 16 tracked branches. Spatial GUI now uses upstream 0.1.2 metadata with the newer SDK. Eight crosshair tests passed including fire charge and inventory visibility. IPN 2.3.9 adds 26.4 support only. Horizon main still pins 26.3. Keep distant terrain shimmer queued pending an upstream fix.
 4. Verify settings after restart and multiplayer behavior including Hide Armor, shared map state and mount placement.
 
 
@@ -65,7 +65,7 @@ Unbound Third Person · all ten bindings and the collision option are in source.
 
 Viper Tree Feller · initial local Survival implementation. Three planner tests passed and the roster now selects 26 mods. Check axe durability and tree boundaries in game. Nether stems and advanced falling modes remain open.
 
-Upstream review · checked 16 default branches. Spatial GUI has metadata changes for an older engine. Metal changes integrated. Java parity review in progress.
+Upstream review · checked 16 default branches. Spatial GUI has metadata changes for an older engine. Metal changes integrated. No blanket Java feature parity claimed.
 
 See the shared map verification plan below. Keep death markers local.
 
@@ -105,7 +105,7 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 - **Blocky water · implementation ready for 5.0 checks.** Renderer · 2026-12-12. `fe0f10b` smooths sky and block light at shared water corners. Launcher `a915d6bd` stages the two upload hooks. Continuity `bf75172` aligns the shared upload signatures. All five combined injections generated. Three corner tests passed. Upload helper type-checked with cached 4.0 metadata. `5f28ca7` limits broad sunset glints to grazing angles. Water rendered identically at a fixed clock and changed after one second offscreen. Live motion still needs comparison. Verify compilation with the final SDK and compare the cave pool in game. Keep 4.0 clear water and foam fixes.
 
-- **F3 and Diorama safe areas · 7.0.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
+- **F3 and Diorama safe areas · 7.0.** Fullscreen terrain now fills the window independently of the inset controls. F3 yields to the map while open. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
 - **DHMaps block faces · release 6.** Reported on 4.0. In the orbit view some block sides look transparent on stepped hills near trees. The screenshot shows dark gaps and speckled faces. Reproduce at the same camera angle in 5.0. Compare terrain close to the player and distant tiles with shaders on and off. Check face culling against the orbit camera and distinguish missing geometry from shadow or texture artifacts. Keep the player and streaming origins unchanged.
 - **DHMaps sky · implemented.** Renderer · 2026-12-12. `a50a4cd` separates Daylight from Clear weather. Both default off and follow the world. Independent combinations and fade tested. Verify dawn and night with shaders on and off in 5.0.
 - **5.0 settings · source changes ready for validation.** Six pages wired including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
@@ -213,7 +213,7 @@ Maps owner · 2026-12-19. Both maps now use the live list in source. Seven proto
 | Status | Mods and open work |
 | --- | --- |
 | Registered, verify in game (12) | Diorama, Spatial GUI, Living Horizon, Distant Horizons, AppleSkin, Chat Heads, ShulkerBoxTooltip, 3D Skin Layers, Not Enough Animations, Mouse Tweaks, Inventory Profiles Next and AmbientSounds. AmbientSounds currently supplies cave and wind loops. Other recordings, air-pocket scanning, crossfades and pitch curves remain. |
-| Registered, known wiring gap (1) | Continuity has four controls. Only Connected Textures drives the current mesh path. Wire emissive textures, custom layers and manual culling to the renderer. |
+| Wired in source · verify with packs | Continuity controls custom shader block layers, pack emissive textures and manual glass culling. Check reloads and restarts. |
 | Wired in source · verify in game (6) | Dynamic Crosshair JSON5 and live reload, OrthoCamera JSON controls, Presence Footsteps gain and wet mix, DHMaps camera and distant fog options, Show My World capture and fade options, Sound Physics Remastered attenuation. Sound Physics remains low priority. |
 | Review ownership (2) | MCUI uses inline controls. RoadWeaver has server-owned datapack behavior and deferred feature gaps. Inventory these before adding client settings. |
 | Ports | Veinminer in 6. Viper Tree Feller in 7. BlockRunner including `blockrunner:block_speeds` on `minecraft:block` and server join in backlog. |
