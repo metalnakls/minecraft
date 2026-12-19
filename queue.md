@@ -4,9 +4,9 @@ Updated 2026-12-20 · launcher branch `rust`
 
 ## Release 7.0 · integration
 
-1. Shared terrain and drawings · top priority. Implement the 26.3 Diorama dedicated server protocol. Keep world data out of other sessions and honor server restrictions. Loopback alone cannot verify dedicated map sharing.
+1. Shared terrain · top priority. Fullscreen Diorama requests missing chunks from the 26.3 dedicated server. Terrain uses daylight and plains tint pending biome fidelity checks. Drawings are out of scope. Keep world data out of other sessions and honor server restrictions. Loopback alone cannot verify dedicated map sharing.
 2. Continuity · wire emissive textures, custom layers and manual culling in 7.0. Correct F3 and Diorama safe areas in 7.0.
-3. Upstream · rechecked 16 tracked branches. Carry Spatial GUI packaging forward with the current SDK. Check Java changes against Rust behavior. Horizon main still pins 26.3. Keep distant terrain shimmer queued pending an upstream fix.
+3. Upstream · rechecked 16 tracked branches. Spatial GUI now uses upstream 0.1.2 metadata with the newer SDK. Check Java changes against Rust behavior. Horizon main still pins 26.3. Keep distant terrain shimmer queued pending an upstream fix.
 4. Verify settings after restart and multiplayer behavior including Hide Armor, shared map state and mount placement.
 
 
@@ -105,7 +105,7 @@ This file owns the project queue. Update it in place at each handoff. Record the
 
 - **Blocky water · implementation ready for 5.0 checks.** Renderer · 2026-12-12. `fe0f10b` smooths sky and block light at shared water corners. Launcher `a915d6bd` stages the two upload hooks. Continuity `bf75172` aligns the shared upload signatures. All five combined injections generated. Three corner tests passed. Upload helper type-checked with cached 4.0 metadata. `5f28ca7` limits broad sunset glints to grazing angles. Water rendered identically at a fixed clock and changed after one second offscreen. Live motion still needs comparison. Verify compilation with the final SDK and compare the cave pool in game. Keep 4.0 clear water and foam fixes.
 
-- **F3 and Diorama safe areas · backlog.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
+- **F3 and Diorama safe areas · 7.0.** The fullscreen map shows dark top and side margins. F3 overlaps Surface and Zoom on the left and Map and Waypoints on the right. Check map coverage and control hit areas separately from the debug overlay on notched and external displays.
 - **DHMaps block faces · release 6.** Reported on 4.0. In the orbit view some block sides look transparent on stepped hills near trees. The screenshot shows dark gaps and speckled faces. Reproduce at the same camera angle in 5.0. Compare terrain close to the player and distant tiles with shaders on and off. Check face culling against the orbit camera and distinguish missing geometry from shadow or texture artifacts. Keep the player and streaming origins unchanged.
 - **DHMaps sky · implemented.** Renderer · 2026-12-12. `a50a4cd` separates Daylight from Clear weather. Both default off and follow the world. Independent combinations and fade tested. Verify dawn and night with shaders on and off in 5.0.
 - **5.0 settings · source changes ready for validation.** Six pages wired including Sound Physics attenuation. Check Continuity and persistence across all 21 mods. Verify MCUI armor on loopback. W and Lisa own Home and update verification. Use the main engine checkout.
@@ -187,7 +187,7 @@ Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/h
 | Local behavior | Keep the working store from `97cfc4f`, 22 registered settings, K/J/U defaults for 6 and multiplayer support. Keep death markers local. Regular multiplayer pins belong to the world. Review the incomplete DTL2 and context-menu drafts before adopting them. |
 
 - [ ] **Server state.** Compare `3566a1a`, `d84d373` and `bd37214`. Test join, dimension change, a second hello, delayed old packets and reconnect to another server. Ensure radar restrictions and remote players never leak across visits. Check version 2 packets against the Java server. Server policy owns distant player visibility.
-- [ ] **Remaining gaps.** Shared terrain requests, drawings, cave exploration masking and DH database import are incomplete. Track plugin overlays separately. Check whether each Java GPU baker or Waystones fix has an equivalent path here before porting it.
+- [ ] **Remaining gaps.** Test shared terrain on a dedicated server. Cave exploration masking and DH database import are incomplete. Track plugin overlays separately. Check whether each Java GPU baker or Waystones fix has an equivalent path here before porting it.
 - [ ] Run `cargo test --locked --lib` from `mods/diorama` with an excluded Cargo target. Test saved tiles, minimap zoom, dragging and reconnects in the packaged client. Verify settings after restart.
 
 ### Release 6 · live checks
