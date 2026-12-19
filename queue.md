@@ -4,10 +4,12 @@ Updated 2026-12-19 · launcher branch `rust`
 
 ## Release 7.0 · integration
 
-- Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK build started at bf464bba60. All 24 native manifests updated and 93 hook paths checked. The unpatched compiler built from the upstream pin. Next verify native packages and IPN against the new SDK. Keep 6.0 installed.
+- Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK bf464bba60 passed deep verification. All 25 native packages built with the combined hooks. The unpatched compiler built from the upstream pin. IPN built and passed verification. Signed stage passed payload checks. Two isolated clients rendered and closed cleanly at the legacy save warning. Keep 6.0 installed. Next verify loopback gameplay.
 - Mounts · fixed passenger ordering and animated armor transforms in source. Verify four separate Happy Ghast seats with remote riders and inspect horse and zombie armor at rest and in motion. Unbound mounted head movement and freelook passed focused checks on the previous SDK. Repeat with horses and Happy Ghasts on the new build.
-- Shaders · standalone shader source updated through 15ec1a40 with wgpu 31.0.1. Shader owner verified the published rust branch and Metal probes. Added the CORTAO notice. Check the rebuilt package and compare live rendering.
+- Shaders · standalone shader source updated through 15ec1a40 with wgpu 31.0.1. Shader owner verified the published rust branch and Metal probes. Added the CORTAO notice. Native linkage passed. Compare in-world rendering.
 - Launcher and menus · Java-free resource preparation passed a fresh fetch and offline reuse. Download progress and retry handling passed focused checks. Gray cards and shared panorama changes passed layout and menu tests. Live verification remains open for all four below.
+
+Distribution · use metalnakls/minecraft on rust for the launcher and release assets. The 6.0 release included separate Horizon and mod source archives. The engine checkout tracks horizon-rust/horizon for upstream reads only. Do not push local engine changes there.
 
 ## Workspace maintenance · 2026-12-13
 
@@ -57,7 +59,7 @@ Viper Tree Feller · initial local Survival implementation. Three planner tests 
 
 Upstream review · checked 16 default branches. Spatial GUI has metadata changes for an older engine. Metal changes integrated. Java parity review in progress.
 
-Shared maps and world waypoints including migration review, Viper Tree Feller and all other previously unassigned implementation and follow-up checks below. Keep death markers local.
+See the shared map verification plan below. Keep death markers local.
 
 ## Backlog · unscheduled
 
