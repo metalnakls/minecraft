@@ -1,14 +1,13 @@
 # Minecraft development queue
 
-Updated 2026-12-13 · launcher branch `rust`
+Updated 2026-12-19 · launcher branch `rust`
 
-## Next SDK rebuild · required Horizon history cleanup
+## Release 7.0 · integration
 
-Engine owner · queued 2026-12-13. Complete this before pinning the next SDK. Keep the current SDK at 708857853d until that work starts. The fork contains 208 commits above e42f66f356. Its mods directory matches that base even though 89 commits touch the path.
-
-1. Preserve existing refs and unpublished work. Compare the fork with the selected upstream revision. Identify engine fixes and shared interfaces separately from old mod imports, removals and shader implementations.
-2. Build clean fork history from upstream with only reviewed engine changes and generic SDK hooks. Keep MCUI, Metal Shaders and every other mod implementation and its history in its own repository. Check the renderer and client too. An empty mods diff alone is insufficient.
-3. Review the resulting commit list and full upstream diff before rebuilding. Confirm no mod payloads or mod-only commits remain. Obtain explicit approval before replacing shared history. Build the SDK once and validate the client, renderer, independent mods and a shader-only update.
+- Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK build started at bf464bba60. Next verify native packages and IPN against the new SDK. Keep 6.0 installed.
+- Mounts · fixed passenger ordering and animated armor transforms in source. Verify four separate Happy Ghast seats with remote riders and inspect horse and zombie armor at rest and in motion. Unbound mounted head movement and freelook passed focused checks on the previous SDK. Repeat with horses and Happy Ghasts on the new build.
+- Shaders · integrate the standalone shader update with wgpu 31. Check the rebuilt package and compare live rendering.
+- Launcher and menus · Java-free resource preparation passed a fresh fetch and offline reuse. Download progress and retry handling passed focused checks. Gray cards and shared panorama changes passed layout and menu tests. Live verification remains open for all four below.
 
 ## Workspace maintenance · 2026-12-13
 
@@ -38,19 +37,19 @@ Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linke
 
 **Server-side harvesting.** Play Hosting owner verified RightClickHarvest 4.7.2 and JamLib 2.3.3 against the published checksums. World saved. One approved restart completed. Both mods loaded and a player reconnected. Crop behavior still needs a live check. No client mod required on Play Hosting.
 
-## Release 6.1
+## 7.0 · launcher verification
 
-- **Update stalls at 0% · launcher and MCUI · queued 2026-12-13.** Reported during the 6.0 rollout. Download stays at 0% and clicking Update briefly shows “Unavailable”. Reproduce on the installed updater. Trace the first received byte, progress reports and UI state through failure and retry. Distinguish a stalled transfer from stale progress. Test slow starts and interrupted downloads. Verify progress advances, a retry clears stale errors and the verified update installs after a clean exit.
+- **Update stalls at 0% · launcher and MCUI · implemented pending live checks 2026-12-19.** Reported during the 6.0 rollout. Download stays at 0% and clicking Update briefly shows “Unavailable”. Reproduce on the installed updater. Trace the first received byte, progress reports and UI state through failure and retry. Distinguish a stalled transfer from stale progress. Test slow starts and interrupted downloads. Verify progress advances, a retry clears stale errors and the verified update installs after a clean exit.
 
-- **Java-free first launch · launcher owner · queued 2026-12-13.** Remove the hard stop in prepare.sh when the local 26.3 client JAR is missing. Reuse verified resources when available. Otherwise download the required client and server files, libraries and assets from official sources using the pinned manifest and verify their hashes. Replace the Java-dependent resource preparation step. Do not require Minecraft J or download, bundle or run a JVM, java, javac or other Java tools on the player’s Mac. Verify this during setup and gameplay. Show progress and allow retry after interruption. Preserve existing profiles and saves. Verify the public installer reaches Home and opens a world on a clean Mac with no Minecraft J, Java or cached resources. Confirm the next launch works offline without downloading again.
+- **Java-free first launch · launcher owner · implemented pending live checks 2026-12-19.** Remove the hard stop in prepare.sh when the local 26.3 client JAR is missing. Reuse verified resources when available. Otherwise download the required client and server files, libraries and assets from official sources using the pinned manifest and verify their hashes. Replace the Java-dependent resource preparation step. Do not require Minecraft J or download, bundle or run a JVM, java, javac or other Java tools on the player’s Mac. Verify this during setup and gameplay. Show progress and allow retry after interruption. Preserve existing profiles and saves. Verify the public installer reaches Home and opens a world on a clean Mac with no Minecraft J, Java or cached resources. Confirm the next launch works offline without downloading again.
 
 - MCUI owner · carry over single-click server launch and cursor recovery after app and Space switches. Both changes are in source only. Build and verify the combined fixes in the client. Keep the unfinished camera experiment paused.
 
-## Release 7
+## 7.0 · gameplay and menus
 
-- **Shared menu panorama · Show My World and MCUI · queued 2026-12-13.** Options shows the stock cave after Home displays the selected world or server. MCUI currently draws the preview directly on Home. Let Show My World supply the active preview to the shared menu panorama renderer. Every existing and future panorama surface should inherit it without per-screen overrides. Use the stock fallback only when the mod is disabled or no preview is available. Preserve live gameplay backgrounds. Verify Home → Options → nested menus → Home and audit all other panorama surfaces. Repeat after changing worlds and servers and restarting. Check for flashes of the old panorama.
+- **Shared menu panorama · Show My World and MCUI · implemented pending live checks 2026-12-19.** Options shows the stock cave after Home displays the selected world or server. MCUI currently draws the preview directly on Home. Let Show My World supply the active preview to the shared menu panorama renderer. Every existing and future panorama surface should inherit it without per-screen overrides. Use the stock fallback only when the mod is disabled or no preview is available. Preserve live gameplay backgrounds. Verify Home → Options → nested menus → Home and audit all other panorama surfaces. Repeat after changing worlds and servers and restarting. Check for flashes of the old panorama.
 
-- **Home Polaroid cards · MCUI · queued 2026-12-13.** Keep the Polaroid layout. Center the full server icon at its original aspect ratio inside the preview without cropping or stretching. A square icon stays square with equal space on both sides. Keep the player count and connection badge legible. Replace the bright white card stock on worlds, servers, New World and Add Server with a softer gray. Try the button gray first. Check caption contrast and hover and selection states.
+- **Home Polaroid cards · MCUI · implemented pending live checks 2026-12-19.** Keep the Polaroid layout. Center the full server icon at its original aspect ratio inside the preview without cropping or stretching. A square icon stays square with equal space on both sides. Keep the player count and connection badge legible. Replace the bright white card stock on worlds, servers, New World and Add Server with a softer gray. Try the button gray first. Check caption contrast and hover and selection states.
 
 Unbound Third Person · Java 1.0.6 has ten bindings. Hold for freelook is registered in 6.0 and unbound by default. Remaining bindings are mod toggle, shoulder swap, zoom in and out, cycle profile and four camera directions. The option to ignore transparent blocks during camera collision is also missing.
 
