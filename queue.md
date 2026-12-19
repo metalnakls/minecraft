@@ -5,7 +5,9 @@ Updated 2026-12-20 · launcher branch `rust`
 ## Release 7.0 · installed locally
 
 - 2026-12-20 · Installed signed revision f176c06536ba over e28cfebee312. Verified payload, signature and removal of the local shader toggle binding. Includes horse orbit, per-server chat warning and server pin recovery. Verify mounted free look and repeated joins. LAN reopening is remembered per world.
-- In progress · Resolve the missing Fabric handshake first. Then verify both pack reload and terrain loading use the selected panorama. Check the spyglass in rear third person including restore on release. Nine preview tests and six steering tests passed. These do not cover the installed rendering path.
+- 2026-12-20 · Installed signed revision b319e75b3dc8 over f176c06536ba. Verified SDK 8cc78c2d5e, all 25 native packages, IPN, signature and installed payload. The packaged client negotiated the common play channel in a loopback configuration test. Verify the live server pin snapshot, edits and recovery acknowledgments. Check the selected panorama through reload and terrain entry plus rear spyglass use and release. Nine panorama, six camera and eight map tests passed.
+- DHMaps · MapTest improved with the detached draw radius but still shows gaps even without a shader. Investigate remaining cutouts separately from the reported dark forest patches under Metal. Sampled elevated mesh tops retained skylight. No global lighting changes.
+- Deferred · Document silent offscreen runs in the repo instructions. Set HORIZON_NO_AUDIO=1 on every offscreen process including tests.
 
 Installed 2026-12-20 after clean exit under the exclusive profile lock. Verified both versions before the swap and the installed signature and payload afterward. Profile revision 5fd18afa3930 → e28cfebee312. First play on the installed build and visual comparison of horse and zombie armor remain pending. No public release.
 
@@ -201,7 +203,7 @@ Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/h
 
 ### Release 7 · shared waypoints · integration
 
-Maps owner · 2026-12-20. Both maps use the same authoritative server list. 14 focused protocol, recovery and editor checks passed. Live failure on Fabric 26.3 with Diorama 0.13.0. The installed client registers after join but the server checks channel availability during join. Negotiate c:version and c:register during configuration. Verify a nonempty snapshot and an empty world independently. Keep the write confirmation gate.
+Maps owner · 2026-12-20. Both maps use the same authoritative server list. 14 focused protocol, recovery and editor checks passed. Live failure on Fabric 26.3 with Diorama 0.13.0. The earlier build registered too late. The replacement negotiates c:version and c:register during configuration. Verify a nonempty snapshot and an empty world independently. Keep the write confirmation gate.
 
 - [ ] **Global waypoints by default.** Verify both maps display one live world list from the server. Route normal create, move, rename and delete from either map through Diorama operator commands. No chat broadcast or manual Add step. Wait for server confirmation and handle collisions, rejected edits and reconnects. Both maps must refresh while open. Display markers on maps only. Never publish death markers.
 - [ ] **Existing pins.** One explicit server-scoped recovery request is pending. Preserve the originals. Publish regular pins only after the handshake. Confirm each server echo, skip conflicting names and never replay a confirmed deletion. Keep death markers local.
