@@ -22,7 +22,7 @@ RELEASE_MODS = frozenset("""
     appleskin_hzn chat_heads continuity dynamiccrosshair footstep_layers orthocamera
     shulkerboxtooltip_sparticle skins_3d not_enough_animations mousetweaks
     ambientsounds sound_physics_remastered roadweaver ipn
-    unbound_third_person country_roads veinminer
+    unbound_third_person country_roads veinminer viper_tree_feller
 """.split())
 
 
@@ -205,7 +205,7 @@ def notices(resources, selected):
         source = dev.project(mod)[0].resolve()
         root = (dev.REPOS / dev.PROJECTS[mod].split("/")[0]).resolve()
         if mod == "metal_shaders":
-            for name in ("upstream/LICENSE", "upstream/NOTICE", "upstream/LICENSES/MIT-Photon.txt"):
+            for name in ("upstream/LICENSE", "upstream/NOTICE", "upstream/LICENSES/MIT-Photon.txt", "upstream/LICENSES/MIT-CORTAO.txt"):
                 clone(root / name, resources / "notices" / mod / name)
         for folder in dict.fromkeys([root, source]):
             for item in folder.iterdir():

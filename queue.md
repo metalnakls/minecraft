@@ -6,7 +6,7 @@ Updated 2026-12-19 · launcher branch `rust`
 
 - Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK build started at bf464bba60. All 24 native manifests updated and 93 hook paths checked. The unpatched compiler built from the upstream pin. Next verify native packages and IPN against the new SDK. Keep 6.0 installed.
 - Mounts · fixed passenger ordering and animated armor transforms in source. Verify four separate Happy Ghast seats with remote riders and inspect horse and zombie armor at rest and in motion. Unbound mounted head movement and freelook passed focused checks on the previous SDK. Repeat with horses and Happy Ghasts on the new build.
-- Shaders · integrate the standalone shader update with wgpu 31. Check the rebuilt package and compare live rendering.
+- Shaders · standalone shader source updated through 15ec1a40 with wgpu 31.0.1. Shader owner verified the published rust branch and Metal probes. Added the CORTAO notice. Check the rebuilt package and compare live rendering.
 - Launcher and menus · Java-free resource preparation passed a fresh fetch and offline reuse. Download progress and retry handling passed focused checks. Gray cards and shared panorama changes passed layout and menu tests. Live verification remains open for all four below.
 
 ## Workspace maintenance · 2026-12-13
@@ -51,7 +51,11 @@ Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linke
 
 - **Home Polaroid cards · MCUI · implemented pending live checks 2026-12-19.** Keep the Polaroid layout. Center the full server icon at its original aspect ratio inside the preview without cropping or stretching. A square icon stays square with equal space on both sides. Keep the player count and connection badge legible. Replace the bright white card stock on worlds, servers, New World and Add Server with a softer gray. Try the button gray first. Check caption contrast and hover and selection states.
 
-Unbound Third Person · Java 1.0.6 has ten bindings. Hold for freelook is registered in 6.0 and unbound by default. Remaining bindings are mod toggle, shoulder swap, zoom in and out, cycle profile and four camera directions. The option to ignore transparent blocks during camera collision is also missing.
+Unbound Third Person · all ten bindings and the collision option are in source. Test mounted behavior on the new SDK.
+
+Viper Tree Feller · initial local Survival implementation. Three planner tests passed and the roster now selects 26 mods. Check axe durability and tree boundaries in game. Nether stems and advanced falling modes remain open.
+
+Upstream review · checked 16 default branches. Spatial GUI has metadata changes for an older engine. Metal changes integrated. Java parity review in progress.
 
 Shared maps and world waypoints including migration review, Viper Tree Feller and all other previously unassigned implementation and follow-up checks below. Keep death markers local.
 
@@ -178,7 +182,7 @@ Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/h
 
 ### Release 7 · shared waypoints · integration
 
-Maps owner · 2026-12-19. Both maps now use the live list in source. Seven protocol, isolation and editor tests passed. Verify the integrated build and two-client behavior. No automatic migration or server changes.
+Maps owner · 2026-12-19. Both maps now use the live list in source. Seven protocol, isolation and editor tests passed. Verify the integrated build and two-client behavior. The import command now previews one regular pin and requires confirmation in the same session. Live verification pending. No automatic migration or server changes.
 
 - [ ] **Global waypoints by default.** Verify both maps display one live world list from the server. Route normal create, move, rename and delete from either map through Diorama operator commands. No chat broadcast or manual Add step. Wait for server confirmation and handle collisions, rejected edits and reconnects. Both maps must refresh while open. Display markers on maps only. Never publish death markers.
 - [ ] **Existing pins.** The old local store identifies a server address but cannot distinguish worlds that reused it. Confirm the destination before migrating legacy regular pins. Preserve original values and prevent duplicate imports. The earlier Xaero chat parser remains a compatibility feature only.

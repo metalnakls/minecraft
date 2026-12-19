@@ -40,6 +40,7 @@ PROJECTS = {
     "roadweaver": "roadweaver/rust",
     "unbound_third_person": "unbound_third_person",
     "veinminer": "veinminer",
+    "viper_tree_feller": "viper_tree_feller",
     "country_roads": "country_roads",
     "ipn": "ipn",
 }
