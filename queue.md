@@ -4,12 +4,14 @@ Updated 2026-12-19 · launcher branch `rust`
 
 ## Release 7.0 · integration
 
-- Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK bf464bba60 passed deep verification. All 25 native packages built with the combined hooks. The unpatched compiler built from the upstream pin. IPN built and passed verification. Signed stage passed payload checks. Two isolated clients rendered and closed cleanly at the legacy save warning. Keep 6.0 installed. Next verify loopback gameplay.
+- Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK bf464bba60 passed deep verification. All 25 native packages built with the combined hooks. The unpatched compiler built from the upstream pin. IPN built and passed verification. Signed stage passed payload checks. Both isolated players joined the same loopback world and closed cleanly. The legacy profiles contained extra mods. Verify gameplay against the clean release selection. Keep 6.0 installed.
 - Mounts · fixed passenger ordering and animated armor transforms in source. Verify four separate Happy Ghast seats with remote riders and inspect horse and zombie armor at rest and in motion. Unbound mounted head movement and freelook passed focused checks on the previous SDK. Repeat with horses and Happy Ghasts on the new build.
 - Shaders · standalone shader source updated through 15ec1a40 with wgpu 31.0.1. Shader owner verified the published rust branch and Metal probes. Added the CORTAO notice. Native linkage passed. Compare in-world rendering.
 - Launcher and menus · Java-free resource preparation passed a fresh fetch and offline reuse. Download progress and retry handling passed focused checks. Gray cards and shared panorama changes passed layout and menu tests. Live verification remains open for all four below.
 
 Distribution · use metalnakls/minecraft on rust for the launcher and release assets. The 6.0 release included separate Horizon and mod source archives. The engine checkout tracks horizon-rust/horizon for upstream reads only. Do not push local engine changes there.
+
+- MCUI · da8f33c. Discovered LAN worlds appear after the most recent card using the built-in scanner. Respect multiplayer availability and the warning gate. LAN cards have no edit or delete actions. Legacy list destinations return to Home. Nine layout tests passed. Rebuilt and verified signed 7.0 stage. Offscreen Cancel from Edit World and Add Server both reached Home. Verify discovery on a real LAN and disconnect navigation. Loopback mode suppresses announcements.
 
 ## Workspace maintenance · 2026-12-13
 
