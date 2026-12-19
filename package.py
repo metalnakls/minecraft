@@ -330,14 +330,15 @@ def stage(tag, record, profile, local):
     scratch = dev.generated(dev.DEV / "package")
     cache = dev.generated(dev.DEV / "updater-tests")
     icons = dev.generated(scratch / "icons")
+    scratch = dev.generated(scratch / "stage")
     app = scratch / "Minecraft.app"
     contents, resources = app / "Contents", app / "Contents/Resources"
     bin_dir = contents / "MacOS"
     if app.exists():
         require(not app.is_symlink() and (scratch / ".staged").is_file() and
-                (scratch / ".staged").read_text() == str(app), "Unowned application in staging")
+                (scratch / ".staged").read_text() == app.name, "Unowned application in staging")
         shutil.rmtree(app)
-    dev.put(scratch / ".staged", str(app))
+    dev.put(scratch / ".staged", app.name)
     bin_dir.mkdir(parents=True)
     resources.mkdir()
     defaults = resources / "defaults"

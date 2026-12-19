@@ -64,10 +64,10 @@ From the workspace root build native libraries and WebAssembly packages with `./
 `./dev wasm` after the initial setup described below. Then run
 `python3 -B package.py "$tag" --stage-only --profile "$HOME/Library/Application Support/mcr"`
 from the minecraft directory with the approved two-component tag. The local app lands
-in `target/dev/package/Minecraft.app` under the workspace root. The current installed profile
+in `target/dev/package/stage/Minecraft.app` under the workspace root. The current installed profile
 is checked read-only. No release, upload or Pages edit occurs.
 
-For 6.0 run the full native and WebAssembly builds. Use `--release-dir`
+For 7.0 run the full native and WebAssembly builds. Use `--release-dir`
 with an empty destination instead of `--stage-only`. The public package must
 match all 25 selected checkouts in `RELEASE_MODS`. Update that set only after
 reviewing changes to `dev.PROJECTS`. The signed app records checkout revisions
