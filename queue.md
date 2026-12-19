@@ -2,7 +2,9 @@
 
 Updated 2026-12-20 · launcher branch `rust`
 
-## Release 7.0 · integration
+## Release 7.0 · installed locally
+
+Installed 2026-12-20 after clean exit under the exclusive profile lock. Verified both versions before the swap and the installed signature and payload afterward. Profile revision 5fd18afa3930 → e28cfebee312. First play on the installed build and visual comparison of horse and zombie armor remain pending. No public release.
 
 1. DHMaps · primary map on M. The 1.7.2 Fabric reference, Rust camera roll change and local shared terrain adapter are separate revisions. The dedicated Diorama channel supplies missing surface tiles around the orbit center for drawing and picking. Live chunks take precedence. Terrain uses daylight and plains tint pending biome fidelity checks. Server operator pins are world-owned. Local storage rejects direct regular multiplayer edits. Death markers stay local and legacy imports require confirmation. Three geometry and thirteen map tests passed. Signed stage verified with 25 native mods and IPN. M opened and closed the map offscreen. Verify on a compatible dedicated server, including restart persistence, panning and live terrain takeover. Drawing tools are out of scope.
 2. Continuity · pack emission, custom layer routing and manual glass culling connected. Six glass tests passed. Verify with a resource pack. Diorama safe area and F3 fixes built. Ten protocol, editor and coordinate tests passed. Offscreen MapTest confirmed F3 disappears on K and returns on close. Verify physical notch alignment.
@@ -10,7 +12,7 @@ Updated 2026-12-20 · launcher branch `rust`
 4. Verify settings after restart and multiplayer behavior including Hide Armor, shared map state and mount placement.
 
 
-- Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK bf464bba60 passed deep verification. All 25 native packages built with the combined hooks. The unpatched compiler built from the upstream pin. IPN built and passed verification. Signed stage passed payload checks. Both isolated players joined the same loopback world and closed cleanly. The legacy profiles contained extra mods. Verify gameplay against the clean release selection. Keep 6.0 installed.
+- Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK bf464bba60 passed deep verification. All 25 native packages built with the combined hooks. The unpatched compiler built from the upstream pin. IPN built and passed verification. Signed stage passed payload checks. Both isolated players joined the same loopback world and closed cleanly. The legacy profiles contained extra mods. Verify gameplay against the clean release selection. Local install superseded by 7.0.
 - Mounts · fixed passenger ordering and animated armor transforms in source. Verify four separate Happy Ghast seats with remote riders and inspect horse and zombie armor at rest and in motion. Unbound mounted head movement and freelook passed focused checks on the previous SDK. Repeat with horses and Happy Ghasts on the new build.
 - Shaders · standalone shader source updated through 15ec1a40 with wgpu 31.0.1. Shader owner verified the published rust branch and Metal probes. Added the CORTAO notice. Native linkage passed. Compare in-world rendering.
 - Launcher and menus · Java-free resource preparation passed a fresh fetch and offline reuse. Download progress and retry handling passed focused checks. Gray cards and shared panorama changes passed layout and menu tests. Live verification remains open for all four below.
