@@ -262,7 +262,7 @@ def launchers(bin_dir, cache):
     products = dev.generated(dev.DEV / "package/tools")
     sdk = dev.output("xcrun","--sdk","macosx","--show-sdk-build-version",cwd=HERE)
     for name, command, sources in [
-        ("Minecraft", ["swiftc","-O","-target","arm64-apple-macos12.0"], ["Profile.swift","Updates.swift","main.swift"]),
+        ("Minecraft", ["swiftc","-O","-target","arm64-apple-macos12.0"], ["Profile.swift","Updates.swift","Resources.swift","main.swift"]),
         ("game-launch", [str(dev.TOOLCHAIN / "rustc"),"-O","--edition=2024"], ["bootstrap.rs"]),
     ]:
         product, stamp = products / name, products / (name + ".json")
@@ -296,9 +296,12 @@ def icon(contents, icons, tag):
 def bundle_resources(resources, tag):
     src = dev.ENGINE
     clone(src / "research-lock.json", resources / "import/research-lock.json")
-    files(src / "exporters", resources / "import/exporters")
-    files(src / "mods/horizon/src/test/java", resources / "import/mods/horizon/src/test/java")
-    for name in ("prepare.sh","docs/install.sh","LICENSE","THIRD_PARTY_NOTICES.md","profile-legacy.json"):
+    # Only the classified computed tables travel with the app. Each player
+    # downloads the pinned client and its assets directly from Mojang.
+    run(dev.FAST / "horizon-prepare", "pack-facts",
+        "--resources", dev.DEV / "exporters/resources",
+        "--out", resources / "import/facts.zip")
+    for name in ("docs/install.sh","LICENSE","THIRD_PARTY_NOTICES.md","profile-legacy.json"):
         clone(HERE / name, resources / Path(name).name)
     dev.put(resources / "tag", tag)
     roster = HERE / "docs/skins"

@@ -169,10 +169,11 @@ func start()throws {
     }
     let online=env["MCR_DATA_DIR"]==nil && env["MCR_OFFLINE"]==nil
     let name=try player()
-    if env["MCR_RESOURCES_DIR"]==nil && !exists(root.appendingPathComponent("resources/horizon-resources.json")) {
-        guard try run("/bin/bash",[res.appendingPathComponent("prepare.sh").path,bin.path,root.path])==0 else{
-            throw Failure("Couldn’t import Minecraft Java 26.3 resources. Your Java installation was preserved.")
-        }
+    if env["MCR_RESOURCES_DIR"]==nil {
+        try prepareResources(tool:bin.appendingPathComponent("horizon-prepare"),
+                             bundle:res.appendingPathComponent("import"), root:root,
+                             installed:env["MCR_DATA_DIR"] == nil ? support.appendingPathComponent("minecraft") : nil,
+                             interactive:args.isEmpty, online:env["MCR_OFFLINE"] == nil, excludeCache:exclude)
     }
     if env["MCR_DATA_DIR"]==nil {try linkWorlds(root,support.appendingPathComponent("minecraft"))}
     try? importPacks(online)

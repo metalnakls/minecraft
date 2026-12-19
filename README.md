@@ -22,7 +22,20 @@ the app and starts the installed version. Failed checks can be retried from
 the game. Closing the game normally leaves a verified download staged.
 No persistent agent is installed. Offline and isolated launches skip checks.
 
-The launcher asks for a missing username and imports Java resources once.
+The launcher asks for a missing username and prepares resources once.
+Resources.swift checks the existing resource folder with Horizon before
+fetching anything. On a clean Mac it downloads Mojang’s pinned client and
+asset index and verifies every required object. Matching local files are
+reused read-only. An interrupted download resumes from verified objects on
+the next launch. The native preparer assembles a staged folder and adds
+sounds. Only a successful completeness check promotes it to the player
+profile. The player’s Mac runs no Java tools.
+
+At package time `horizon-prepare pack-facts` extracts the computed tables from
+`target/dev/exporters/resources`. Keep that trusted build input current
+with the engine. Review the tables for distribution before publishing
+(see Horizon’s `docs/prepare-without-java.md`). Do not bundle the game jars,
+asset store, Java exporters or player files.
 Command or Option opens Horizon. Cache and staging exclusions use Foundation
 on the named folder only. Never enumerate backup volumes inside the game.
 
@@ -68,6 +81,12 @@ Retain the Java appcast and historical installer paths.
 
 In excluded scratch, run `swiftc Profile.swift Tests.swift -o "$scratch/check"`
 then `"$scratch/check" "$scratch/tests"` with an empty test directory.
+Run `swiftc Profile.swift Resources.swift ResourceTests.swift -o "$scratch/resources-check"`
+then `"$scratch/resources-check"` for offline input checks. For an explicit
+network check pass the preparer binary, the staged app’s Resources/import,
+an isolated writable cache root and `-` as four arguments. This downloads
+about 500 MB when the cache is empty and checks the next launch offline.
+Pass a Minecraft game directory instead of `-` to test local reuse.
 Use `sh docs/install.sh local "$scratch/Minecraft.app" docs/rust.txt "$zip"`
 and test --check-profile with MCR_DATA_DIR and optional MCR_RESOURCES_DIR.
 
