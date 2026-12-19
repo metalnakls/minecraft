@@ -1,8 +1,14 @@
 # Minecraft development queue
 
-Updated 2026-12-19 · launcher branch `rust`
+Updated 2026-12-20 · launcher branch `rust`
 
 ## Release 7.0 · integration
+
+1. Shared terrain and drawings · top priority. Implement the 26.3 Diorama dedicated server protocol. Keep world data out of other sessions and honor server restrictions. Loopback alone cannot verify dedicated map sharing.
+2. Continuity · wire emissive textures, custom layers and manual culling in 7.0. Correct F3 and Diorama safe areas in 7.0.
+3. Upstream · rechecked 16 tracked branches. Carry Spatial GUI packaging forward with the current SDK. Check Java changes against Rust behavior. Horizon main still pins 26.3. Keep distant terrain shimmer queued pending an upstream fix.
+4. Verify settings after restart and multiplayer behavior including Hide Armor, shared map state and mount placement.
+
 
 - Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK bf464bba60 passed deep verification. All 25 native packages built with the combined hooks. The unpatched compiler built from the upstream pin. IPN built and passed verification. Signed stage passed payload checks. Both isolated players joined the same loopback world and closed cleanly. The legacy profiles contained extra mods. Verify gameplay against the clean release selection. Keep 6.0 installed.
 - Mounts · fixed passenger ordering and animated armor transforms in source. Verify four separate Happy Ghast seats with remote riders and inspect horse and zombie armor at rest and in motion. Unbound mounted head movement and freelook passed focused checks on the previous SDK. Repeat with horses and Happy Ghasts on the new build.
@@ -65,7 +71,11 @@ See the shared map verification plan below. Keep death markers local.
 
 ## Backlog · unscheduled
 
-BlockRunner, F3 and Diorama safe areas, quick Survival ↔ Creative switching.
+BlockRunner disabled after login incompatibility. Verify any replacement before revisiting. PathSpeed is a server-only candidate. Better Gamemode is a hotkey reference for the quick Survival ↔ Creative switcher.
+
+### Candidates · no installation selected
+
+Respawnable Pets requires a client and per-pet activation. Name Tag Upgrade requires a client. Strong Leads is already installed on the server. Anvils Don’t Break removes wear entirely. Keep the existing 12% until a selection is made.
 
 This file owns the project queue. Update it in place at each handoff. Record the source revision, installed revision, evidence and next check separately. Git preserves earlier states. Keep private captures, player details and machine logs out of the repo.
 
