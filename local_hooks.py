@@ -10,6 +10,31 @@ import subprocess
 import dev
 
 
+def mixins_tool(rev):
+    """Build the unpatched compiler selected by Horizon from its pinned archive."""
+    import io
+    import re
+    import tarfile
+    pin = (dev.ENGINE / "crates/horizon-mod-package/src/mixins_tool.rs").read_text()
+    dev.require(re.fullmatch("[0-9a-f]{40}", rev) and
+                f'pub const REV: &str = "{rev}";' in pin and
+                'pub const PATCH: &str = "";' in pin, "Unexpected mixin revision or patch")
+    cache = dev.generated(dev.DEV / "hooks" / rev)
+    tool = cache / "release/horizon-mixins"
+    stamp = cache / "compiler.json"
+    if tool.is_file() and stamp.exists() and dev.read(stamp) == [rev, dev.RUST, dev.sha(tool)]:
+        return tool
+    archive = subprocess.check_output(["gh", "api", f"repos/horizon-rust/horizon-mixins/tarball/{rev}"])
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
+        root = tar.getmembers()[0].name
+        dev.require(root == f"horizon-rust-horizon-mixins-{rev[:7]}", "Unexpected mixin archive")
+        tar.extractall(cache, filter="data")
+    dev.command("cargo", "build", "--locked", "--release", "--bin", "horizon-mixins",
+                cwd=cache / root, env=dev.env(CARGO_TARGET_DIR=str(cache), CARGO_BUILD_JOBS="1"))
+    stamp.write_text(json.dumps([rev, dev.RUST, dev.sha(tool)]))
+    return tool
+
+
 def generator(cache, pin):
     source = Path(__file__).with_suffix(".rs")
     binary, stamp = cache/"local-hooks", cache/"generator.json"
@@ -65,9 +90,7 @@ def link(pin, src, compiled, rows, out, *, metal=False):
     if not any(p["native"].get("mixin") for p in packages):
         return None
     rev, = {p["native"]["mixins"] for p in packages}
-    patch = dev.sha(dev.ENGINE / "tools/mixins/narrow-reference-rule.patch")
-    tool = dev.LAUNCH / "native/tools" / rev[:12] / ("patched-"+patch[:12]) / "bin/horizon-mixins"
-    dev.require(tool.is_file(),"Missing launcher-installed pinned horizon-mixins")
+    tool = mixins_tool(rev)
     cache = dev.generated(dev.DEV/"hooks")
     helper = generator(cache,pin)
     digest = hashlib.sha256()
