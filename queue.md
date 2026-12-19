@@ -4,7 +4,7 @@ Updated 2026-12-19 · launcher branch `rust`
 
 ## Release 7.0 · integration
 
-- Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK build started at bf464bba60. Next verify native packages and IPN against the new SDK. Keep 6.0 installed.
+- Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK build started at bf464bba60. All 24 native manifests updated and 93 hook paths checked. The unpatched compiler built from the upstream pin. Next verify native packages and IPN against the new SDK. Keep 6.0 installed.
 - Mounts · fixed passenger ordering and animated armor transforms in source. Verify four separate Happy Ghast seats with remote riders and inspect horse and zombie armor at rest and in motion. Unbound mounted head movement and freelook passed focused checks on the previous SDK. Repeat with horses and Happy Ghasts on the new build.
 - Shaders · integrate the standalone shader update with wgpu 31. Check the rebuilt package and compare live rendering.
 - Launcher and menus · Java-free resource preparation passed a fresh fetch and offline reuse. Download progress and retry handling passed focused checks. Gray cards and shared panorama changes passed layout and menu tests. Live verification remains open for all four below.
@@ -103,7 +103,7 @@ Follow the main checkout’s queue across worktrees. A plan alone grants no perm
 | 1 | Input | Verify physical Shift without Option on the installed 5.0 client. See the acceptance steps above. |
 | 2 | Engine | Merged on main. 284 input, sprint and renderer checks passed. Terra verified all 649 SDK files for `708857853d` and the executable arm64 client. All 21 native mods built with 80 hook injections after refreshing exporters and seven dependency locks. Both ride camera tests passed. IPN built and verified. Installed 5.0 and verified 4.0 in staging. |
 | 3 | Renderer | Check the standalone Metal mod, blocky water and distant shimmer on the same route in 5.0. |
-| 4 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are deferred to release 7. |
+| 4 | Maps | DHMaps is preferred. Check map navigation and player visibility for 5.0. Shared waypoints are in 7.0 integration. |
 | 5 | Mod maintainers | Check six newly wired settings pages and Continuity. Further Sound Physics and RoadWeaver work remains deferred. |
 | 6 | Launcher | W and Lisa will verify the 5.0 update and Home interactions. |
 | 7 | Launcher icon | Done · 2026-12-12. Light is unchanged. Dark uses modern Cobblestone. Clear and Tinted use pixel reflections with no inner frame. Verified the compiled SVG layers and all six native previews on macOS 26 and 27. Installed catalog matches the 5.0 compiler output. |
@@ -176,11 +176,11 @@ Prioritize [shared far-terrain sampling cache](https://github.com/horizon-rust/h
 
 - Follow the current release order at the top.
 
-### Release 7 · shared waypoints · deferred
+### Release 7 · shared waypoints · integration
 
-Keep sync and migration out of 6.0. No automatic migration or server changes during this hold.
+Maps owner · 2026-12-19. Both maps now use the live list in source. Seven protocol, isolation and editor tests passed. Verify the integrated build and two-client behavior. No automatic migration or server changes.
 
-- [ ] **Global waypoints by default.** DHMaps currently sends new pins to the local Diorama file and reads it on opening. Diorama separately renders server pins. Replace the split with one live world list from the server. Route normal create, move, rename and delete from either map through Diorama operator commands. No chat broadcast or manual Add step. Wait for server confirmation and handle collisions, rejected edits and reconnects. Both maps must refresh while open. Display markers on maps only. Never publish death markers.
+- [ ] **Global waypoints by default.** Verify both maps display one live world list from the server. Route normal create, move, rename and delete from either map through Diorama operator commands. No chat broadcast or manual Add step. Wait for server confirmation and handle collisions, rejected edits and reconnects. Both maps must refresh while open. Display markers on maps only. Never publish death markers.
 - [ ] **Existing pins.** The old local store identifies a server address but cannot distinguish worlds that reused it. Confirm the destination before migrating legacy regular pins. Preserve original values and prevent duplicate imports. The earlier Xaero chat parser remains a compatibility feature only.
 - [ ] **Acceptance.** Create a pin in DHMaps. Verify it immediately on the other client in Diorama. Rename and remove it from the other client. Check a late join, server restart, different dimensions, a different world and a local death. Confirm no shared pin is written to chat.
 
