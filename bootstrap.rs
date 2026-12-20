@@ -24,6 +24,29 @@ fn wants_launcher(args: &[OsString], flags: u64) -> bool {
         || (args.is_empty() && flags & OPTION_OR_COMMAND != 0)
 }
 
+// Horizon #24141 / #25071. Auto can choose mesh dispatches that drop
+// whole terrain sections on these GPUs. Keep explicit choices intact.
+fn affected_chip(brand: &str) -> bool {
+    let mut parts = brand.split_whitespace();
+    parts.next() == Some("Apple") && matches!(parts.next(), Some("M1" | "M2"))
+}
+
+fn configure_terrain(cmd: &mut Command, data: &std::path::Path) {
+    if env::var_os("HORIZON_MESH_SHADER").is_some() {
+        return;
+    }
+    let settings = fs::read_to_string(data.join("horizon-graphics.txt")).unwrap_or_default();
+    if settings.lines().filter_map(|s| s.strip_prefix("terrainPipeline:"))
+        .next_back().is_some_and(|mode| mode.trim() != "auto") {
+        return;
+    }
+    if let Ok(chip) = Command::new("/usr/sbin/sysctl").args(["-n", "machdep.cpu.brand_string"]).output()
+        && chip.status.success() && affected_chip(&String::from_utf8_lossy(&chip.stdout))
+    {
+        cmd.env("HORIZON_MESH_SHADER", "0");
+    }
+}
+
 fn run() -> io::Result<()> {
     let args = game_args();
     // The query takes a system enum and returns the current flags by value.
@@ -77,6 +100,7 @@ fn run() -> io::Result<()> {
         .append(true)
         .open(data.join("logs/app-start.log"))?;
     let mut cmd = Command::new(game);
+    configure_terrain(&mut cmd, &data);
     cmd.current_dir(&data)
         .arg("--game-dir")
         .arg(&data)
@@ -114,6 +138,16 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn affected_apple_terrain_devices() {
+        for chip in ["Apple M1", "Apple M1 Pro", "Apple M2 Max", "Apple M2 Ultra"] {
+            assert!(affected_chip(chip));
+        }
+        for chip in ["", "Apple M3", "Apple M10", "Apple M4 Pro", "Other M1"] {
+            assert!(!affected_chip(chip));
+        }
+    }
 
     #[test]
     fn direct_by_default_and_launcher_by_request() {

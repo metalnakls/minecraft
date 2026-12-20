@@ -8,6 +8,8 @@ Horizon 8c402229 plus the local changes through b47e79e7e1. Rust 2.1 uses the sa
 
 ## Launch and updates
 
+On Apple M1 and M2 machines the bootstrap uses the conventional terrain path when the setting is Auto. This avoids missing solid ground in Horizon issue #24141. Explicit pipeline choices and HORIZON_MESH_SHADER take precedence. Metal lighting and the saved graphics file are unchanged. Recheck the workaround after integrating upstream #25071.
+
 On every online launch, Updates.swift checks stable two-component Rust tags
 on GitHub Releases. It verifies the Ed25519 signature on rust.txt, downloads
 the archive, then checks the digest, code signatures and native payload.
