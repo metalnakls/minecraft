@@ -11,6 +11,8 @@ Local macOS releases always use exactly two numeric components (`major.minor`), 
 
 ## Local workspace
 
+For every offscreen Minecraft run set `HORIZON_NO_AUDIO=1` in the game process environment before launch. This includes test clients and harnesses in every mod repository. Preserve system volume and player audio settings.
+
 Use the existing main checkouts. Do not create another checkout unless explicitly requested. Once work is complete and verified merged, remove its temporary worktree and stale registration in the same task. Check for active users and unrelated changes first. Keep the primary checkout and its Git data intact.
 
 Read the [system guide](README.md#local-development) before updating the engine, native packages or launcher. Maintain the independent mod repositories and the SDK cache. Keep developer builds and test profiles isolated from players. Use the launcher for release checks and MCUI for their in-game controls.

@@ -6,8 +6,8 @@ Updated 2026-12-20 · launcher branch `rust`
 
 - 2026-12-20 · Installed signed revision f176c06536ba over e28cfebee312. Verified payload, signature and removal of the local shader toggle binding. Includes horse orbit, per-server chat warning and server pin recovery. Verify mounted free look and repeated joins. LAN reopening is remembered per world.
 - 2026-12-20 · Installed signed revision b319e75b3dc8 over f176c06536ba. Verified SDK 8cc78c2d5e, all 25 native packages, IPN, signature and installed payload. The packaged client negotiated the common play channel in a loopback configuration test. Verify the live server pin snapshot, edits and recovery acknowledgments. Check the selected panorama through reload and terrain entry plus rear spyglass use and release. Nine panorama, six camera and eight map tests passed.
-- DHMaps · MapTest improved with the detached draw radius but still shows gaps even without a shader. Investigate remaining cutouts separately from the reported dark forest patches under Metal. Sampled elevated mesh tops retained skylight. No global lighting changes.
-- Deferred · Document silent offscreen runs in the repo instructions. Set HORIZON_NO_AUDIO=1 on every offscreen process including tests.
+- DHMaps · Upstream terrain issue #24141 reproduced on M1 Pro. Disabling mesh dispatch restored nearby solid terrain with Metal lighting on and off. Bootstrap now avoids automatic mesh selection on M1 and M2. Check distant tiles separately at high altitude. Unbound now checks local body visibility for the scope and clipped camera. Packaged checks pending.
+- 2026-12-20 · Silent offscreen runs required in the shared workspace instructions. Verified the muted client log on MapTest.
 
 Installed 2026-12-20 after clean exit under the exclusive profile lock. Verified both versions before the swap and the installed signature and payload afterward. Profile revision 5fd18afa3930 → e28cfebee312. First play on the installed build and visual comparison of horse and zombie armor remain pending. No public release.
 
