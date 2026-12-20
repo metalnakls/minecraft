@@ -4,8 +4,10 @@ Updated 2026-12-20 · launcher branch `rust`
 
 ## Release 7.0 · installed locally
 
+- 2026-12-20 · Installed and verified signed revision 123bf4ffdfb6 over 42d1e0ec2190. Show My World 846cda9 selects the panorama on connection and keeps the normal connection HUD during server pack reload. Reproduced the logo on the previous build. Nine tests passed and 14 muted offscreen frames from two loopback joins showed the cached or first-visit panorama with no logo. The pack completed on both runs. Check a hosted join through terrain entry.
+
 - 2026-12-20 · Installed signed revision f176c06536ba over e28cfebee312. Verified payload, signature and removal of the local shader toggle binding. Includes horse orbit, per-server chat warning and server pin recovery. Verify mounted free look and repeated joins. LAN reopening is remembered per world.
-- 2026-12-20 · Installed signed revision b319e75b3dc8 over f176c06536ba. Verified SDK 8cc78c2d5e, all 25 native packages, IPN, signature and installed payload. The packaged client negotiated the common play channel in a loopback configuration test. Server recovery confirmed. Check edits and the selected panorama through reload and terrain entry. Nine panorama, six camera and eight map tests passed.
+- 2026-12-20 · Installed signed revision b319e75b3dc8 over f176c06536ba. Verified SDK 8cc78c2d5e, all 25 native packages, IPN, signature and installed payload. The packaged client negotiated the common play channel in a loopback configuration test. Server recovery confirmed. Check server edits. Nine panorama, six camera and eight map tests passed.
 - 2026-12-20 · Installed signed 7.0 revision 42d1e0ec2190. Verified 25 native mods and IPN. Two launcher and seven camera tests passed. In offscreen MapTest the spyglass showed unobstructed terrain on foot and while riding. A stone block directly behind the mounted player hid the local model. Removing it restored rear view.
 - 2026-12-20 · Silent offscreen runs required in the shared workspace instructions. Verified the muted client log on MapTest.
 
