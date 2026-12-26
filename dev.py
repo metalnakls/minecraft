@@ -43,6 +43,9 @@ PROJECTS = {
     "viper_tree_feller": "viper_tree_feller",
     "country_roads": "country_roads",
     "elytra_slot": "elytra_slot",
+    "free_name_tags": "free_name_tags",
+    "strong_leads": "strong_leads",
+    "pet_respawn": "pet_respawn",
     "ipn": "ipn",
 }
 # The older 4.0 engine already contains its own Metal implementation.

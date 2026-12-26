@@ -23,6 +23,7 @@ RELEASE_MODS = frozenset("""
     shulkerboxtooltip_sparticle skins_3d not_enough_animations mousetweaks
     ambientsounds sound_physics_remastered roadweaver ipn
     unbound_third_person country_roads veinminer viper_tree_feller elytra_slot
+    free_name_tags strong_leads pet_respawn
 """.split())
 
 

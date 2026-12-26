@@ -4,6 +4,10 @@ Updated 2026-12-27 · launcher branch `rust`
 
 ## Release 8.0 · installed locally
 
+- 8.0 gameplay · Separate client update underway. Keep installed app unchanged. Build Rust pet_respawn, strong_leads and free_name_tags, update Elytra Slot for authoritative flight and wear, add MCUI Survival / Creative shortcut. Matching private Fabric modules tested separately for pet revival, renaming and wings. Combined verification pending. No deployment.
+- Deferred · PathSpeed, Anvil Restoration and minecart changes wait for a later decision. Keep normal anvil wear and world features. Keep icy mountain regeneration last and protect the stronghold.
+- 8.0 rendering · Metal 8d690839 fixes diagonal texture filtering and roof transitions. Focused surface probe passed. Check distant motion on a matched route, indoor tags and horse contact with the combined app.
+
 - 2026-12-27 · Separate test build 7631a66bbda2 only. Installed app remains a6868202d686. SDK 31b33f22be plus 26 native mods and IPN passed signature and payload checks. Engine and four native repos remain local only.
 - Companion · Staged 7631a66bbda2 passed real Fabric 26.4.1 r8 loopback with 34 mods. Rendered 45 world frames and disconnected normally. All three rules registered and immortal_pets queried false. Keep Xaero register_minimap_status_effects=false and register_status_effects=false as in One. Rust rejects mob_effect registry sync. Verify saved pets after the server hold is resolved.
 - Updater · Offscreen app showed Connecting, 42%, Retry, Checking, 82% and Update with simulated worker states. Local archive replaced isolated a6868202d686 with 7631a66bbda2 and verified. Production signed feed download and automatic relaunch remain untested.
