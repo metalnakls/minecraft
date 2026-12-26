@@ -22,7 +22,7 @@ RELEASE_MODS = frozenset("""
     appleskin_hzn chat_heads continuity dynamiccrosshair footstep_layers orthocamera
     shulkerboxtooltip_sparticle skins_3d not_enough_animations mousetweaks
     ambientsounds sound_physics_remastered roadweaver ipn
-    unbound_third_person country_roads veinminer viper_tree_feller
+    unbound_third_person country_roads veinminer viper_tree_feller elytra_slot
 """.split())
 
 

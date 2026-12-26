@@ -42,6 +42,7 @@ PROJECTS = {
     "veinminer": "veinminer",
     "viper_tree_feller": "viper_tree_feller",
     "country_roads": "country_roads",
+    "elytra_slot": "elytra_slot",
     "ipn": "ipn",
 }
 # The older 4.0 engine already contains its own Metal implementation.

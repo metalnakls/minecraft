@@ -71,7 +71,7 @@ is checked read-only. No release, upload or Pages edit occurs.
 
 For 8.0 run the full native and WebAssembly builds. Use `--release-dir`
 with an empty destination instead of `--stage-only`. The public package must
-match all 26 selected checkouts in `RELEASE_MODS`. Update that set only after
+match all 27 selected checkouts in `RELEASE_MODS`. Update that set only after
 reviewing changes to `dev.PROJECTS`. The signed app records checkout revisions
 in `mod-revisions.json` and includes the runtime packages for first launch.
 The installer needs no access to individual Git repositories. Local resource
