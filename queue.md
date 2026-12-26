@@ -5,7 +5,7 @@ Updated 2026-12-27 · launcher branch `rust`
 ## Release 8.0 · installed locally
 
 - 2026-12-27 · Signed app 351f342ade3e replaced 123bf4ffdfb6 under exclusive lock. Verified payload before and after swap. Muted isolated launch reached the first frame with prepared resources. Old test-only chunkmap was refused. No public release.
-1. Loading · Show My World df23de8 retains the preview after entry. The native style hook removes the mark and the HUD draws the preview during reload. Verify hosted join, reload and disconnect.
+1. Loading · Show My World 699f09e installed as a6868202d686 over 351f342ade3e under lock. Signature and payload verified. Four muted resource reload captures retained the selected test panorama and progress without Home or the logo. Verify hosted join and disconnect after backup.
 2. Minecraft 26.4.1 · Horizon c79112827764 plus local SDK 67e2c04d01 verified. Screen-sized backgrounds and End credits now draw in window space. Verify on a notched display.
 3. Built 26 native mods plus IPN including Metal Shaders 89a60c99 and Spatial GUI 0.1.4. Version 0.1.5 needs SetPlayerPoseEvent from a later SDK. DH native upstream 53e116b already included. See Play Hosting migration below.
 4. Elytra Slot 0.4.1 · local adaptation 8a1ca0c built and enabled. Verify storage, wing durability limitations and integrated-server flight. Dedicated server support pending.
@@ -251,8 +251,8 @@ Maps owner · 2026-12-20. Both maps use the same authoritative server list. 14 f
 ## Queue
 - 2026-12-27 — Basement sunlight leak · Metal Shaders 0f48226d checks the full map for missing roof shadows and limits direct light under cover. Offscreen Metal roof regression passed. Compare the room and chests with the opening sealed and exposed in game.
 - 2026-12-27 — Mountain and horse shadows · 0f48226d corrects shadow fade and bias. 204cf901 adds ridden horse contact. Verify hillside shadows and hoof contact in game before changing any mount geometry.
-- 2026-12-27 — Name tag bloom · 89a60c99 wraps the name tag draw on SDK 67e2c04d01 and limits only newly emitted vertices in both passes. All six Metal injections applied in isolation. Verify the shared build and indoor labels at high bloom.
-- 2026-12-27 — Play Hosting migration · MCR 8.0 / Fabric 26.4.1 · Test on the existing server only. Back up One first. SFTP access pending. 23 jars staged. Hold cutover for Rust login and verified restore of the full pre-upgrade world, mods and configs. Reconcile the live inventory. Check DH 3.5.0 with patched SeedGen, Diorama 0.16.0 shared pins and terrain, patched Country Roads, Strong Leads, RightClickHarvest 4.7.2 and JamLib 2.3.3. Check simultaneous armor and wings, minecart options, pet respawn and free tag renaming.
+- 2026-12-27 — Name tag bloom · 89a60c99 wraps the name tag draw on SDK 67e2c04d01 and limits only newly emitted vertices in both passes. All six Metal injections applied in isolation. Shared build and installation passed. Verify indoor labels at high bloom.
+- 2026-12-27 — Play Hosting migration · MCR 8.0 / Fabric 26.4.1 · Test on the existing server only. Back up One first. SFTP access confirmed. Server owner handling offline backup. 23 jars staged. Hold cutover for Rust login and verified restore of the full pre-upgrade world, mods and configs. Reconcile the live inventory. Check DH 3.5.0 with patched SeedGen, Diorama 0.16.0 shared pins and terrain, patched Country Roads, Strong Leads, RightClickHarvest 4.7.2 and JamLib 2.3.3. Check simultaneous armor and wings, minecart options, pet respawn and free tag renaming.
 - 2026-12-27 — Icy mountain chunks · Only after the migration and all other work. Identify exact chunks and protect the nearby End stronghold before any regeneration.
 
 ## Completed
