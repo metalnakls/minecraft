@@ -2,15 +2,15 @@
 
 Updated 2026-12-27 · launcher branch `rust`
 
-## Release 8.0 · in development
+## Release 8.0 · installed locally
 
-1. Loading screens · Show My World e66b6c1 retains the selected preview after entry and intercepts the reload renderer. Check opaque and fading reload frames, joining and disconnect. No Horizon logo.
-2. Horizon · merged Minecraft 26.4.1 c79112827764 and fixed fullscreen backgrounds including End credits in fee36fb2fb. SDK build started. Verify safe-area layout throughout.
-3. Update DH and all client and server mods to compatible stable versions. Include Metal Shaders 204cf901. Coordinate Play Hosting before cutover. Check protocol, shared pins and terrain.
-4. Elytra Slot · adapt hakergeniusz 0.4.1 locally. Plan dedicated server support for simultaneous armor and wings.
-5. Appearance · share skin, model and Hide Armor state with Living Horizon. Preserve connected glass borders. Select compatible minecart improvements.
-6. Finish remaining gameplay and verification items below. Install signed 8.0 after checks.
-7. Last, after everything else · plan regeneration of a few icy mountain chunks for an ice cave. Locate and exclude the entire nearby stronghold, portal, builds and access routes. Verify recovery and review exact chunks before any edits.
+- 2026-12-27 · Signed app 351f342ade3e replaced 123bf4ffdfb6 under exclusive lock. Verified payload before and after swap. Muted isolated launch reached the first frame with prepared resources. Old test-only chunkmap was refused. No public release.
+1. Loading · Show My World df23de8 retains the preview after entry. The native style hook removes the mark and the HUD draws the preview during reload. Verify hosted join, reload and disconnect.
+2. Minecraft 26.4.1 · Horizon c79112827764 plus local SDK 67e2c04d01 verified. Screen-sized backgrounds and End credits now draw in window space. Verify on a notched display.
+3. Built 26 native mods plus IPN including Metal Shaders 89a60c99 and Spatial GUI 0.1.4. Version 0.1.5 needs SetPlayerPoseEvent from a later SDK. DH native upstream 53e116b already included. See Play Hosting migration below.
+4. Elytra Slot 0.4.1 · local adaptation 8a1ca0c built and enabled. Verify storage, wing durability limitations and integrated-server flight. Dedicated server support pending.
+5. Living Horizon carries observed skin and hidden model parts into far views. Test with two players. Continuity preserves the frame at hidden neighboring faces. Seven glass tests passed. Verify in game.
+6. Complete outstanding multiplayer and gameplay checks below. Minecart selection pending.
 
 ## Release 7.0 · installed locally
 
