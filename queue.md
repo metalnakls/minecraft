@@ -5,7 +5,7 @@ Updated 2026-12-27 · launcher branch `rust`
 ## Release 8.0 · installed locally
 
 - 2026-12-27 · Separate test build 7631a66bbda2 only. Installed app remains a6868202d686. SDK 31b33f22be plus 26 native mods and IPN passed signature and payload checks. Engine and four native repos remain local only.
-- Companion · Connection-specific Fabric game rule registry. Muted loopback received the completion packet for 59 vanilla rules plus the three names from Companion 26.4.1. Malformed registry tests passed. Requires real Fabric login and saved pet behavior verification after the server hold is resolved. No support implied for other custom registries.
+- Companion · Staged 7631a66bbda2 passed real Fabric 26.4.1 r8 loopback with 34 mods. Rendered 45 world frames and disconnected normally. All three rules registered and immortal_pets queried false. Keep Xaero register_minimap_status_effects=false and register_status_effects=false as in One. Rust rejects mob_effect registry sync. Verify saved pets after the server hold is resolved.
 - Updater · Offscreen app showed Connecting, 42%, Retry, Checking, 82% and Update with simulated worker states. Local archive replaced isolated a6868202d686 with 7631a66bbda2 and verified. Production signed feed download and automatic relaunch remain untested.
 
 - 2026-12-27 · Signed app 351f342ade3e replaced 123bf4ffdfb6 under exclusive lock. Verified payload before and after swap. Muted isolated launch reached the first frame with prepared resources. Old test-only chunkmap was refused. No public release.
