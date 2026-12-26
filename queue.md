@@ -1,6 +1,16 @@
 # Minecraft development queue
 
-Updated 2026-12-20 · launcher branch `rust`
+Updated 2026-12-27 · launcher branch `rust`
+
+## Release 8.0 · in development
+
+1. Loading screens · Show My World e66b6c1 retains the selected preview after entry and intercepts the reload renderer. Check opaque and fading reload frames, joining and disconnect. No Horizon logo.
+2. Horizon · merged Minecraft 26.4.1 c79112827764 and fixed fullscreen backgrounds including End credits in fee36fb2fb. SDK build started. Verify safe-area layout throughout.
+3. Update DH and all client and server mods to compatible stable versions. Include Metal Shaders 204cf901. Coordinate Play Hosting before cutover. Check protocol, shared pins and terrain.
+4. Elytra Slot · adapt hakergeniusz 0.4.1 locally. Plan dedicated server support for simultaneous armor and wings.
+5. Appearance · share skin, model and Hide Armor state with Living Horizon. Preserve connected glass borders. Select compatible minecart improvements.
+6. Finish remaining gameplay and verification items below. Install signed 8.0 after checks.
+7. Last, after everything else · plan regeneration of a few icy mountain chunks for an ice cave. Locate and exclude the entire nearby stronghold, portal, builds and access routes. Verify recovery and review exact chunks before any edits.
 
 ## Release 7.0 · installed locally
 
