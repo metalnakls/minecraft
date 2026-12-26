@@ -4,6 +4,10 @@ Updated 2026-12-27 · launcher branch `rust`
 
 ## Release 8.0 · installed locally
 
+- 2026-12-27 · Separate test build 7631a66bbda2 only. Installed app remains a6868202d686. SDK 31b33f22be plus 26 native mods and IPN passed signature and payload checks. Engine and four native repos remain local only.
+- Companion · Connection-specific Fabric game rule registry. Muted loopback received the completion packet for 59 vanilla rules plus the three names from Companion 26.4.1. Malformed registry tests passed. Requires real Fabric login and saved pet behavior verification after the server hold is resolved. No support implied for other custom registries.
+- Updater · Offscreen app showed Connecting, 42%, Retry, Checking, 82% and Update with simulated worker states. Local archive replaced isolated a6868202d686 with 7631a66bbda2 and verified. Production signed feed download and automatic relaunch remain untested.
+
 - 2026-12-27 · Signed app 351f342ade3e replaced 123bf4ffdfb6 under exclusive lock. Verified payload before and after swap. Muted isolated launch reached the first frame with prepared resources. Old test-only chunkmap was refused. No public release.
 1. Loading · Show My World 699f09e installed as a6868202d686 over 351f342ade3e under lock. Signature and payload verified. Four muted resource reload captures retained the selected test panorama and progress without Home or the logo. Verify hosted join and disconnect after backup.
 2. Minecraft 26.4.1 · Horizon c79112827764 plus local SDK 67e2c04d01 verified. Screen-sized backgrounds and End credits now draw in window space. Verify on a notched display.
@@ -93,6 +97,8 @@ See the shared map verification plan below. Keep death markers local.
 BlockRunner disabled after login incompatibility. Verify any replacement before revisiting. PathSpeed is a server-only candidate. Better Gamemode is a hotkey reference for the quick Survival ↔ Creative switcher.
 
 ### Candidates · no installation selected
+
+- 2026-12-27 · 26.4.1 server candidates include [PathSpeed](https://modrinth.com/mod/pathspeed), [Anvil Restoration](https://modrinth.com/mod/anvil-restoration) for ingot repairs and [Name Tag Tweaks](https://modrinth.com/mod/name-tag-tweaks) for command naming. Verify XP cost and permissions. [Smooth Minecarts](https://modrinth.com/mod/smooth-minecarts) lists 26.4 and requires experimental minecart improvements. No exact owner-sleep pet revival or compatible Strong Leads and Better Gamemode builds confirmed. Keep existing rules.
 
 Respawnable Pets requires a client and per-pet activation. Name Tag Upgrade requires a client. Strong Leads is already installed on the server. Anvils Don’t Break removes wear entirely. Keep the existing 12% until a selection is made.
 
