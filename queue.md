@@ -239,4 +239,9 @@ Maps owner · 2026-12-20. Both maps use the same authoritative server list. 14 f
 - Evaluate a larger finished-mesh cache only if a controlled restart comparison confirms eviction. Keep current defaults during diagnosis.
 
 ## Queue
-- 2026-12-27 — Basement sunlight leak · Metal Shaders 7.0 · reported Dec 23. A narrow opening under a house appears to light the entire room from the wrong side. Walls and floor are overexposed while adjacent chests stay dark. Compare terrain and chest shadows at fixed sun angles with the opening exposed and sealed, then repeat with shaders off.
+- 2026-12-27 — Basement sunlight leak · Metal Shaders 0f48226d checks the full map for missing roof shadows and limits direct light under cover. Offscreen Metal roof regression passed. Compare the room and chests with the opening sealed and exposed in game.
+- 2026-12-27 — Mountain and horse shadows · 0f48226d corrects shadow fade and bias. 204cf901 adds ridden horse contact. Verify hillside shadows and hoof contact in game before changing any mount geometry.
+- 2026-12-27 — Name tag bloom · 204cf901 limits name brightness in both text passes. Check indoor names with high bloom. Shared hook build and installation pending Horizon SDK integration.
+
+## Completed
+- 2026-12-27 — Metal Shaders upstream · ad8e5c25 tracks mc/26.4 bf33efcf including DH composite and sky occluder as reference sources. No new settings.
