@@ -17,6 +17,10 @@ Use the existing main checkouts. Do not create another checkout unless explicitl
 
 Read the [system guide](README.md#local-development) before updating the engine, native packages or launcher. Maintain the independent mod repositories and the SDK cache. Keep developer builds and test profiles isolated from players. Use the launcher for release checks and MCUI for their in-game controls.
 
+## Play Hosting
+
+Prefer the CLI with API or SFTP. W authorizes the Codex side browser on Play Hosting to inspect the panel, wake the server and apply requested configuration changes. Existing approval requirements for restarts and migration still apply.
+
 ## Legacy Java integration
 
 Limit `minecraftmetalshaders` (`minecraft-metal-shaders`) to rendering. Keep menus and controls in `MCUI`. The launcher repository `metalnakls/minecraft` (`minecraft/` in the workspace) owns the runtime, launcher, general input, app identity, icons and Command or Command–Shift shortcuts.

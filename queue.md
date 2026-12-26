@@ -242,6 +242,8 @@ Maps owner · 2026-12-20. Both maps use the same authoritative server list. 14 f
 - 2026-12-27 — Basement sunlight leak · Metal Shaders 0f48226d checks the full map for missing roof shadows and limits direct light under cover. Offscreen Metal roof regression passed. Compare the room and chests with the opening sealed and exposed in game.
 - 2026-12-27 — Mountain and horse shadows · 0f48226d corrects shadow fade and bias. 204cf901 adds ridden horse contact. Verify hillside shadows and hoof contact in game before changing any mount geometry.
 - 2026-12-27 — Name tag bloom · 204cf901 limits name brightness in both text passes. Check indoor names with high bloom. Shared hook build and installation pending Horizon SDK integration.
+- 2026-12-27 — Play Hosting migration · MCR 8.0 / Fabric 26.4.1 · Hold cutover for Rust login and verified restore of the full pre-upgrade world, mods and configs. Reconcile the live inventory. Check DH 3.5.0 with patched SeedGen, Diorama 0.16.0 shared pins and terrain, patched Country Roads, Strong Leads, RightClickHarvest 4.7.2 and JamLib 2.3.3. Check simultaneous armor and wings, minecart options, pet respawn and free tag renaming.
+- 2026-12-27 — Icy mountain chunks · Only after the migration and all other work. Identify exact chunks and protect the nearby End stronghold before any regeneration.
 
 ## Completed
 - 2026-12-27 — Metal Shaders upstream · ad8e5c25 tracks mc/26.4 bf33efcf including DH composite and sky occluder as reference sources. No new settings.
