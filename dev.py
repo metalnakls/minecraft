@@ -428,6 +428,12 @@ def companions():
         require((FAST / name).is_file(), f"Missing {name}")
 
 
+def resource_path():
+    game = read(ENGINE / "research-lock.json")["minecraft"]["version"]
+    require(re.fullmatch(r"[0-9.]+", game), "Invalid game version")
+    return DEV / "exporters" / game / "resources"
+
+
 def prepared_base(tag):
     # The CLI checks the base version's own prepared directory, even for
     # mod-only compilation. Reference the verified local Java import once.
@@ -440,7 +446,7 @@ def prepared_base(tag):
             "Developer installation and Java import target different versions")
     destination = folder / ".local/horizon-client" / game
     if not destination.exists() and not destination.is_symlink():
-        resources = DEV / "exporters/resources"
+        resources = resource_path()
         manifest = resources / "horizon-resources.json"
         require(manifest.is_file() and read(manifest)["minecraft"] == game
                 and all(p.stat().st_size > 0 for p in resources.glob("*.json")),

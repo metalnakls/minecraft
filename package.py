@@ -299,7 +299,7 @@ def bundle_resources(resources, tag):
     # Only the classified computed tables travel with the app. Each player
     # downloads the pinned client and its assets directly from Mojang.
     run(dev.FAST / "horizon-prepare", "pack-facts",
-        "--resources", dev.DEV / "exporters/resources",
+        "--resources", dev.resource_path(),
         "--out", resources / "import/facts.zip")
     for name in ("docs/install.sh","LICENSE","THIRD_PARTY_NOTICES.md","profile-legacy.json"):
         clone(HERE / name, resources / Path(name).name)

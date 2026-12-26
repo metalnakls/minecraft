@@ -69,7 +69,7 @@ from the minecraft directory with the approved two-component tag. The local app 
 in `target/dev/package/stage/Minecraft.app` under the workspace root. The current installed profile
 is checked read-only. No release, upload or Pages edit occurs.
 
-For 7.0 run the full native and WebAssembly builds. Use `--release-dir`
+For 8.0 run the full native and WebAssembly builds. Use `--release-dir`
 with an empty destination instead of `--stage-only`. The public package must
 match all 26 selected checkouts in `RELEASE_MODS`. Update that set only after
 reviewing changes to `dev.PROJECTS`. The signed app records checkout revisions
@@ -155,7 +155,7 @@ excluded from Time Machine. Leave build caches in place across sessions.
   `target/tools/Horizon.app`. No system Rust or launcher settings are changed.
 - `./dev prepare` validates the export bundle against the pinned Java import
   in `horizon/.local/`. The initial import uses horizon-prepare with the
-  player's 26.3 client, manifest and matching server JAR.
+  player's 26.4.1 client, manifest and matching server JAR. Store computed resources in `target/dev/exporters/<game version>/resources` so each SDK uses matching tables.
 - `./dev sdk` uses Horizon's prebuilt builder once per engine commit, Rust
   version and host. It checks every artifact before promoting the new SDK.
   A changed or incomplete build never replaces a working cache. Commit the
