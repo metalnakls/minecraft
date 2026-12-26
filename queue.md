@@ -237,3 +237,6 @@ Maps owner · 2026-12-20. Both maps use the same authoritative server list. 14 f
 ## Ideas
 
 - Evaluate a larger finished-mesh cache only if a controlled restart comparison confirms eviction. Keep current defaults during diagnosis.
+
+## Queue
+- 2026-12-27 — Basement sunlight leak · Metal Shaders 7.0 · reported Dec 23. A narrow opening under a house appears to light the entire room from the wrong side. Walls and floor are overexposed while adjacent chests stay dark. Compare terrain and chest shadows at fixed sun angles with the opening exposed and sealed, then repeat with shaders off.
