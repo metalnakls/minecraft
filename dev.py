@@ -712,6 +712,19 @@ def prepare():
         for directory in ["server", "client"]:
             for f in (prepared / directory).rglob("*"):
                 if f.is_file(): clone(f, target / f.relative_to(prepared))
+        # The launcher compares the entire class set with the new manifest.
+        # Retire only files that still match a previous generated bundle.
+        wanted = read(prepared / "manifest.json")["classes"]
+        history = ENGINE / ".local/exporters"
+        for folder in ("client", "server"):
+            for old in (target / folder).rglob("*.class"):
+                key = old.relative_to(target).as_posix()
+                if key not in wanted:
+                    require(not old.is_symlink() and old.resolve().is_relative_to(target)
+                            and any(read(m)["classes"].get(key) == sha(old)
+                                    for m in history.glob("*/manifest.json")),
+                            f"Unexpected exporter file: {key}")
+                    old.unlink()
         clone(prepared / "manifest.json", target / "manifest.json")
     require((target / "manifest.json").exists(), "Missing exporter receipt")
     print(target)
