@@ -45,10 +45,11 @@ asset store, Java exporters or player files.
 Command or Option opens Horizon. Cache and staging exclusions use Foundation
 on the named folder only. Never enumerate backup volumes inside the game.
 
-Profile.swift merges settings per key and content per file against the last
-release receipt. Tutorial progress and dismissed prompts belong to the player and
-are excluded from update defaults. Changes to local files are overrides. A first import keeps
-existing values. The updater checks the merge before showing the update
+Profile.swift seeds missing settings on first install. Existing options, graphics,
+controller bindings, resource pack selections and mod settings stay with the
+player on updates, even when they match old defaults. Only new mod IDs are
+appended to the mod list. Tutorial progress and dismissed prompts are never
+imported. Release files are checked against the last receipt. The updater checks the merge before showing the update
 button and the installer repeats it before swapping the app. A local native
 code conflict stops the update. Exact previously shipped files omitted from
 the 3.0 receipt are identified by their hashes in `profile-legacy.json`.

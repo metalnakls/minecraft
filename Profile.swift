@@ -31,14 +31,6 @@ func pairs(_ content:String,_ sep:Character)->[String:String] {
     return result
 }
 
-func mergePacks(_ current:String,_ old:String,_ new:String)->String? {
-    func list(_ s:String)->[String]? { try? JSONDecoder().decode([String].self,from:Data(s.utf8)) }
-    guard let c=list(current),let a=list(old),let b=list(new) else{return nil}
-    let keep=c.filter{ !a.contains($0) || b.contains($0) }
-    let added=b.filter{ !a.contains($0) && !keep.contains($0) }
-    return (try? JSONEncoder().encode(keep+added)).map{String(decoding:$0,as:UTF8.self).replacingOccurrences(of:"\\/",with:"/")}
-}
-
 func linked(_ root:URL,_ path:String)->Bool {
     var part=root
     for name in path.split(separator:"/") {
@@ -86,42 +78,45 @@ func syncProfile(_ source:URL,_ root:URL,_ tag:String,checkOnly:Bool=false)throw
             if managedCode(path) && exists(src){throw Failure("Linked native mod file: "+path)}
             continue
         }
-        let config = !path.contains("/") && path.hasSuffix(".txt") || path.hasSuffix(".properties") && path.hasPrefix("config/") || path.hasPrefix("shaderpacks/.horizon-options/")
-        if config {
+        // Shipped settings seed a new profile. Matching a previous default
+        // says nothing about whether the player wants to keep that value.
+        let settings = !path.contains("/") && path.hasSuffix(".txt")
+            || path.hasPrefix("config/") && path.hasSuffix(".properties")
+            || path.hasPrefix("shaderpacks/.horizon-options/")
+        if settings {
             let sep:Character=path.contains("/") ? "=" : ":"
-            var previous=old.settings[path] ?? [:]
             var defaults=pairs(exists(src) ? try String(contentsOf:src,encoding:.utf8) : "",sep)
             if path=="options.txt" {
-                // A missing default used to delete progress matching an older receipt.
-                for key in ["tutorialStep","skipMultiplayerWarning","joinedFirstServer","onboardAccessibility"] {
-                    previous.removeValue(forKey:key)
+                for key in ["tutorialStep","skipMultiplayerWarning","joinedFirstServer",
+                            "onboardAccessibility","fullscreen","exclusiveFullscreen","fullscreenResolution"] {
                     defaults.removeValue(forKey:key)
                 }
             }
-            let original=exists(dst) ? try String(contentsOf:dst,encoding:.utf8) : ""
-            let current=pairs(original,sep)
-            var result=current
-            for k in Set(previous.keys).union(defaults.keys) {
-                if ["fullscreen","exclusiveFullscreen","fullscreenResolution"].contains(k){continue}
-                let id=path+"#"+k
-                if k=="resourcePacks",let c=current[k],let a=previous[k],let b=defaults[k],c != a,
-                   let merged=mergePacks(c,a,b) { result[k]=merged;continue }
-                if next.overrides.contains(id){continue}
-                if current[k] != previous[k] && current[k] != defaults[k] {
-                    next.overrides.insert(id)
-                } else {result[k]=defaults[k]}
-            }
             next.settings[path]=defaults
-            if current != result {
-                let lines=original.split(separator:"\n").compactMap { line -> String? in
-                    guard !line.hasPrefix("#"),let i=line.firstIndex(of:sep) else{return String(line)}
-                    let key=String(line[..<i]);return result.removeValue(forKey:key).map{key+String(sep)+$0}
+            // New mods need their registration even on an existing install.
+            // Append only unseen IDs. Leave existing lines and omissions alone.
+            var output=""
+            if exists(dst) {
+                guard path=="horizon-mods.txt" else{continue}
+                output=try String(contentsOf:dst,encoding:.utf8)
+                let current=pairs(output,sep)
+                defaults=defaults.filter { key,_ in
+                    key.hasPrefix("mod.") && current[key]==nil && old.settings[path]?[key]==nil
                 }
-                let extra=result.keys.sorted().map{$0+String(sep)+result[$0]!}
-                let data=Data(((lines+extra).joined(separator:"\n")+"\n").utf8)
-                changes.append {try put(data,dst)}
+            } else if old.settings[path] != nil {
+                continue
             }
+            guard !defaults.isEmpty else{continue}
+            if !output.isEmpty && !output.hasSuffix("\n"){output+="\n"}
+            for key in defaults.keys.sorted(){output+=key+String(sep)+defaults[key]!+"\n"}
+            let data=Data(output.utf8)
+            changes.append {try put(data,dst)}
         } else {
+            // Structured mod preferences are player-owned too.
+            if path.hasPrefix("config/") && (exists(dst) || old.files[path] != nil) {
+                next.files[path]=old.files[path]
+                continue
+            }
             let new=exists(src) ? try digest(Data(contentsOf:src,options:.mappedIfSafe)) : nil
             next.files[path]=new
             let local=exists(dst) ? try digest(Data(contentsOf:dst,options:.mappedIfSafe)) : nil
