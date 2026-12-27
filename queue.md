@@ -6,7 +6,8 @@ Updated 2026-12-27 · launcher branch `rust`
 
 - 8.0 mob deaths · metalnakls · Living Horizon 710bfaf drops both copies and ignores stale reports for a departed mob. Signed stage 5803c3a33801 passed payload verification. On isolated Fabric 26.4.1 with Living Horizon 0.23.0 the previous client still drew a pig at 4.48 s after death. The new client kept the animation and showed no copy in eight frames after removal through 6.86 s. Player deaths unverified. See [524](https://github.com/MC-Skin-Creator/living-horizon/issues/524) and [548](https://github.com/MC-Skin-Creator/living-horizon/pull/548).
 - 8.0 gameplay · metalnakls · Installed 5803c3a33801 over a6868202d686 under the profile lock. Verified signatures and payload before and after install. All 29 native mods plus IPN matched the profile. V switched Creative to Survival and back in the isolated world. On One the previous test client skipped the optional pack. Both inventory channels worked. The wing swap kept chest armor and both anvil previews matched the isolated Fabric test.
-- Deferred · metalnakls · PathSpeed, Anvil Restoration and minecart changes await selection. Keep 12% anvil wear. Icy mountain regeneration stays last and must protect the stronghold.
+- 8.0 travel · metalnakls · PathSpeed and Anvil Restoration selected. Preserve ordinary 12% anvil wear. The installed Rust client rode the experimental Smooth Minecarts test track on isolated Fabric. Four turns and another partial lap over 264 ticks with no packet decode errors or dismounts. See the server record for deployment. Icy mountain regeneration stays last and must protect the stronghold.
+- 8.0 camera · metalnakls · Reproduced abrupt stair climbing on a seven-block flight. Unbound 23abdb9 smooths only the camera on grounded ascents. Two focused checks passed. Compare identical frame captures before installing.
 - 8.0 rendering · metalnakls · Metal 8d690839 improves diagonal texture filtering and roof transitions. Surface probe passed. Check distant motion on a matched route, indoor labels and horse contact in the combined build.
 
 - 2026-12-27 · Baseline 7631a66bbda2 passed the 37-mod hosted login and clean exit before adding three native mods. Horizon and seven client mods remain local only. Pet Respawn, Strong Leads and Free Name Tags have no owned remote.
@@ -14,12 +15,12 @@ Updated 2026-12-27 · launcher branch `rust`
 - Updater · Offscreen app showed Connecting, 42%, Retry, Checking, 82% and Update with simulated worker states. Local archive replaced isolated a6868202d686 with 7631a66bbda2 and verified. Production signed feed download and automatic relaunch remain untested.
 
 - 2026-12-27 · Signed app 351f342ade3e replaced 123bf4ffdfb6 under exclusive lock. Verified payload before and after swap. Muted isolated launch reached the first frame with prepared resources. Old test-only chunkmap was refused. No public release.
-1. Loading · Show My World 699f09e installed as a6868202d686 over 351f342ade3e under lock. Signature and payload verified. Four muted resource reload captures retained the selected test panorama and progress without Home or the logo. Hosted login and disconnect passed. Visual confirmation through every transition remains open.
+1. Loading · Show My World 699f09e. On 5803c3a33801 a world without a preview showed a solid background. After the first pause it displayed its own panorama at Home and in Options. A saved server preview continued through connection and terrain loading without the logo. Four resource reload captures passed earlier.
 2. Minecraft 26.4.1 · Installed 5803c3a33801 showed edge-to-edge End poetry and visible F3 and Diorama controls offscreen. Physical notch check pending.
 3. Installed 29 native mods plus IPN with Metal Shaders 8d690839 and Spatial GUI 0.1.4. Spatial GUI 0.1.5 needs SetPlayerPoseEvent from a later SDK. DH native upstream 53e116b already included. See Play Hosting migration below.
-4. Elytra Slot 0.4.1 · metalnakls · df55896 handles projected mouse presses before drag. On isolated Fabric the wings survived reconnect. Mouse removal and re-equipping kept the chestplate and returned exactly one pair with an empty cursor. Check normal wear, Unbreaking and Mending in local worlds.
+4. Elytra Slot 0.4.1 · metalnakls · On installed 5803c3a33801 a local Survival flight with a chestplate spent two durability points. Mending restored both and seven of eight XP remained. Four Unbreaking III flights spent one point total. Isolated Fabric swaps previously survived reconnect.
 5. Living Horizon carries observed skin and hidden model parts into far views. Test with two players. Connected glass retained outside edges on blocks and panes in the installed client with the Continuity packs enabled.
-6. Complete outstanding multiplayer and gameplay checks below. Minecart selection pending.
+6. Complete the outstanding multiplayer and visual checks below.
 
 ## Release 7.0 · installed locally
 
@@ -56,10 +57,10 @@ Distribution · use metalnakls/minecraft on rust for the launcher and release as
 
 - **Launcher owner · 6.0 published.** GitHub release assets verified against the signed package. Check propagation of the Pages feed separately.
 - **Creepers · 2026-12-13.** JJ’s exact Vanilla Tweaks Anti Creeper Grief 1.1.18 pack sets ExplosionRadius to zero as accepted. Hash verified in six local 26.3 saves. Older formats unchanged. Verified on Play Hosting in One. Enabled after one verified save and restart on Play Hosting. Local gameplay check pending.
-- **Pet survival · local worlds and Play Hosting.** Rust 79f1918 restores pets at owner sleep. The separate Fabric module passed restart, multiple pets, immediate sleep, other-owner and equipment checks. Verify the local host path. Keep permanent invulnerability off.
-- **Anvil wear.** 12% per use across three stages in Survival. Keep 12% until a mod is selected.
-- **Name tags.** Free Name Tags 0f0accf uses the host result slot. On isolated Fabric the Rust client took a renamed tag at zero XP with the right input empty. An iron axe still cost one level and could not be taken. Hosted previews confirmed both costs without taking an output. Verify local host pickup.
-- **Leashes · 2026-12-27.** [Strong Leads](https://modrinth.com/mod/strong-leads) stretch and release passed on isolated Fabric. Local Rust d668863 catches stretched player-held animal leads only. Check safe placement and preserve manual release and fence ties.
+- **Pet survival · local worlds and Play Hosting.** Rust 79f1918 left a named wolf pending while a nearby hostile blocked sleep. On successful sleep it returned once with the original UUID, owner and name. Fabric restart, multiple pets, immediate sleep, other-owner and equipment checks passed. Keep permanent invulnerability off.
+- **Anvil wear.** Keep the ordinary 12% chance in Survival with Anvil Restoration.
+- **Name tags.** Free Name Tags 0f0accf passed pickup at zero XP on the installed local host and isolated Fabric. Iron axe renames still cost one level and could not be taken at zero XP. Both prices confirmed on the hosted server without taking the outputs.
+- **Leashes · 2026-12-27.** [Strong Leads](https://modrinth.com/mod/strong-leads) passed on isolated Fabric. In the installed client Rust d668863 moved a leashed pig to a safe block near its holder after an 18-block move. A fence tie and deliberate release both kept the pig in place.
 
 ## Release 6 · 2026-12-13
 
@@ -99,7 +100,7 @@ See the shared map verification plan below. Keep death markers local.
 
 ## Backlog · unscheduled
 
-BlockRunner stays disabled after the login failure. PathSpeed remains deferred. MCUI owns the quick mode switch.
+BlockRunner stays disabled after the login failure. PathSpeed is the selected replacement. MCUI owns the quick mode switch.
 
 ### Candidates · no installation selected
 
