@@ -15,12 +15,17 @@ Updated 2026-12-27 · launcher branch `rust`
 - Updater · Installed e89c09c7a77c reached Current on the real background release check in isolation and exited cleanly. Verified the signed 6.0 feed and matched its digest against the release asset. Earlier isolated install and progress simulation passed. No newer production download or relaunch tested.
 
 - 2026-12-27 · Signed app 351f342ade3e replaced 123bf4ffdfb6 under exclusive lock. Verified payload before and after swap. Muted isolated launch reached the first frame with prepared resources. Old test-only chunkmap was refused. No public release.
-1. Loading · Show My World 699f09e. On 5803c3a33801 a world without a preview showed a solid background. After the first pause it displayed its own panorama at Home and in Options. A saved server preview continued through connection and terrain loading without the logo. Four resource reload captures passed earlier.
+1. Loading · metalnakls · Priority. On e89c09c7a77c a cached server panorama stayed through Connecting, Joining and Loading terrain. A fresh address for the same isolated server with no saved image showed gray at Joining and Loading terrain. No logo in the captured frames. Check first-visit fallback, incomplete captures and later joins with server packs before attributing all reports to missing previews.
 2. Minecraft 26.4.1 · Installed 5803c3a33801 showed edge-to-edge End poetry and visible F3 and Diorama controls offscreen. Physical notch check pending.
-3. Installed 29 native mods plus IPN with Metal Shaders 8d690839 and Spatial GUI 0.1.4. Spatial GUI 0.1.5 needs SetPlayerPoseEvent from a later SDK. DH native upstream 53e116b already included. See Play Hosting migration below.
+3. Installed 29 native mods plus IPN with Metal Shaders 8d690839 and Spatial GUI 0.1.4. DH native upstream 53e116b already included. See Play Hosting migration below.
+- Spatial GUI · metalnakls · Low priority. Review 0.1.5 on a future SDK with SetPlayerPoseEvent. Keep 0.1.4 in this build.
 4. Elytra Slot 0.4.1 · metalnakls · On installed 5803c3a33801 a local Survival flight with a chestplate spent two durability points. Mending restored both and seven of eight XP remained. Four Unbreaking III flights spent one point total. Isolated Fabric swaps previously survived reconnect.
-5. On e89c09c7a77c two nearby players saw the armor toggle hide the worn helmet and chestplate without unequipping either. Check the same skin and armor beyond tracking range with Living Horizon. Connected glass retained outside edges on blocks and panes with the Continuity packs enabled.
-6. Complete the outstanding multiplayer and visual checks below.
+5. On e89c09c7a77c a second player saw the armor toggle hide the worn helmet and chestplate without unequipping either. Connected glass retained outside edges on blocks and panes with the Continuity packs enabled.
+6. Manual verification · W will handle the outstanding gameplay and visual checks. Keep the isolated test account fall as a test observation only. No regular player report.
+- Skins on Home · metalnakls · Queued. Show the current player on MCUI’s Polaroid Home screen. Open a local PNG picker from the player. Support classic and slim models, preview and reset per profile. Replace the bundled name roster for new choices. Never publish player files.
+- Multiplayer skins · metalnakls · Queued. Share the selected appearance on join and changes with compatible clients. Include late joins. Evaluate a private Fabric relay keyed to the connected player. Reuse Horizon’s appearance data for nearby and distant Living Horizon models including players first seen at a distance. Keep local selections private on unsupported servers.
+- Armor visibility · metalnakls · Keep Show Armor per wearer. Horizon saves it per profile and MCUI relays it separately from the seven skin layers on Fabric. Java 26.4.1 has no equivalent native switch. Check opposite choices, reconnects and distance transitions in Living Horizon. Preserve equipment and protection.
+- DHMaps · metalnakls · Prioritize terrain gaps in the server forest and at altitude. Distinguish missing tiles from rendering gaps as local terrain replaces shared terrain. Biome color differences are unconfirmed.
 
 ## Release 7.0 · installed locally
 
@@ -93,7 +98,7 @@ Integration owner · 2026-12-13. SDK 708857853d reused. All 24 native mods linke
 
 Unbound Third Person · all ten bindings and the collision option are in source. Test mounted behavior on the new SDK.
 
-Viper Tree Feller · initial local Survival implementation. Three planner tests passed and the roster now selects 26 mods. Check axe durability and tree boundaries in game. Nether stems and advanced falling modes remain open.
+Viper Tree Feller · local Survival port. Three planner tests passed. Nether stems and advanced falling modes were scope notes from the port and are outside the requested work.
 
 Upstream review · checked 16 default branches. Spatial GUI has metadata changes for an older engine. Metal changes integrated. No blanket Java feature parity claimed.
 
