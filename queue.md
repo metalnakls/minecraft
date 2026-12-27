@@ -5,12 +5,15 @@ Updated 2026-12-28 · launcher branch `rust`
 ## Release 9.0 · planned
 
 - Launcher · metalnakls · Hotbar selected. Use the actual Home panorama and logo at the Home positions. Put the nine progress slots at the card row. Keep downloads, verification, pack import and assembly off the UI thread. Test a slow transfer and retry. Preserve “wrong assets” and “assets version is wrong”. Confirm the remaining lowercase error wording.
+- Home panorama · metalnakls · Failed joins show Show My World’s generated lake. Canceling a connection flashes that same fallback before returning Home. Keep the selected preview through both transitions and avoid the transient lake when a capture exists. Test both with and without a capture.
 - Window · metalnakls · Use a tall transparent macOS toolbar without a visible window title in windowed Minecraft. Preserve the native controls and fullscreen.
 - Next SDK · metalnakls · Bring forward the staged interpolation brightness, hotbar scrolling and reset fixes. Exclude name tags from bloom at original brightness. Use the latest merged compatible engine when the rebuild is approved.
 - Inventory and media · metalnakls · Inventory replacement, MetalFX frame generation and Dolby Atmos belong to 9.0. See the existing 8.0 investigation notes below. Confirm the inventory choice and native audio route first.
 - DHMaps · metalnakls · Awaiting W’s checks and specific fixes. Keep the verified shared-pin baseline. Record new cases here as they arrive.
 
 ## Release 8.0 · installed locally
+
+- Distribution · metalnakls · Prepare rust-8.0 from the installed SDK and verified mods. Remove private build paths from release copies before signing. Publish the app, sources and signed feed under Minecraft Rust 8.0 without release notes. Switch the installer after download verification.
 
 - 2026-12-28 · metalnakls · Installed signed 3ecaba4675e8 over 91379c96e42a using SDK 2f3b34adde. Verified the installed payload and all 31 library hashes. All seven profile files matched byte for byte including 84° FOV, keybindings, controller, tutorial and dismissed prompts. No public release.
 - Assets · metalnakls · Installed 8152002. All 5391 required game files verified offline from the earlier cache. Launcher icons and Realms translations are never imported. Skipping those 13 objects enabled a full local 26.4.1 layout 5 → 6 upgrade without downloading anything or replacing the prior assets.

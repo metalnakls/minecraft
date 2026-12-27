@@ -118,7 +118,24 @@ def runpaths(path):
             for i, line in enumerate(lines) if line.strip() == "cmd LC_RPATH"]
 
 
-def bind(path, native_names, runtime_names):
+def sign_runtime(path, public):
+    if public:
+        # Rust panic locations and crate metadata carry build directories.
+        # Only rewrite those prefixes on the staged copy. Keep all offsets,
+        # string lengths and source filenames intact before signing.
+        original = data = path.read_bytes()
+        for root in (dev.ROOT, Path.home() / ".cargo"):
+            prefix = os.fsencode(root) + b"/"
+            require(len(prefix) >= 7, "Unexpected build prefix")
+            data = data.replace(prefix, b"/build/".ljust(len(prefix), b"/"))
+        for root in (Path.home(), dev.ROOT):
+            require(os.fsencode(root) + b"/" not in data, f"Local build path in {path.name}")
+        if data != original:
+            path.write_bytes(data)
+    sign(path)
+
+
+def bind(path, native_names, runtime_names, public):
     # The profile libraries move independently of the app and the SDK checkout.
     edits = []
     for directory in set(runpaths(path)):
@@ -131,6 +148,8 @@ def bind(path, native_names, runtime_names):
             continue
         name = Path(target).name
         if name == path.name:
+            if public and target.startswith("/"):
+                edits += ["-id", "@rpath/" + name]
             continue
         require(name in native_names or name in runtime_names, f"Missing dependency {target} for {path}")
         if name in runtime_names and target == "@rpath/" + name:
@@ -141,10 +160,10 @@ def bind(path, native_names, runtime_names):
             edits += ["-change", target, relative]
     if edits:
         run("install_name_tool", *edits, path)
-    sign(path)
+    sign_runtime(path, public)
 
 
-def runtime(kit, bin_dir, resources):
+def runtime(kit, bin_dir, resources, public):
     # The SDK supplies the immutable application entry and host. Build no game here.
     clone(kit / "bin/horizon-client", bin_dir / "horizon-client")
     shared = list((kit / "deps").glob("*.dylib"))
@@ -153,17 +172,17 @@ def runtime(kit, bin_dir, resources):
     for file in [*shared, std]:
         clone(file, bin_dir / file.name)
     for name in sorted(runtime_names | {"horizon-client"}):
-        bind(bin_dir / name, set(), runtime_names)
+        bind(bin_dir / name, set(), runtime_names, public)
     for name in ("horizon-ctl", "horizon-prepare"):
         clone(dev.FAST / name, bin_dir / name)
-        sign(bin_dir / name)
+        sign_runtime(bin_dir / name, public)
     clone(dev.FAST / "horizon-wasm-std.wasm", resources / "horizon-wasm-std.wasm")
     for name in ("native-mods.json", "horizon-wasm-std.wasm"):
         (bin_dir / name).symlink_to("../Resources/" + name)
     return runtime_names
 
 
-def native_packages(record, compiled, ids, libraries, runtime_names, resources, pin):
+def native_packages(record, compiled, ids, libraries, runtime_names, resources, pin, public):
     native = resources / "defaults/native"
     packages = native / "horizon-native-mods"
     for mod in ids:
@@ -185,7 +204,7 @@ def native_packages(record, compiled, ids, libraries, runtime_names, resources, 
         dest = native / row["file"]
         clone(source / row["file"], dest)
         require(sha(dest) == row["sha256"], f"Unexpected bytes for {mod}")
-        bind(dest, names, runtime_names)
+        bind(dest, names, runtime_names, public)
         installed.append(dict(row, sha256=sha(dest)))
     receipt = {"mods": sorted(ids), "libraries": installed, "upstream": pin}
     dev.put(resources / "native-mods.json", json.dumps(receipt, indent=2) + "\n")
@@ -340,11 +359,14 @@ def stage(tag, record, profile, local):
     resources.mkdir()
     defaults = resources / "defaults"
     bundle_resources(resources, tag)
-    runtime_names = runtime(kit, bin_dir, resources)
-    native_packages(record, compiled, ids, libraries, runtime_names, resources, pin)
+    runtime_names = runtime(kit, bin_dir, resources, public=not local)
+    native_packages(record, compiled, ids, libraries, runtime_names, resources, pin, public=not local)
     wasm = wasm_packages(pin, defaults, local)
     selected = set(ids) | set(wasm)
     notices(resources, selected)
+    if not local:
+        for entry in ("THIRD_PARTY_NOTICES.md", "LICENSES/GPL-3.0.txt", "LICENSES/MIT.txt"):
+            clone(dev.ENGINE / entry, resources / "notices/horizon" / entry)
     settings(profile, defaults, selected, local=local)
     if not local:
         # Keep exact checkout revisions without recording local paths or remotes.
