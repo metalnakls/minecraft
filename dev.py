@@ -16,6 +16,8 @@ import sys
 import tempfile
 import tomllib
 
+import dev_job
+
 ROOT = Path(os.getenv("MCR_WORKSPACE", Path(__file__).resolve().parents[1])).resolve()
 ENGINE, REPOS, TARGET = ROOT / "horizon", ROOT / "mods", ROOT / "target"
 DEV, LAUNCH = TARGET / "dev", TARGET / "launcher"
@@ -748,32 +750,56 @@ def prepare():
 
 
 def main():
+    steps = ("sdk", "tools", "wasm", "mods")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=("doctor", "sdk", "wasm", "tools", "mods", "stage", "prepare"))
+    parser.add_argument("task", choices=("doctor", "build", *steps, "stage", "prepare", *dev_job.CONTROLS))
     parser.add_argument("names", nargs="*")
     parser.add_argument("--deep", action="store_true", help="rehash the SDK")
+    parser.add_argument("--background", action="store_true", help="run a build outside the terminal")
     args = parser.parse_args()
+    if args.names and args.task not in ("stage", "wasm", "mods"):
+        parser.error("only stage, wasm and mods take mod names")
+    if args.background:
+        if args.task not in (*steps, "build"):
+            parser.error("use --background with build, sdk, tools, wasm or mods")
+        generated(TARGET)
+        return dev_job.start(generated(DEV), [
+            sys.executable, "-B", "-u", str(Path(__file__).resolve()), args.task, *args.names,
+        ])
+    if args.task in dev_job.CONTROLS:
+        return print(dev_job.control(DEV, args.task))
     pin = revision()
-    if args.task in ("doctor", "sdk"):
-        report_upstream(pin)
     if args.task == "doctor":
+        report_upstream(pin)
         return doctor(pin, args.deep)
+    for step in steps if args.task == "build" else (args.task,):
+        if args.task == "build":
+            print(f"{step} {pin[:10]}", flush=True)
+        run_step(step, args.names, pin)
+
+
+def run_step(task, names, pin):
     # An SDK build holds its own lease. It must not block source checks or
     # a cached mod build, and the mod path never waits for a new SDK.
-    group = {"mods":"native", "stage":"native", "wasm":"tools", "tools":"tools"}.get(args.task,args.task)
+    group = {"mods":"native", "stage":"native", "wasm":"tools", "tools":"tools"}.get(task,task)
     with lock(group):
         require(revision() == pin, "Engine changed while waiting for the build lock")
-        if args.task == "sdk":
+        if task == "sdk":
+            # Fetch once after taking the lease. The rest of the build keeps this exact pin.
+            git(ENGINE, "fetch", "--no-tags", "origin", "refs/heads/main:refs/remotes/origin/main")
+            report_upstream(pin)
+            require(git(ENGINE, "rev-list", "--count", f"{pin}..origin/main") == "0",
+                    "merge the latest Horizon main and update native mod pins before building")
             return sdk(pin)
-        if args.task == "prepare":
+        if task == "prepare":
             return prepare()
-        if args.task == "tools":
+        if task == "tools":
             return companions()
-        if args.task == "wasm":
-            return wasm(resolve(args.names) or WASM, pin)
-        names = resolve(args.names) or list(NATIVE)
+        if task == "wasm":
+            return wasm(resolve(names) or WASM, pin)
+        names = resolve(names) or list(NATIVE)
         require(all(name in NATIVE for name in names), "Use dev wasm for WebAssembly packages")
-        if args.task == "stage":
+        if task == "stage":
             return print(stage_native(names, pin))
         return build_native(names, pin, "optimized")
 

@@ -25,4 +25,9 @@ if __name__ == "__main__":
     from tools import prebuilt_game
 
     prebuilt_game.STAGE_TOOL = staging_command(prebuilt_game.STAGE_TOOL, root)
-    prebuilt_game.build(destination, server=False)
+    # A cancellation during assembly must not leave a half-written SDK for promotion.
+    # Horizon recreates this generated output from the Cargo cache on the next run.
+    work = destination.with_name(destination.name + ".partial")
+    dev.require(not work.is_symlink(), "Invalid SDK assembly folder")
+    prebuilt_game.build(work, server=False)
+    work.rename(destination)

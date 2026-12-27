@@ -78,7 +78,7 @@ is checked read-only. No release, upload or Pages edit occurs.
 
 For 8.0 run the full native and WebAssembly builds. Use `--release-dir`
 with an empty destination instead of `--stage-only`. The public package must
-match all 27 selected checkouts in `RELEASE_MODS`. Update that set only after
+match all selected checkouts in `RELEASE_MODS`. Update that set only after
 reviewing changes to `dev.PROJECTS`. The signed app records checkout revisions
 in `mod-revisions.json` and includes the runtime packages for first launch.
 The installer needs no access to individual Git repositories. Local resource
@@ -143,9 +143,10 @@ as a unit including hidden Git data and symlinks.
 Before an upstream update run `git -C horizon fetch --no-tags origin main` from
 the workspace root. Review the actual tip and its game version. After merging
 run `./dev doctor` and check that the engine includes the reviewed tip.
-Both doctor and `./dev sdk` report the last fetched origin/main and any
-missing commits. They work offline. A matching game version alone cannot
-establish which fixes the engine includes.
+Doctor reports the last fetched origin/main offline. Before building the
+SDK the launcher fetches main and stops if any merged commits are missing.
+Review and merge them locally and update the native pins before retrying.
+The rest of the build keeps that engine revision.
 Review local changes with `git -C horizon diff --stat origin/main...HEAD`.
 Use `git -C mods/mcui log` or `git -C mods/metal_shaders log` for mod history.
 The historical imports in Horizon do not represent the current mod sources.
@@ -159,6 +160,13 @@ under `mods/` for each port. The command `./dev` points to this branch's
 `dev.py`. Use Python 3.11 or newer. Check backup coverage for the source and Git directories after a move. Keep `target/`, `horizon/.local/` and generated exporters
 excluded from Time Machine. Leave build caches in place across sessions.
 
+- `./dev build --background` runs sdk, tools, wasm and mods in order with a
+  log at `target/dev/build.log`. Add `--background` to any one of these
+  steps to run it alone. The job survives closing the terminal. No install
+  or publish step runs. Use `./dev status`, `./dev pause`, `./dev resume`
+  or `./dev cancel`. A paused build still holds its locks and memory. Keep
+  the checkout and drive in place. After a reboot rerun the command to
+  reuse completed work. An interrupted crate starts over.
 - `./dev doctor` checks the compiler, repository roots, mod IDs, manifests,
   helper sources and SDK pins. Add `--deep` for a full SDK content check.
 - `./dev tools` builds the companion tools and WebAssembly runtime with the

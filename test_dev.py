@@ -2,11 +2,15 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
 import dev
+import dev_job
 import sdk_build
 
 
@@ -32,6 +36,45 @@ class Workspace(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(dir=dev.DEV)
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+
+    def test_background_build_lifetime(self):
+        # The initiating interpreter exits. Both the build and a grandchild must pause.
+        child = "import time\nfor i in range(600):\n with open('ticks','ab') as f: f.write(b'.')\n time.sleep(.02)"
+        worker = "import subprocess,sys; subprocess.run([sys.executable,'-B','-c',sys.argv[1]],check=True)"
+        start = "import dev_job,sys,pathlib; dev_job.start(pathlib.Path(sys.argv[1]),sys.argv[2:])"
+        python = [sys.executable, "-B", "-c"]
+        ticks = self.root / "ticks"
+
+        def ask(action):
+            return dev_job.control(self.root, action)
+
+        def until(condition):
+            limit = time.monotonic() + 5
+            while not condition():
+                self.assertLess(time.monotonic(), limit)
+                time.sleep(.02)
+
+        subprocess.run([*python, start, self.root, *python, worker, child],
+                       cwd=Path(dev.__file__).parent, check=True, timeout=8)
+        try:
+            until(lambda: ticks.exists() and ticks.stat().st_size > 1)
+            with self.assertRaisesRegex(RuntimeError, "already active"):
+                dev_job.start(self.root, [*python, "pass"])
+            self.assertEqual(ask("pause"), "paused")
+            time.sleep(.1)
+            before = ticks.stat().st_size
+            time.sleep(.16)
+            self.assertEqual(ask("status"), "paused")
+            self.assertEqual(ticks.stat().st_size, before)
+            self.assertEqual(ask("resume"), "running")
+            until(lambda: ticks.stat().st_size > before)
+            self.assertEqual(ask("pause"), "paused")
+        finally:
+            ask("cancel")
+            until(lambda: not (self.root / "build.sock").exists())
+        self.assertEqual(ask("status"), "cancelled")
+        with self.assertRaisesRegex(RuntimeError, "no active"):
+            ask("resume")
 
     def test_isolation_and_incremental_staging(self):
         source, stage = self.root / "source", self.root / "stage"
