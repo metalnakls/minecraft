@@ -4,9 +4,9 @@ Updated 2026-12-27 · launcher branch `rust`
 
 ## Release 8.0 · installed locally
 
-- 8.0 gameplay · Separate client update underway. Keep installed app unchanged. Build Rust pet_respawn, strong_leads and free_name_tags, update Elytra Slot for authoritative flight and wear, add MCUI Survival / Creative shortcut. Matching private Fabric modules tested separately for pet revival, renaming and wings. Combined verification pending. No deployment.
-- Deferred · PathSpeed, Anvil Restoration and minecart changes wait for a later decision. Keep normal anvil wear and world features. Keep icy mountain regeneration last and protect the stronghold.
-- 8.0 rendering · Metal 8d690839 fixes diagonal texture filtering and roof transitions. Focused surface probe passed. Check distant motion on a matched route, indoor tags and horse contact with the combined app.
+- 8.0 gameplay · metalnakls · Separate client build in progress. MCUI 6ed333a adds the rebindable Survival / Creative shortcut on V with normal command permissions. Check the new inventory controls on the disposable server before any hosted interactions. Keep the installed app unchanged.
+- Deferred · metalnakls · PathSpeed, Anvil Restoration and minecart changes await selection. Keep 12% anvil wear. Icy mountain regeneration stays last and must protect the stronghold.
+- 8.0 rendering · metalnakls · Metal 8d690839 improves diagonal texture filtering and roof transitions. Surface probe passed. Check distant motion on a matched route, indoor labels and horse contact in the combined build.
 
 - 2026-12-27 · Separate test build 7631a66bbda2 only. Installed app remains a6868202d686. SDK 31b33f22be plus 26 native mods and IPN passed signature and payload checks. Engine and four native repos remain local only.
 - Companion · Staged 7631a66bbda2 passed real Fabric 26.4.1 r8 loopback with 34 mods. Rendered 45 world frames and disconnected normally. All three rules registered and immortal_pets queried false. Keep Xaero register_minimap_status_effects=false and register_status_effects=false as in One. Rust rejects mob_effect registry sync. Verify saved pets after the server hold is resolved.
@@ -16,7 +16,7 @@ Updated 2026-12-27 · launcher branch `rust`
 1. Loading · Show My World 699f09e installed as a6868202d686 over 351f342ade3e under lock. Signature and payload verified. Four muted resource reload captures retained the selected test panorama and progress without Home or the logo. Verify hosted join and disconnect after backup.
 2. Minecraft 26.4.1 · Horizon c79112827764 plus local SDK 67e2c04d01 verified. Screen-sized backgrounds and End credits now draw in window space. Verify on a notched display.
 3. Built 26 native mods plus IPN including Metal Shaders 89a60c99 and Spatial GUI 0.1.4. Version 0.1.5 needs SetPlayerPoseEvent from a later SDK. DH native upstream 53e116b already included. See Play Hosting migration below.
-4. Elytra Slot 0.4.1 · local adaptation 8a1ca0c built and enabled. Verify storage, wing durability limitations and integrated-server flight. Dedicated server support pending.
+4. Elytra Slot 0.4.1 · metalnakls · 4fb2e4e supports mcr:elytra_v1, server-owned inventory, local full-stack saves by world and player, normal wear, Unbreaking and Mending. Verify swap, durability and persistence on the combined client.
 5. Living Horizon carries observed skin and hidden model parts into far views. Test with two players. Continuity preserves the frame at hidden neighboring faces. Seven glass tests passed. Verify in game.
 6. Complete outstanding multiplayer and gameplay checks below. Minecart selection pending.
 
@@ -55,10 +55,10 @@ Distribution · use metalnakls/minecraft on rust for the launcher and release as
 
 - **Launcher owner · 6.0 published.** GitHub release assets verified against the signed package. Check propagation of the Pages feed separately.
 - **Creepers · 2026-12-13.** JJ’s exact Vanilla Tweaks Anti Creeper Grief 1.1.18 pack sets ExplosionRadius to zero as accepted. Hash verified in six local 26.3 saves. Older formats unchanged. Verified on Play Hosting in One. Enabled after one verified save and restart on Play Hosting. Local gameplay check pending.
-- **Pet survival · local worlds and Play Hosting.** Automatically respawn dead pets when their owner next sleeps. Preserve ownership and names. Check offline owners, multiple pets, duplicate drops and reloads. Permanent invulnerability is out. Look for an existing Rust-compatible solution. Drop the combined custom mod proposal.
+- **Pet survival · local worlds and Play Hosting.** Rust 79f1918 restores pets at owner sleep. The separate Fabric module passed restart, multiple pets, immediate sleep, other-owner and equipment checks. Verify the local host path. Keep permanent invulnerability off.
 - **Anvil wear.** 12% per use across three stages in Survival. Keep 12% until a mod is selected.
-- **Name tags.** Free renaming for name tags only. Horizon blocks pickup at zero XP cost. Test at level zero and verify repair and enchantment prices remain unchanged.
-- **Leashes · 2026-12-13.** [Strong Leads](https://modrinth.com/mod/strong-leads) 1.0.0+26.3 selected. Verified loaded on Play Hosting after the approved restart. Local Rust behavior pending. Preserve deliberate release and fence knots.
+- **Name tags.** Only a named tag with empty right input gets a free result. The Fabric module accepted a tag at zero XP and preserved iron axe rename cost. Verify the Rust inventory interaction. Correct the legacy host result mapping.
+- **Leashes · 2026-12-27.** [Strong Leads](https://modrinth.com/mod/strong-leads) stretch and release passed on isolated Fabric. Local Rust d668863 catches stretched player-held animal leads only. Check safe placement and preserve manual release and fence ties.
 
 ## Release 6 · 2026-12-13
 
@@ -98,7 +98,7 @@ See the shared map verification plan below. Keep death markers local.
 
 ## Backlog · unscheduled
 
-BlockRunner disabled after login incompatibility. Verify any replacement before revisiting. PathSpeed is a server-only candidate. Better Gamemode is a hotkey reference for the quick Survival ↔ Creative switcher.
+BlockRunner stays disabled after the login failure. PathSpeed remains deferred. MCUI owns the quick mode switch.
 
 ### Candidates · no installation selected
 
