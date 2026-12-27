@@ -714,7 +714,7 @@ def build_native(names, pin, profile):
 
 
 def prepare():
-    """Compile the pinned exporters, reusing the game's verified import."""
+    """Refresh the exporter bundle and computed tables from the verified import."""
     generated(ENGINE / ".local")
     generated(ENGINE / "exporters")
     java = Path.home() / "Library/Application Support/tsmc.minecraft/runtime/java-runtime-epsilon/jre.bundle/Contents/Home"
@@ -748,11 +748,25 @@ def prepare():
     require((target / "manifest.json").exists(), "Missing exporter receipt")
     print(target)
 
+    # A merged change can bump the facts layout without changing the game version.
+    # Reuse the preparer's verified import. The player supplies optional assets at launch.
+    resources = generated(resource_path())
+    tool = FAST / "horizon-prepare"
+    api = json.loads(output(tool, "--launch-api", "--root", ENGINE, env=settings))
+    require(api["minecraft"] == resources.parent.name, "Preparer and game versions differ")
+    stamp = resources / "horizon-prepare.json"
+    if (not stamp.exists() or read(stamp).get("output_version") != api["output_version"]
+            or not (resources / "horizon-resources.json").is_file()):
+        command(tool, "--root", ENGINE, "--minecraft-dir", resources.parent,
+                "--output", resources, env=settings)
+        require(read(stamp)["output_version"] == api["output_version"],
+                "Computed tables differ from the preparer's output version")
+
 
 def main():
-    steps = ("sdk", "tools", "wasm", "mods")
+    steps = ("sdk", "tools", "prepare", "wasm", "mods")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=("doctor", "build", *steps, "stage", "prepare", *dev_job.CONTROLS))
+    parser.add_argument("task", choices=("doctor", "build", *steps, "stage", *dev_job.CONTROLS))
     parser.add_argument("names", nargs="*")
     parser.add_argument("--deep", action="store_true", help="rehash the SDK")
     parser.add_argument("--background", action="store_true", help="run a build outside the terminal")
@@ -761,7 +775,7 @@ def main():
         parser.error("only stage, wasm and mods take mod names")
     if args.background:
         if args.task not in (*steps, "build"):
-            parser.error("use --background with build, sdk, tools, wasm or mods")
+            parser.error("use --background with build, sdk, tools, prepare, wasm or mods")
         generated(TARGET)
         return dev_job.start(generated(DEV), [
             sys.executable, "-B", "-u", str(Path(__file__).resolve()), args.task, *args.names,

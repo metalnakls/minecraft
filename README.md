@@ -160,7 +160,7 @@ under `mods/` for each port. The command `./dev` points to this branch's
 `dev.py`. Use Python 3.11 or newer. Check backup coverage for the source and Git directories after a move. Keep `target/`, `horizon/.local/` and generated exporters
 excluded from Time Machine. Leave build caches in place across sessions.
 
-- `./dev build --background` runs sdk, tools, wasm and mods in order with a
+- `./dev build --background` runs sdk, tools, prepare, wasm and mods with a
   log at `target/dev/build.log`. Add `--background` to any one of these
   steps to run it alone. The job survives closing the terminal. No install
   or publish step runs. Use `./dev status`, `./dev pause`, `./dev resume`
@@ -173,8 +173,9 @@ excluded from Time Machine. Leave build caches in place across sessions.
   project compiler at `target/launcher/rust/<version>-aarch64-apple-darwin`.
   It needs matching rust-src. The isolated Horizon launcher is under
   `target/tools/Horizon.app`. No system Rust or launcher settings are changed.
-- `./dev prepare` validates the export bundle against the pinned Java import
-  in `horizon/.local/`. The initial import uses horizon-prepare with the
+- `./dev prepare` refreshes the export bundle from the verified Java import
+  in `horizon/.local/` and regenerates the computed tables when the preparer
+  changes the output version. The initial import uses horizon-prepare with the
   player's 26.4.1 client, manifest and matching server JAR. Store computed resources in `target/dev/exporters/<game version>/resources` so each SDK uses matching tables.
 - `./dev sdk` uses Horizon's prebuilt builder once per engine commit, Rust
   version and host. It checks every artifact before promoting the new SDK.
