@@ -4,6 +4,7 @@ Updated 2026-12-27 · launcher branch `rust`
 
 ## Release 8.0 · installed locally
 
+- 8.0 mob deaths · metalnakls · Living Horizon can draw a stale copy of a dead animal until the next server report. Check a pig against [upstream issue 524](https://github.com/MC-Skin-Creator/living-horizon/issues/524) and [PR 548](https://github.com/MC-Skin-Creator/living-horizon/pull/548). Preserve normal death animation and distant figures.
 - 8.0 gameplay · metalnakls · Staged ddeb09328c97 passed signature and payload verification with SDK 31b33f22be and 29 native mods plus IPN. On One the isolated client skipped the optional pack. Both inventory channels worked. The wing swap kept chest armor and both anvil previews matched the isolated Fabric test. Installed a6868202d686 stays unchanged. MCUI 6ed333a adds a rebindable Survival / Creative shortcut on V with normal command permissions.
 - Deferred · metalnakls · PathSpeed, Anvil Restoration and minecart changes await selection. Keep 12% anvil wear. Icy mountain regeneration stays last and must protect the stronghold.
 - 8.0 rendering · metalnakls · Metal 8d690839 improves diagonal texture filtering and roof transitions. Surface probe passed. Check distant motion on a matched route, indoor labels and horse contact in the combined build.
