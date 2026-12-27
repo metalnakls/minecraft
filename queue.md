@@ -4,7 +4,7 @@ Updated 2026-12-27 · launcher branch `rust`
 
 ## Release 8.0 · installed locally
 
-- 8.0 gameplay · metalnakls · Staged ddeb09328c97 passed signature and payload verification with SDK 31b33f22be and 29 native mods plus IPN. Installed a6868202d686 stays unchanged. MCUI 6ed333a adds a rebindable Survival / Creative shortcut on V with normal command permissions. Check the hosted inventory with isolated test gear.
+- 8.0 gameplay · metalnakls · Staged ddeb09328c97 passed signature and payload verification with SDK 31b33f22be and 29 native mods plus IPN. Muted hosted login negotiated both inventory channels and exited cleanly. Live inventory clicks skipped by request. Installed a6868202d686 stays unchanged. MCUI 6ed333a adds a rebindable Survival / Creative shortcut on V with normal command permissions.
 - Deferred · metalnakls · PathSpeed, Anvil Restoration and minecart changes await selection. Keep 12% anvil wear. Icy mountain regeneration stays last and must protect the stronghold.
 - 8.0 rendering · metalnakls · Metal 8d690839 improves diagonal texture filtering and roof transitions. Surface probe passed. Check distant motion on a matched route, indoor labels and horse contact in the combined build.
 
