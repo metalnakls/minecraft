@@ -5,7 +5,7 @@ Updated 2026-12-27 · launcher branch `rust`
 ## Release 8.0 · installed locally
 
 - 8.0 mob deaths · metalnakls · Living Horizon 710bfaf drops both copies and ignores stale reports for a departed mob. Signed stage 5803c3a33801 passed payload verification. On isolated Fabric 26.4.1 with Living Horizon 0.23.0 the previous client still drew a pig at 4.48 s after death. The new client kept the animation and showed no copy in eight frames after removal through 6.86 s. Player deaths unverified. See [524](https://github.com/MC-Skin-Creator/living-horizon/issues/524) and [548](https://github.com/MC-Skin-Creator/living-horizon/pull/548).
-- 8.0 gameplay · metalnakls · Previous stage ddeb09328c97 passed signature and payload verification with SDK 31b33f22be and 29 native mods plus IPN. On One the isolated client skipped the optional pack. Both inventory channels worked. The wing swap kept chest armor and both anvil previews matched the isolated Fabric test. Installed a6868202d686 stays unchanged. MCUI 6ed333a adds a rebindable Survival / Creative shortcut on V with normal command permissions.
+- 8.0 gameplay · metalnakls · Installed 5803c3a33801 over a6868202d686 under the profile lock. Verified signatures and payload before and after install. All 29 native mods plus IPN matched the profile. V switched Creative to Survival and back in the isolated world. On One the previous test client skipped the optional pack. Both inventory channels worked. The wing swap kept chest armor and both anvil previews matched the isolated Fabric test.
 - Deferred · metalnakls · PathSpeed, Anvil Restoration and minecart changes await selection. Keep 12% anvil wear. Icy mountain regeneration stays last and must protect the stronghold.
 - 8.0 rendering · metalnakls · Metal 8d690839 improves diagonal texture filtering and roof transitions. Surface probe passed. Check distant motion on a matched route, indoor labels and horse contact in the combined build.
 
@@ -15,10 +15,10 @@ Updated 2026-12-27 · launcher branch `rust`
 
 - 2026-12-27 · Signed app 351f342ade3e replaced 123bf4ffdfb6 under exclusive lock. Verified payload before and after swap. Muted isolated launch reached the first frame with prepared resources. Old test-only chunkmap was refused. No public release.
 1. Loading · Show My World 699f09e installed as a6868202d686 over 351f342ade3e under lock. Signature and payload verified. Four muted resource reload captures retained the selected test panorama and progress without Home or the logo. Hosted login and disconnect passed. Visual confirmation through every transition remains open.
-2. Minecraft 26.4.1 · Horizon c79112827764 plus local SDK 67e2c04d01 verified. Screen-sized backgrounds and End credits now draw in window space. Verify on a notched display.
-3. Installed build included 26 native mods plus IPN with Metal Shaders 89a60c99 and Spatial GUI 0.1.4. Staged build includes Metal 8d690839. Spatial GUI 0.1.5 needs SetPlayerPoseEvent from a later SDK. DH native upstream 53e116b already included. See Play Hosting migration below.
+2. Minecraft 26.4.1 · Installed 5803c3a33801 showed edge-to-edge End poetry and visible F3 and Diorama controls offscreen. Physical notch check pending.
+3. Installed 29 native mods plus IPN with Metal Shaders 8d690839 and Spatial GUI 0.1.4. Spatial GUI 0.1.5 needs SetPlayerPoseEvent from a later SDK. DH native upstream 53e116b already included. See Play Hosting migration below.
 4. Elytra Slot 0.4.1 · metalnakls · df55896 handles projected mouse presses before drag. On isolated Fabric the wings survived reconnect. Mouse removal and re-equipping kept the chestplate and returned exactly one pair with an empty cursor. Check normal wear, Unbreaking and Mending in local worlds.
-5. Living Horizon carries observed skin and hidden model parts into far views. Test with two players. Continuity preserves the frame at hidden neighboring faces. Seven glass tests passed. Verify in game.
+5. Living Horizon carries observed skin and hidden model parts into far views. Test with two players. Connected glass retained outside edges on blocks and panes in the installed client with the Continuity packs enabled.
 6. Complete outstanding multiplayer and gameplay checks below. Minecart selection pending.
 
 ## Release 7.0 · installed locally
@@ -39,7 +39,7 @@ Installed 2026-12-20 after clean exit under the exclusive profile lock. Verified
 
 
 - Engine · rebased the engine-only changes on d444f57319. The client and renderer check passed. The previous tip remains recoverable locally. SDK bf464bba60 passed deep verification. All 25 native packages built with the combined hooks. The unpatched compiler built from the upstream pin. IPN built and passed verification. Signed stage passed payload checks. Both isolated players joined the same loopback world and closed cleanly. The legacy profiles contained extra mods. Verify gameplay against the clean release selection. Local install superseded by 7.0.
-- Mounts · fixed passenger ordering and animated armor transforms in source. Verify four separate Happy Ghast seats with remote riders and inspect horse and zombie armor at rest and in motion. Unbound mounted head movement and freelook passed focused checks on the previous SDK. Repeat with horses and Happy Ghasts on the new build.
+- Mounts · Installed 5803c3a33801 showed separate Happy Ghast seats with one player and three mob passengers. Verified mounted orbit and horse spyglass zoom and return with Metal Shaders. Horse and zombie armor aligned at rest. Check moving armor and multiplayer riders.
 - Shaders · standalone shader source updated through 15ec1a40 with wgpu 31.0.1. Shader owner verified the published rust branch and Metal probes. Added the CORTAO notice. Native linkage passed. Compare in-world rendering.
 - Launcher and menus · Java-free resource preparation passed a fresh fetch and offline reuse. Download progress and retry handling passed focused checks. Gray cards and shared panorama changes passed layout and menu tests. Live verification remains open for all four below.
 
