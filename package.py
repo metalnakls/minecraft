@@ -43,7 +43,8 @@ ADAPTIVE = {"batteryMode":"auto", "overlay":"off", "guiScale":"0", "debugGuiScal
             "overrideHeight":"0", "overrideWidth":"0", "autoMaxFps":"true", "targetFps":"0",
             "dynamicResolution":"false", "upscaling":"native", "resolutionScale":"50", "hdr":"auto"}
 PRIVATE = {"fullscreen", "exclusiveFullscreen", "spatialGui", "lastServer", "soundDevice",
-           "fullscreenResolution", "maxFps", "joinedFirstServer"}
+           "fullscreenResolution", "maxFps", "joinedFirstServer", "tutorialStep",
+           "skipMultiplayerWarning", "onboardAccessibility"}
 
 
 def run(*args, **kwargs):

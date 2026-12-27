@@ -53,7 +53,7 @@ class Package(unittest.TestCase):
         (player/"resourcepacks").mkdir(parents=True)
         for key in ["options.txt", "horizon-graphics.txt", "horizon-extras.txt", "horizon-mods.txt"]:
             dev.put(player/key, "")
-        dev.put(player/"options.txt", "fullscreen:false\nlastServer:private\nguiScale:6\n")
+        dev.put(player/"options.txt", "fullscreen:false\nlastServer:private\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nonboardAccessibility:false\nguiScale:6\n")
         dev.put(player/"horizon-graphics.txt", "resolutionScale:80\noverlay:fps\nhdr:on\n")
         dev.put(player/"horizon-mods.txt", "mod.mcui:false\nmod.personal:true\nmod.chunkmap:true\nmod.world_atlas:false\nmod.xaero_minimap:false\n")
         dev.put(player/"horizon-mods/personal.hmod", b"not managed")

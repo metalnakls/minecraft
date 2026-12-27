@@ -89,8 +89,15 @@ func syncProfile(_ source:URL,_ root:URL,_ tag:String,checkOnly:Bool=false)throw
         let config = !path.contains("/") && path.hasSuffix(".txt") || path.hasSuffix(".properties") && path.hasPrefix("config/") || path.hasPrefix("shaderpacks/.horizon-options/")
         if config {
             let sep:Character=path.contains("/") ? "=" : ":"
-            let previous=old.settings[path] ?? [:]
-            let defaults=pairs(exists(src) ? try String(contentsOf:src,encoding:.utf8) : "",sep)
+            var previous=old.settings[path] ?? [:]
+            var defaults=pairs(exists(src) ? try String(contentsOf:src,encoding:.utf8) : "",sep)
+            if path=="options.txt" {
+                // A missing default used to delete progress matching an older receipt.
+                for key in ["tutorialStep","skipMultiplayerWarning","joinedFirstServer","onboardAccessibility"] {
+                    previous.removeValue(forKey:key)
+                    defaults.removeValue(forKey:key)
+                }
+            }
             let original=exists(dst) ? try String(contentsOf:dst,encoding:.utf8) : ""
             let current=pairs(original,sep)
             var result=current

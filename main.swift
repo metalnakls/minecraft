@@ -1,6 +1,4 @@
 import AppKit
-import ImageIO
-import UniformTypeIdentifiers
 import CryptoKit
 import Darwin
 
@@ -51,42 +49,6 @@ func player()throws->String {
         if validName(name) {try put(Data(("name:"+name+"\n").utf8),file);return name.lowercased()}
     }
     exit(0)
-}
-// Invoked only by a click on the Home character. The child owns a native
-// panel and sends bytes over its pipe. No file path enters game data.
-func pickSkin() throws {
-    let application = NSApplication.shared
-    application.setActivationPolicy(.accessory)
-    let game = NSRunningApplication(processIdentifier: getppid())
-    let panel = NSOpenPanel()
-    panel.allowedContentTypes = [.png]
-    panel.canChooseDirectories = false
-    panel.allowsMultipleSelection = false
-    application.activate(ignoringOtherApps: true)
-    defer { game?.activate(options: []) }
-    while panel.runModal() == .OK, let url = panel.url {
-        do {
-            let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey]
-            let values = try url.resourceValues(forKeys: keys)
-            let limit = 2 * 1024 * 1024
-            guard values.isRegularFile == true, let size = values.fileSize, (33...limit).contains(size)
-            else { throw CocoaError(.fileReadCorruptFile) }
-            let file = try FileHandle(forReadingFrom: url)
-            defer { try? file.close() }
-            guard let data = try file.read(upToCount: limit+1), data.count == size,
-                  data.starts(with: [137,80,78,71,13,10,26,10]),
-                  Array(data[16..<20]) == [0,0,0,64],
-                  Array(data[20..<24]) == [0,0,0,64] || Array(data[20..<24]) == [0,0,0,32],
-                  let src = CGImageSourceCreateWithData(data as CFData, nil),
-                  CGImageSourceGetCount(src) == 1,
-                  CGImageSourceCreateImageAtIndex(src, 0, nil) != nil
-            else { throw CocoaError(.fileReadCorruptFile) }
-            try FileHandle.standardOutput.write(contentsOf: data)
-            return
-        } catch {
-            NSAlert(error: error).runModal()
-        }
-    }
 }
 func exclude(_ dir:URL)throws {
     try mkdir(dir)
@@ -192,10 +154,6 @@ func start()throws {
     unsetenv("MCR_UPDATE_FAILED")
     try retainGameLock(lock)
     try handoff("game-launch",args)
-}
-if args==["--pick-skin"] {
-    do { try pickSkin() } catch { exit(1) }
-    exit(0)
 }
 if args.first=="--updates" {
     guard args.count==3,let parent=Int32(args[1]),parent>1,parent==getppid(),

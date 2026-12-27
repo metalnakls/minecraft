@@ -16,9 +16,16 @@ import Foundation
         try save(release,"resourcepacks/b.zip","B")
         try syncProfile(release,player,"one")
         precondition(text(player.appendingPathComponent("options.txt")) != nil)
-        try save(player,"options.txt","guiScale:3\nscroll:1\n")
+        // The player matched an older release. Its next version drops two keys
+        // and ships the other two as if the player had never launched.
+        let progress="tutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nonboardAccessibility:false\n"
+        let legacy=player.appendingPathComponent(".mcr-release.json")
+        var previous=try JSONDecoder().decode(Receipt.self,from:Data(contentsOf:legacy))
+        previous.settings["options.txt"]!.merge(pairs(progress,":")) { _,value in value }
+        try put(JSONEncoder().encode(previous),legacy)
+        try save(player,"options.txt","guiScale:3\nscroll:1\n"+progress)
         try save(player,"resourcepacks/b.zip","personal")
-        try save(release,"options.txt","guiScale:1\nscroll:2\n")
+        try save(release,"options.txt","guiScale:1\nscroll:2\ntutorialStep:movement\nskipMultiplayerWarning:false\n")
         try save(release,"resourcepacks/b.zip","C")
         try fm.removeItem(at:release.appendingPathComponent("horizon-mods/a.hmod"))
         try save(release,"native/horizon-native-mods/spatial_gui/horizon-mod.toml","installed")
@@ -27,7 +34,7 @@ import Foundation
         try syncProfile(release,player,"two")
         precondition(text(player.appendingPathComponent("native/horizon-native-mods/spatial_gui/horizon-mod.toml"))=="installed")
         precondition(pairs(text(player.appendingPathComponent("horizon-mods.txt"))!,":")==["mod.flesh_to_leather":"false","mod.spatial_gui":"true"])
-        precondition(text(player.appendingPathComponent("options.txt"))=="guiScale:3\nscroll:2\n")
+        precondition(text(player.appendingPathComponent("options.txt"))=="guiScale:3\nscroll:2\n"+progress)
         precondition(text(player.appendingPathComponent("resourcepacks/b.zip"))=="personal")
         precondition(!exists(player.appendingPathComponent("horizon-mods/a.hmod")))
         let java=base.appendingPathComponent("java")

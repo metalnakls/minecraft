@@ -46,15 +46,16 @@ Command or Option opens Horizon. Cache and staging exclusions use Foundation
 on the named folder only. Never enumerate backup volumes inside the game.
 
 Profile.swift merges settings per key and content per file against the last
-release receipt. Changes to local files are overrides. A first import keeps
+release receipt. Tutorial progress and dismissed prompts belong to the player and
+are excluded from update defaults. Changes to local files are overrides. A first import keeps
 existing values. The updater checks the merge before showing the update
 button and the installer repeats it before swapping the app. A local native
 code conflict stops the update. Exact previously shipped files omitted from
 the 3.0 receipt are identified by their hashes in `profile-legacy.json`.
 Java saves are linked, never shipped. Never open the same
 world concurrently. Selecting the player on Home opens the native macOS PNG picker. MCUI
-keeps up to 22 distinct appearances per profile. The picker process returns
-only the selected PNG bytes and does not store paths. The launcher no longer
+keeps up to 22 distinct appearances per profile. The sheet opens on the game
+window and only the decoded appearance is saved. The launcher no longer
 fetches or bundles the old username roster. MCUI can import the existing
 local skin for that profile.
 
