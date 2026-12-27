@@ -17,6 +17,11 @@ import Foundation
         let item = GameResources.Index.Object(hash:sha,size:3)
         let plan = try GameResources.objects(.init(objects:["sound":item,"duplicate":item]))
         precondition(plan.count == 1 && plan[0].url == file.url)
+        let icon = GameResources.Index.Object(hash:String(repeating:"0",count:40),size:1)
+        let migration = try GameResources.objects(.init(objects:[
+            "icons/icon_128x128.png":icon, "realms/lang/en_us.json":icon,
+            "minecraft/lang/en_us.json":item, "icons/shared.png":item]))
+        precondition(migration.count == 1 && migration[0].sha1 == sha)
         let unsafe = GameResources.Index.Object(hash:"../unexpected",size:3)
         precondition((try? GameResources.objects(.init(objects:["path":unsafe]))) == nil)
         print("Resource URL, hash, size and deduplication checks passed")

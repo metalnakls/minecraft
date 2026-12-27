@@ -156,14 +156,20 @@ struct GameResources {
         }
     }
 
+    // Horizon imports game assets. Launcher icons and Realms translations never
+    // reach the prepared directory and would force a download on every migration.
+    static func required(_ name: String) -> Bool {
+        !name.hasPrefix("icons/") && !name.hasPrefix("realms/lang/")
+    }
+
     static func objects(_ index: Index) throws -> [File] {
         var unique = [String:File]()
-        for object in index.objects.values {
+        for (name, object) in index.objects {
             let hash = object.hash
             let url = "https://resources.download.minecraft.net/\(hash.prefix(2))/\(hash)"
             let file = File(sha1: hash, size: object.size, url: url)
             _ = try file.validated(host:"resources.download.minecraft.net")
-            unique[hash] = file
+            if required(name) { unique[hash] = file }
         }
         guard !unique.isEmpty else { throw Failure("Empty Minecraft asset index.") }
         return unique.values.sorted { $0.sha1 < $1.sha1 }
@@ -211,7 +217,7 @@ struct GameResources {
                   !name.contains("\\"), !name.contains("\0") else {
                 throw Failure("Invalid Minecraft resource reference.")
             }
-            names[item.hash] = "assets/" + name
+            if Self.required(name) { names[item.hash] = "assets/" + name }
         }
         let sources = previous
         try await withThrowingTaskGroup(of:Void.self) { group in
