@@ -81,6 +81,20 @@ def revision():
     return git(ENGINE, "rev-parse", "HEAD")
 
 
+def report_upstream(pin):
+    """Compare the selected engine with the last fetch even for an offline build."""
+    tip = git(ENGINE, "for-each-ref", "--format=%(objectname)", "refs/remotes/origin/main")
+    if not tip:
+        print("warning: no fetched Horizon origin/main to compare with", file=sys.stderr)
+        return
+    missing = int(git(ENGINE, "rev-list", "--count", f"{pin}..{tip}"))
+    if missing:
+        print(f"warning: engine {pin[:10]} lacks {missing} commits from fetched Horizon origin/main {tip}",
+              file=sys.stderr)
+    else:
+        print(f"engine {pin[:10]} includes fetched Horizon origin/main {tip}", flush=True)
+
+
 def sha(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -740,6 +754,8 @@ def main():
     parser.add_argument("--deep", action="store_true", help="rehash the SDK")
     args = parser.parse_args()
     pin = revision()
+    if args.task in ("doctor", "sdk"):
+        report_upstream(pin)
     if args.task == "doctor":
         return doctor(pin, args.deep)
     # An SDK build holds its own lease. It must not block source checks or

@@ -140,8 +140,13 @@ The shader mod lives in `metal_shaders/` and is linked from `mods/`.
 The launcher finds the workspace from its own location. Move the entire folder
 as a unit including hidden Git data and symlinks.
 
-Review current engine changes
-with `git -C horizon diff --stat origin/main...HEAD` from the workspace root.
+Before an upstream update run `git -C horizon fetch --no-tags origin main` from
+the workspace root. Review the actual tip and its game version. After merging
+run `./dev doctor` and check that the engine includes the reviewed tip.
+Both doctor and `./dev sdk` report the last fetched origin/main and any
+missing commits. They work offline. A matching game version alone cannot
+establish which fixes the engine includes.
+Review local changes with `git -C horizon diff --stat origin/main...HEAD`.
 Use `git -C mods/mcui log` or `git -C mods/metal_shaders log` for mod history.
 The historical imports in Horizon do not represent the current mod sources.
 
