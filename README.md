@@ -48,9 +48,11 @@ button and the installer repeats it before swapping the app. A local native
 code conflict stops the update. Exact previously shipped files omitted from
 the 3.0 receipt are identified by their hashes in `profile-legacy.json`.
 Java saves are linked, never shipped. Never open the same
-world concurrently. The public docs/skins/index.txt lists lowercase username,
-model and SHA-256. Both peers resolve the roster locally. Existing custom
-skins and authenticated textures take precedence.
+world concurrently. Selecting the player on Home opens the native macOS PNG picker. MCUI
+keeps up to 22 distinct appearances per profile. The picker process returns
+only the selected PNG bytes and does not store paths. The launcher no longer
+fetches or bundles the old username roster. MCUI can import the existing
+local skin for that profile.
 
 ## App icon
 

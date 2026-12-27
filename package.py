@@ -305,14 +305,6 @@ def bundle_resources(resources, tag):
     for name in ("docs/install.sh","LICENSE","THIRD_PARTY_NOTICES.md","profile-legacy.json"):
         clone(HERE / name, resources / Path(name).name)
     dev.put(resources / "tag", tag)
-    roster = HERE / "docs/skins"
-    for row in (roster / "index.txt").read_text().splitlines():
-        name, model, expected = row.split()
-        require(re.fullmatch("[a-z0-9_]{1,16}", name) and model in ("classic","slim"), "Invalid skin row")
-        skin = roster / f"{name}.png"
-        require(sha(skin) == expected, f"Invalid skin: {name}")
-        clone(skin, resources / "skins" / skin.name)
-    clone(roster / "index.txt", resources / "skins/index.txt")
 
 
 def profile_revision(resources, pin):

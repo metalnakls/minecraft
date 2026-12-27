@@ -1,4 +1,6 @@
 import AppKit
+import ImageIO
+import UniformTypeIdentifiers
 import CryptoKit
 import Darwin
 
@@ -50,15 +52,41 @@ func player()throws->String {
     }
     exit(0)
 }
-func fetch(_ path:String)->Data? {
-    let p=Process(),out=Pipe()
-    p.executableURL=URL(fileURLWithPath:"/usr/bin/curl")
-    p.arguments=["-fsS","--max-time","2","--max-filesize","65536","https://metalnakls.github.io/minecraft/skins/"+path]
-    p.standardOutput=out
-    do {try p.run()} catch{return nil}
-    let data=out.fileHandleForReading.readDataToEndOfFile()
-    p.waitUntilExit()
-    return p.terminationStatus==0 && data.count<=65536 ? data : nil
+// Invoked only by a click on the Home character. The child owns a native
+// panel and sends bytes over its pipe. No file path enters game data.
+func pickSkin() throws {
+    let application = NSApplication.shared
+    application.setActivationPolicy(.accessory)
+    let game = NSRunningApplication(processIdentifier: getppid())
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [.png]
+    panel.canChooseDirectories = false
+    panel.allowsMultipleSelection = false
+    application.activate(ignoringOtherApps: true)
+    defer { game?.activate(options: []) }
+    while panel.runModal() == .OK, let url = panel.url {
+        do {
+            let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey]
+            let values = try url.resourceValues(forKeys: keys)
+            let limit = 2 * 1024 * 1024
+            guard values.isRegularFile == true, let size = values.fileSize, (33...limit).contains(size)
+            else { throw CocoaError(.fileReadCorruptFile) }
+            let file = try FileHandle(forReadingFrom: url)
+            defer { try? file.close() }
+            guard let data = try file.read(upToCount: limit+1), data.count == size,
+                  data.starts(with: [137,80,78,71,13,10,26,10]),
+                  Array(data[16..<20]) == [0,0,0,64],
+                  Array(data[20..<24]) == [0,0,0,64] || Array(data[20..<24]) == [0,0,0,32],
+                  let src = CGImageSourceCreateWithData(data as CFData, nil),
+                  CGImageSourceGetCount(src) == 1,
+                  CGImageSourceCreateImageAtIndex(src, 0, nil) != nil
+            else { throw CocoaError(.fileReadCorruptFile) }
+            try FileHandle.standardOutput.write(contentsOf: data)
+            return
+        } catch {
+            NSAlert(error: error).runModal()
+        }
+    }
 }
 func exclude(_ dir:URL)throws {
     try mkdir(dir)
@@ -68,45 +96,6 @@ func exclude(_ dir:URL)throws {
     try local.setResourceValues(values)
     guard getxattr(dir.path,"com.apple.metadata:com_apple_backup_excludeItem",nil,0,0,0)>0 else{
         throw Failure("Could not exclude local cache from backups.")
-    }
-}
-func skins(_ name:String,_ online:Bool)throws {
-    let bundle=res.appendingPathComponent("skins")
-    let cache=root.appendingPathComponent("cache/player-skins")
-    let live=online ? fetch("index.txt") : nil
-    let snapshot=cache.appendingPathComponent("index.txt")
-    let roster=live.map{String(decoding:$0,as:UTF8.self)} ?? text(snapshot) ?? text(bundle.appendingPathComponent("index.txt")) ?? ""
-    var valid=Set<String>()
-    for row in roster.split(separator:"\n").prefix(64) {
-        let f=row.split(separator:" ").map(String.init)
-        guard f.count==3, validName(f[0]), ["slim","classic"].contains(f[1]),f[2].count==64 else{continue}
-        let user=f[0].lowercased(),key=user+".png"
-        valid.insert(user)
-        let file=cache.appendingPathComponent(key)
-        if (try? digest(Data(contentsOf:file))) != f[2] {
-            var data=try? Data(contentsOf:bundle.appendingPathComponent(key))
-            if data.map(digest) != f[2] && online { data=fetch(key) }
-            guard let bytes=data,digest(bytes)==f[2],bytes.count>=24,
-                Array(bytes.prefix(8))==[137,80,78,71,13,10,26,10],
-                Array(bytes[16..<24])==[0,0,0,64,0,0,0,64] else{continue}
-            try put(bytes,file)
-        }
-        let model=cache.appendingPathComponent(user+".slim")
-        if f[1]=="slim" && !exists(model){try put(Data(),model)}
-        if f[1]=="classic" && exists(model){try fm.removeItem(at:model)}
-    }
-    if let live=live,!valid.isEmpty {
-        try put(live,snapshot)
-        for file in try fm.contentsOfDirectory(at:cache,includingPropertiesForKeys:nil)
-            where ["png","slim"].contains(file.pathExtension) && !valid.contains(file.deletingPathExtension().lastPathComponent) {
-            try fm.removeItem(at:file)
-        }
-    }
-    setenv("MCR_SHARED_SKINS",cache.path,1)
-    let file=cache.appendingPathComponent(name+".png")
-    if exists(file) {
-        setenv("HORIZON_OFFLINE_SKIN",file.path,1)
-        setenv("HORIZON_OFFLINE_SKIN_MODEL",exists(cache.appendingPathComponent(name+".slim")) ? "slim":"classic",1)
     }
 }
 // Prefer the player's already-installed packs. Avoid republishing restricted archives.
@@ -180,13 +169,20 @@ func start()throws {
     let revision=text(res.appendingPathComponent("profile-revision")) ?? tag
     try syncProfile(res.appendingPathComponent("defaults"),root,tag+"-"+revision)
     setenv("MCR_NATIVE_DIR",root.appendingPathComponent("native").path,1)
-    try skins(name,online)
+    // MCUI owns the personal history. The previous per-name cache is
+    // read once by the picker for this profile, never as a public roster.
+    setenv("MCR_SKIN_PROFILE",name,1)
+    unsetenv("MCR_SHARED_SKINS")
     if args==["--check-profile"] {print(name,ProcessInfo.processInfo.environment["HORIZON_OFFLINE_SKIN"] ?? "default");return}
     unsetenv("MCR_UPDATE_DIR")
     if online {backgroundUpdates()}
     unsetenv("MCR_UPDATE_FAILED")
     try retainGameLock(lock)
     try handoff("game-launch",args)
+}
+if args==["--pick-skin"] {
+    do { try pickSkin() } catch { exit(1) }
+    exit(0)
 }
 if args.first=="--updates" {
     guard args.count==3,let parent=Int32(args[1]),parent>1,parent==getppid(),

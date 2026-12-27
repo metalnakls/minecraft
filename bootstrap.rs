@@ -112,18 +112,17 @@ fn run() -> io::Result<()> {
         .stdout(log.try_clone()?)
         .stderr(log);
     // Neither render settings nor the selected world are forced at each start.
-    // Keep the one offline identity in horizon-player.txt; a skin is optional.
-    if data.join("skin.png").is_file() {
+    // A legacy skin remains available as an import source. OnceLock
+    // offline skins cannot be switched live by the Home picker.
+    if env::var_os("MCR_SKIN_PROFILE").is_some() {
+        cmd.env_remove("HORIZON_OFFLINE_SKIN");
+        cmd.env_remove("HORIZON_OFFLINE_SKIN_MODEL");
+    } else if data.join("skin.png").is_file() {
         cmd.env("HORIZON_OFFLINE_SKIN", data.join("skin.png"));
-        let model =
-            fs::read_to_string(data.join("skin-model.txt")).unwrap_or_else(|_| "classic".into());
+        let model = fs::read_to_string(data.join("skin-model.txt")).unwrap_or_default();
         cmd.env(
             "HORIZON_OFFLINE_SKIN_MODEL",
-            if model.trim() == "slim" {
-                "slim"
-            } else {
-                "classic"
-            },
+            if model.trim() == "slim" { "slim" } else { "classic" },
         );
     }
     Err(cmd.exec())
