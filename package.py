@@ -39,7 +39,8 @@ def check_release_mods(ids):
 
 
 
-ADAPTIVE = {"batteryMode":"auto", "overlay":"off", "guiScale":"0", "debugGuiScale":"0",
+ADAPTIVE = {"key_key.togglePerspective":"key.keyboard.backslash",
+            "batteryMode":"auto", "overlay":"off", "guiScale":"0", "debugGuiScale":"0",
             "overrideHeight":"0", "overrideWidth":"0", "autoMaxFps":"true", "targetFps":"0",
             "dynamicResolution":"false", "upscaling":"native", "resolutionScale":"50", "hdr":"auto"}
 PRIVATE = {"fullscreen", "exclusiveFullscreen", "spatialGui", "lastServer", "soundDevice",
