@@ -12,6 +12,7 @@ Updated 2026-12-27 · launcher branch `rust`
 - Sleep height warning · metalnakls · Investigate the intermittent 319 build height warning when using a bed. Record the targeted block, hand and packet order.
 - Sugar cane · metalnakls · Queued. Check delayed breaking against instant breaking on local and hosted worlds. Compare acknowledgement timing, prediction and relevant server mods.
 - Campfire HUD · metalnakls · In progress. Hide Healing Campfire regeneration in the top-right display only. Keep it in inventory. Preserve potion icons and other effects.
+- Panorama FOV · metalnakls · Queued. Compare nonstandard fields of view including 84° with the default. Check Home, joining, gameplay and the return transition separately.
 - Player settings · metalnakls · Restore the last known FOV, bindings and controller preferences after comparing earlier versions. Preserve player settings across asset refreshes and upgrades. Keep intentional changes.
 - Distant Horizons coverage · metalnakls · Queued. Confirm active provider in the renderer. Selecting DH showed missing terrain and floating objects during rain. The built-in LOD path had been in use. Compare like-for-like and track fallbacks.
 - Built-in LOD gaps · metalnakls · Queued separately. Reproduce holes along slopes and near the boundary with full terrain. Keep the unmerged LOD changes on hold.
