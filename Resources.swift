@@ -1,8 +1,56 @@
 import AppKit
 import CryptoKit
 
-// The signed app pins Mojang's version document. The document pins the client and
-// index. Only the index supplies object hashes. No manifest-controlled file paths.
+// Only the destination app's preparer can accept a directory. The manifest
+// version here is used to select a cache and explain a failed upgrade.
+struct AssetError: LocalizedError {
+    let found: String?
+    let expected: String?
+    var mismatch: Bool { found != nil && expected != nil && found != expected }
+    var errorDescription: String? { mismatch ? "assets version is wrong" : "wrong assets" }
+    var recoverySuggestion: String? {
+        if let found, let expected, found != expected {
+            return "\(found) → \(expected)\nconnect to the internet and open minecraft again"
+        }
+        return "open minecraft again to resume setup"
+    }
+}
+
+struct AssetLocation {
+    let version: String
+    let legacy, directory, cache: URL
+
+    init(bundle: URL, root: URL) throws {
+        let lock = try JSONDecoder().decode(GameResources.Lock.Root.self, from:
+            Data(contentsOf: bundle.appendingPathComponent("research-lock.json"))).minecraft
+        guard Self.valid(lock.version) else { throw AssetError(found:nil, expected:nil) }
+        version = lock.version
+        legacy = root.appendingPathComponent("resources")
+        struct Layout: Decodable { let output_version: UInt32 }
+        let stamp = try JSONDecoder().decode(Layout.self, from:
+            Data(contentsOf: bundle.appendingPathComponent("horizon-prepare.json")))
+        directory = root.appendingPathComponent("cache/game-assets/\(version).\(stamp.output_version)")
+        cache = root.appendingPathComponent("cache/first-launch")
+    }
+
+    static func valid(_ version: String) -> Bool {
+        version.utf8.count <= 48 && version.range(of:#"^[0-9]+(\.[0-9]+)+\z"#,options:.regularExpression) != nil
+    }
+
+    static func recorded(_ directory: URL) -> String? {
+        struct Stamp: Decodable { let minecraft: String }
+        let path = directory.appendingPathComponent("horizon-resources.json")
+        guard let data = try? Data(contentsOf: path),
+              let stamp = try? JSONDecoder().decode(Stamp.self, from: data),
+              valid(stamp.minecraft) else { return nil }
+        return stamp.minecraft
+    }
+
+    var current: URL { exists(directory) ? directory : legacy }
+}
+
+// The signed app pins the version document. It pins the client and index.
+// Only the index supplies object hashes. All writes use hash-based paths.
 struct GameResources {
     struct Lock: Decodable {
         let version, manifest_sha1, client_sha1: String
@@ -53,6 +101,18 @@ struct GameResources {
     let installed: URL?
     let online: Bool
     let report: @Sendable (String) -> Void
+
+    // Installed files are read-only candidates. The signed index still has
+    // to match every byte before the preparer sees a reused object.
+    var previous: [URL] {
+        let versions = output.deletingLastPathComponent()
+        let legacy = versions.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("resources")
+        let other = (try? fm.contentsOfDirectory(at:versions,includingPropertiesForKeys:nil)) ?? []
+        return (other.filter { AssetLocation.valid($0.lastPathComponent) } + [legacy]).filter {
+            (try? fm.destinationOfSymbolicLink(atPath:$0.path)) == nil && exists($0)
+        }
+    }
 
     func run(_ arguments: [String]) throws -> Bool {
         let task = Process()
@@ -142,7 +202,18 @@ struct GameResources {
         } ?? []
         try await obtain(game.downloads.client,host:"piston-data.mojang.com",at:jar,reuse:jars,session:session)
         try await obtain(game.assetIndex,host:meta,at:index,reuse:[],session:session)
-        let files = try Self.objects(JSONDecoder().decode(Index.self,from:Data(contentsOf:index)))
+        let inventory = try JSONDecoder().decode(Index.self,from:Data(contentsOf:index))
+        let files = try Self.objects(inventory)
+        var names = [String:String]()
+        for (name,item) in inventory.objects {
+            let parts = name.components(separatedBy:"/")
+            guard !parts.contains(""), !parts.contains("."), !parts.contains(".."),
+                  !name.contains("\\"), !name.contains("\0") else {
+                throw Failure("Invalid Minecraft resource reference.")
+            }
+            names[item.hash] = "assets/" + name
+        }
+        let sources = previous
         try await withThrowingTaskGroup(of:Void.self) { group in
             report("Checking and downloading files · 0 of \(files.count)")
             for (i,file) in files.enumerated() {
@@ -152,9 +223,15 @@ struct GameResources {
                     let done = i - 7
                     if done % 20 == 0 { report("Checking and downloading files · \(done) of \(files.count)") }
                 }
+                let relative = names[file.sha1]
                 group.addTask {
                     let key = "objects/\(file.sha1.prefix(2))/\(file.sha1)"
-                    let previous = installed.map { [$0.appendingPathComponent("assets/"+key)] } ?? []
+                    var previous = installed.map { [$0.appendingPathComponent("assets/"+key)] } ?? []
+                    if let relative {
+                        for source in sources where !linked(source,relative) {
+                            previous.append(source.appendingPathComponent(relative))
+                        }
+                    }
                     try await obtain(file,host:"resources.download.minecraft.net",at:assets.appendingPathComponent(key),
                                      reuse:previous,session:session)
                 }
@@ -198,19 +275,44 @@ private final class ResourceProgress: @unchecked Sendable {
     }
 }
 
+@discardableResult
 func prepareResources(tool: URL, bundle: URL, root: URL, installed: URL?,
-                      interactive: Bool, online: Bool, excludeCache: (URL)throws->Void) throws {
-    let output = root.appendingPathComponent("resources")
-    let cache = root.appendingPathComponent("cache/first-launch")
-    let status = ResourceProgress()
-    let job = GameResources(tool: tool, bundle: bundle, cache: cache, output: output,
-                            installed: installed, online: online, report: { status.update($0) })
-    if try job.ready(output) { return }
-    guard !exists(output) else { throw Failure("Existing game resources need repair. No files were replaced.") }
-    guard (try? fm.destinationOfSymbolicLink(atPath:cache.path)) == nil else {
-        throw Failure("Unexpected link in the resource cache.")
+                      interactive: Bool, online: Bool, excludeCache: (URL)throws->Void) throws -> URL {
+    var failure = AssetError(found:nil,expected:nil)
+    do {
+        let location = try AssetLocation(bundle:bundle,root:root)
+        guard !linked(root,"cache/game-assets/\(location.directory.lastPathComponent)/horizon-resources.json"),
+              !linked(root,"cache/first-launch") else { throw failure }
+        let status = ResourceProgress()
+        let job = GameResources(tool:tool, bundle:bundle, cache:location.cache,
+                                output:location.directory, installed:installed,
+                                online:online, report:{ status.update($0) })
+        if try job.ready(location.directory) { return location.directory }
+        let legacy = linked(root,"resources/horizon-resources.json") ? nil : AssetLocation.recorded(location.legacy)
+        if legacy == location.version, try job.ready(location.legacy) { return location.legacy }
+
+        // Keep the running game and rollback on their current resource set.
+        // Never replace an unknown directory, even after a failed verification.
+        let found = exists(location.directory) ? AssetLocation.recorded(location.directory) : legacy
+        failure = AssetError(found:found,expected:location.version)
+        guard !exists(location.directory) else { throw failure }
+        let parent = location.directory.deletingLastPathComponent()
+        try excludeCache(parent)
+        let lock = open(parent.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        guard lock >= 0 else { throw failure }
+        defer { close(lock) }
+        guard flock(lock, LOCK_EX | LOCK_NB) == 0 else { throw failure }
+        if try job.ready(location.directory) { return location.directory }
+        try excludeCache(location.cache)
+        try prepareInBackground(job, status, interactive)
+        return location.directory
+    } catch {
+        fputs("Minecraft: \(error.localizedDescription)\n",stderr)
+        throw failure
     }
-    try excludeCache(cache)
+}
+
+private func prepareInBackground(_ job: GameResources, _ status: ResourceProgress, _ interactive: Bool) throws {
     var panel: NSPanel?
     var label: NSTextField?
     if interactive {
@@ -237,10 +339,8 @@ func prepareResources(tool: URL, bundle: URL, root: URL, installed: URL?,
     while true {
         let (message,result) = status.current()
         if let result {
-            do { try result.get(); return }
-            catch {
-                throw Failure("\(error.localizedDescription) Open Minecraft again to resume setup.")
-            }
+            try result.get()
+            return
         }
         if let label {
             if label.stringValue != message { label.stringValue = message }

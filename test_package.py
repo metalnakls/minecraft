@@ -70,7 +70,8 @@ class Package(unittest.TestCase):
         for name in ["native-mods.json", "profile-legacy.json", "defaults/options.txt", "defaults/native/a.dylib"]:
             dev.put(self.root/name,b"original")
         last=package.profile_revision(self.root,"pin")
-        for name in ["defaults/options.txt", "defaults/native/a.dylib", "native-mods.json"]:
+        for name in ["defaults/options.txt", "defaults/native/a.dylib", "native-mods.json",
+                     "import/research-lock.json", "import/horizon-prepare.json"]:
             dev.put(self.root/name,b"edited")
             current=package.profile_revision(self.root,"pin")
             self.assertNotEqual(last,current)

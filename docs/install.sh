@@ -45,5 +45,9 @@ app="$stage/Minecraft.app"
 codesign --verify --deep --strict "$app"
 [ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = tsmc.mcr ]
 [ "$(cat "$app/Contents/Resources/tag")" = "$tag" ]
+# A cache may be cleared while an update waits for a clean game exit.
+if [ "$mode" = local ] || [ "$mode" = update ]; then
+    "$app/Contents/MacOS/Minecraft" --prepare-assets
+fi
 "$app/Contents/MacOS/Minecraft" --install-at "$target"
 if [ "$mode" = install ];then open "$target";fi

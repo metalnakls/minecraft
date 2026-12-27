@@ -131,7 +131,19 @@ func handoff(_ file:String,_ arguments:[String]) throws -> Never {
     execv(path,argv)
     throw Failure(String(cString:strerror(errno)))
 }
+func assets(for candidate: URL, interactive: Bool) throws -> URL {
+    let contents = candidate.appendingPathComponent("Contents")
+    return try prepareResources(tool:contents.appendingPathComponent("MacOS/horizon-prepare"),
+                                bundle:contents.appendingPathComponent("Resources/import"), root:root,
+                                installed:env["MCR_DATA_DIR"] == nil ? support.appendingPathComponent("minecraft") : nil,
+                                interactive:interactive, online:env["MCR_OFFLINE"] == nil, excludeCache:exclude)
+}
+
 func start()throws {
+    if args==["--prepare-assets"] {
+        _ = try assets(for:app,interactive:false)
+        return
+    }
     let installing=args.count==2 && args.first=="--install-at"
     if args==["--verify-payload"] || installing {
         guard let tag=text(res.appendingPathComponent("tag"))?.trimmingCharacters(in:.whitespacesAndNewlines),
@@ -140,6 +152,10 @@ func start()throws {
         if installing {try replace(URL(fileURLWithPath:args[1]))}
         else {print("Verified",tag)}
         return
+    }
+    if args.contains("--print-paths"), env["MCR_RESOURCES_DIR"] == nil,
+       let location = try? AssetLocation(bundle:res.appendingPathComponent("import"), root:root) {
+        setenv("MCR_RESOURCES_DIR",location.current.path,1)
     }
     if args.contains("--print-paths") || args.contains("--launcher"){try handoff("game-launch",args)}
     if args.isEmpty && !NSEvent.modifierFlags.intersection([.command,.option]).isEmpty {
@@ -158,12 +174,7 @@ func start()throws {
     }
     let online=env["MCR_DATA_DIR"]==nil && env["MCR_OFFLINE"]==nil
     let name=try player()
-    if env["MCR_RESOURCES_DIR"]==nil {
-        try prepareResources(tool:bin.appendingPathComponent("horizon-prepare"),
-                             bundle:res.appendingPathComponent("import"), root:root,
-                             installed:env["MCR_DATA_DIR"] == nil ? support.appendingPathComponent("minecraft") : nil,
-                             interactive:args.isEmpty, online:env["MCR_OFFLINE"] == nil, excludeCache:exclude)
-    }
+    let prepared = env["MCR_RESOURCES_DIR"] == nil ? try assets(for:app,interactive:args.isEmpty) : nil
     if env["MCR_DATA_DIR"]==nil {try linkWorlds(root,support.appendingPathComponent("minecraft"))}
     try? importPacks(online)
     let revision=text(res.appendingPathComponent("profile-revision")) ?? tag
@@ -176,6 +187,8 @@ func start()throws {
     if args==["--check-profile"] {print(name,ProcessInfo.processInfo.environment["HORIZON_OFFLINE_SKIN"] ?? "default");return}
     unsetenv("MCR_UPDATE_DIR")
     if online {backgroundUpdates()}
+    // Only this client gets the selected path. A new updater must select its own.
+    if let prepared {setenv("MCR_RESOURCES_DIR",prepared.path,1)}
     unsetenv("MCR_UPDATE_FAILED")
     try retainGameLock(lock)
     try handoff("game-launch",args)
@@ -208,6 +221,13 @@ if args.count==2 && args[0]=="--verify-feed" {
 if args.isEmpty {_ = NSApplication.shared}
 do {try start()} catch {
     fputs(error.localizedDescription+"\n",stderr)
-    if args.isEmpty {NSAlert(error:error).runModal()}
+    if args.isEmpty {
+        if let issue = error as? AssetError {
+            let alert = NSAlert()
+            alert.messageText = issue.localizedDescription
+            alert.informativeText = issue.recoverySuggestion ?? ""
+            alert.runModal()
+        } else {NSAlert(error:error).runModal()}
+    }
     exit(1)
 }

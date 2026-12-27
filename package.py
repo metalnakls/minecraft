@@ -297,6 +297,7 @@ def icon(contents, icons, tag):
 def bundle_resources(resources, tag):
     src = dev.ENGINE
     clone(src / "research-lock.json", resources / "import/research-lock.json")
+    clone(dev.resource_path() / "horizon-prepare.json", resources / "import/horizon-prepare.json")
     # Only the classified computed tables travel with the app. Each player
     # downloads the pinned client and its assets directly from Mojang.
     run(dev.FAST / "horizon-prepare", "pack-facts",
@@ -311,6 +312,7 @@ def profile_revision(resources, pin):
     # Defaults-only releases must advance the profile even if the game is unchanged.
     digest = hashlib.sha256(pin.encode())
     for path in [resources / "native-mods.json", resources / "profile-legacy.json",
+                 resources / "import/research-lock.json", resources / "import/horizon-prepare.json",
                  *sorted((resources / "defaults").rglob("*"))]:
         if path.is_file():
             digest.update(str(path.relative_to(resources)).encode() + b"\0" + bytes.fromhex(sha(path)))

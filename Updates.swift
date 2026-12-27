@@ -182,6 +182,13 @@ final class UpdateSession {
             try publish("downloading",1)
         }
     }
+    // Only a digest-checked and signed candidate may supply a preparer.
+    // The current game continues reading its own assets until it exits.
+    func prepareCandidate(_ candidate:URL,_ tag:String)throws {
+        try verifyPayload(candidate,tag)
+        _ = try assets(for:candidate,interactive:false)
+    }
+
     func check(_ current:String)throws->URL? {
         version=""
         try publish("checking")
@@ -215,7 +222,7 @@ final class UpdateSession {
               try run("/usr/bin/ditto",["-x","-k",archive.path,stage.path])==0,
               try run("/usr/bin/codesign",["--verify","--deep","--strict",bundle.path])==0
         else{throw Failure("Invalid release archive or signature")}
-        try verifyPayload(bundle,release.tag)
+        try prepareCandidate(bundle,release.tag)
         if !cached {
             if exists(ready){try fm.removeItem(at:ready)}
             try mkdir(ready)

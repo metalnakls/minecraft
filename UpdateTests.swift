@@ -9,6 +9,12 @@ let app=root.appendingPathComponent("Minecraft.app")
 let res=app.appendingPathComponent("Contents/Resources")
 let bin=app.appendingPathComponent("Contents/MacOS")
 func run(_ path:String,_ args:[String])throws->Int32 {fatalError("Unexpected install")}
+func assets(for candidate:URL,interactive:Bool)throws->URL {
+    precondition(candidate==app && !interactive)
+    let files = candidate.appendingPathComponent("Contents/Resources/import")
+    guard exists(files) else { throw Failure("missing test assets") }
+    return files
+}
 func handoff(_ file:String,_ args:[String])throws->Never {fatalError("Unexpected relaunch")}
 
 @main struct UpdateTests {
@@ -98,6 +104,10 @@ func handoff(_ file:String,_ args:[String])throws->Never {fatalError("Unexpected
         precondition((try? verifyPayload(app,"rust-4.0"))==nil)
         try put(Data("mod".utf8),res.appendingPathComponent("defaults/native/horizon-native-mods/sample/horizon-mod.toml"))
         try verifyPayload(app,"rust-4.0")
+        // A valid app alone must never reach ready when asset setup failed.
+        precondition((try? session.prepareCandidate(app,"rust-4.0")) == nil)
+        try mkdir(res.appendingPathComponent("import"))
+        try session.prepareCandidate(app,"rust-4.0")
         try put(Data("modified".utf8),library)
         precondition((try? verifyPayload(app,"rust-4.0"))==nil)
 

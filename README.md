@@ -25,16 +25,20 @@ the game. Closing the game normally leaves a verified download staged.
 No persistent agent is installed. Offline and isolated launches skip checks.
 
 The launcher asks for a missing username and prepares resources once.
-Resources.swift checks the existing resource folder with Horizon before
-fetching anything. On a clean Mac it downloads Mojang’s pinned client and
-asset index and verifies every required object. Matching local files are
+Resources.swift checks the prepared files with the signed app’s Horizon
+preparer. Older installations can keep using a compatible resources folder.
+New imports live in cache/game-assets by game version and preparer layout.
+A signed update prepares its own assets before the Update button becomes
+available. The installer checks them again before switching apps. Both
+steps keep the running game and earlier installations usable. On a clean
+Mac it downloads Mojang’s pinned client and asset index and verifies every required object. Matching local files are
 reused read-only. An interrupted download resumes from verified objects on
 the next launch. The native preparer assembles a staged folder and adds
 sounds. Only a successful completeness check promotes it to the player
 profile. The player’s Mac runs no Java tools.
 
 At package time `horizon-prepare pack-facts` extracts the computed tables from
-`target/dev/exporters/resources`. Keep that trusted build input current
+`target/dev/exporters/<game version>/resources`. Keep that trusted build input current
 with the engine. Review the tables for distribution before publishing
 (see Horizon’s `docs/prepare-without-java.md`). Do not bundle the game jars,
 asset store, Java exporters or player files.

@@ -20,6 +20,37 @@ import Foundation
         let unsafe = GameResources.Index.Object(hash:"../unexpected",size:3)
         precondition((try? GameResources.objects(.init(objects:["path":unsafe]))) == nil)
         print("Resource URL, hash, size and deduplication checks passed")
+        if CommandLine.arguments.count == 2 {
+            // Run inside the excluded test root with a synthetic upgrade.
+            let base = URL(fileURLWithPath:CommandLine.arguments[1]).appendingPathComponent(UUID().uuidString)
+            try mkdir(base)
+            defer { try? fm.removeItem(at:base) }
+            let bundle = base.appendingPathComponent("import")
+            let legacy = base.appendingPathComponent("resources/horizon-resources.json")
+            let old = Data(#"{"minecraft":"26.3"}"#.utf8)
+            try put(old, legacy)
+            let pinned = #"{"minecraft":{"version":"26.4.1","manifest_sha1":"","client_sha1":""}}"#
+            try put(Data(pinned.utf8),bundle.appendingPathComponent("research-lock.json"))
+            try put(Data(#"{"output_version":5}"#.utf8),bundle.appendingPathComponent("horizon-prepare.json"))
+            let location = try AssetLocation(bundle:bundle,root:base)
+            precondition(location.directory.lastPathComponent == "26.4.1.5")
+            precondition(!AssetLocation.valid("../26.4.1") && !AssetLocation.valid("26.4.1\n"))
+            func check() throws -> URL {
+                try prepareResources(tool:URL(fileURLWithPath:"/usr/bin/true"),bundle:bundle,
+                                     root:base,installed:nil,interactive:false,online:false,excludeCache:mkdir)
+            }
+            do { _ = try check(); preconditionFailure("accepted a stale profile") }
+            catch let error as AssetError { precondition(error.localizedDescription == "assets version is wrong") }
+            try mkdir(location.directory)
+            do { _ = try check(); preconditionFailure("accepted an incomplete cache") }
+            catch let error as AssetError { precondition(error.localizedDescription == "wrong assets") }
+            try put(Data(#"{"minecraft":"26.4.1"}"#.utf8),location.directory.appendingPathComponent("horizon-resources.json"))
+            let selected = try check()
+            let kept = try Data(contentsOf:legacy)
+            precondition(selected.path == location.directory.path && kept == old)
+            print("Version mismatch, invalid cache, offline reuse and preservation passed")
+            return
+        }
         guard CommandLine.arguments.count == 5 else { return }
         // Opt-in check in an excluded build cache. No Java installation or UI.
         let urls = CommandLine.arguments.dropFirst().map { URL(fileURLWithPath:$0) }
