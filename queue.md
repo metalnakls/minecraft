@@ -4,19 +4,19 @@ Updated 2026-12-27 · launcher branch `rust`
 
 ## Release 8.0 · installed locally
 
-- 8.0 gameplay · metalnakls · Separate client build in progress. MCUI 6ed333a adds the rebindable Survival / Creative shortcut on V with normal command permissions. Check the new inventory controls on the disposable server before any hosted interactions. Keep the installed app unchanged.
+- 8.0 gameplay · metalnakls · Staged ddeb09328c97 passed signature and payload verification with SDK 31b33f22be and 29 native mods plus IPN. Installed a6868202d686 stays unchanged. MCUI 6ed333a adds a rebindable Survival / Creative shortcut on V with normal command permissions. Check the hosted inventory with isolated test gear.
 - Deferred · metalnakls · PathSpeed, Anvil Restoration and minecart changes await selection. Keep 12% anvil wear. Icy mountain regeneration stays last and must protect the stronghold.
 - 8.0 rendering · metalnakls · Metal 8d690839 improves diagonal texture filtering and roof transitions. Surface probe passed. Check distant motion on a matched route, indoor labels and horse contact in the combined build.
 
-- 2026-12-27 · Separate test build 7631a66bbda2 only. Installed app remains a6868202d686. SDK 31b33f22be plus 26 native mods and IPN passed signature and payload checks. Engine and four native repos remain local only.
-- Companion · Staged 7631a66bbda2 passed real Fabric 26.4.1 r8 loopback with 34 mods. Rendered 45 world frames and disconnected normally. All three rules registered and immortal_pets queried false. Keep Xaero register_minimap_status_effects=false and register_status_effects=false as in One. Rust rejects mob_effect registry sync. Verify saved pets after the server hold is resolved.
+- 2026-12-27 · Baseline 7631a66bbda2 passed the 37-mod hosted login and clean exit before adding three native mods. Horizon and seven client mods remain local only. Pet Respawn, Strong Leads and Free Name Tags have no owned remote.
+- Companion · Staged 7631a66bbda2 passed Fabric 26.4.1 r8 on loopback and One. All three rules registered. Keep Xaero register_minimap_status_effects=false and register_status_effects=false. Rust rejects mob_effect registry sync. Check saved pets without changing the rules.
 - Updater · Offscreen app showed Connecting, 42%, Retry, Checking, 82% and Update with simulated worker states. Local archive replaced isolated a6868202d686 with 7631a66bbda2 and verified. Production signed feed download and automatic relaunch remain untested.
 
 - 2026-12-27 · Signed app 351f342ade3e replaced 123bf4ffdfb6 under exclusive lock. Verified payload before and after swap. Muted isolated launch reached the first frame with prepared resources. Old test-only chunkmap was refused. No public release.
 1. Loading · Show My World 699f09e installed as a6868202d686 over 351f342ade3e under lock. Signature and payload verified. Four muted resource reload captures retained the selected test panorama and progress without Home or the logo. Verify hosted join and disconnect after backup.
 2. Minecraft 26.4.1 · Horizon c79112827764 plus local SDK 67e2c04d01 verified. Screen-sized backgrounds and End credits now draw in window space. Verify on a notched display.
 3. Built 26 native mods plus IPN including Metal Shaders 89a60c99 and Spatial GUI 0.1.4. Version 0.1.5 needs SetPlayerPoseEvent from a later SDK. DH native upstream 53e116b already included. See Play Hosting migration below.
-4. Elytra Slot 0.4.1 · metalnakls · 4fb2e4e supports mcr:elytra_v1, server-owned inventory, local full-stack saves by world and player, normal wear, Unbreaking and Mending. Verify swap, durability and persistence on the combined client.
+4. Elytra Slot 0.4.1 · metalnakls · df55896 handles projected mouse presses before drag. On isolated Fabric the wings survived reconnect. Mouse removal and re-equipping kept the chestplate and returned exactly one pair with an empty cursor. Check normal wear, Unbreaking and Mending in local worlds.
 5. Living Horizon carries observed skin and hidden model parts into far views. Test with two players. Continuity preserves the frame at hidden neighboring faces. Seven glass tests passed. Verify in game.
 6. Complete outstanding multiplayer and gameplay checks below. Minecart selection pending.
 
@@ -57,7 +57,7 @@ Distribution · use metalnakls/minecraft on rust for the launcher and release as
 - **Creepers · 2026-12-13.** JJ’s exact Vanilla Tweaks Anti Creeper Grief 1.1.18 pack sets ExplosionRadius to zero as accepted. Hash verified in six local 26.3 saves. Older formats unchanged. Verified on Play Hosting in One. Enabled after one verified save and restart on Play Hosting. Local gameplay check pending.
 - **Pet survival · local worlds and Play Hosting.** Rust 79f1918 restores pets at owner sleep. The separate Fabric module passed restart, multiple pets, immediate sleep, other-owner and equipment checks. Verify the local host path. Keep permanent invulnerability off.
 - **Anvil wear.** 12% per use across three stages in Survival. Keep 12% until a mod is selected.
-- **Name tags.** Only a named tag with empty right input gets a free result. The Fabric module accepted a tag at zero XP and preserved iron axe rename cost. Verify the Rust inventory interaction. Correct the legacy host result mapping.
+- **Name tags.** Free Name Tags 0f0accf uses the host result slot. On isolated Fabric the Rust client took a renamed tag at zero XP with the right input empty. The iron axe still cost one level and could not be taken. Verify local host pickup.
 - **Leashes · 2026-12-27.** [Strong Leads](https://modrinth.com/mod/strong-leads) stretch and release passed on isolated Fabric. Local Rust d668863 catches stretched player-held animal leads only. Check safe placement and preserve manual release and fence ties.
 
 ## Release 6 · 2026-12-13
