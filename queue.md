@@ -5,6 +5,13 @@ Updated 2026-12-27 · launcher branch `rust`
 ## Release 8.0 · installed locally
 
 - Assets · metalnakls · Installed 26.4.1 output 6 after the pre-swap check caught the layout change. Reused the verified cache and game files and filled the missing icons and language data. Previous assets retained. Verified the installed profile without developer overrides. A newer production release has not exercised the updater.
+- Elytra centering · metalnakls · Queued for later. Center the additional Elytra slot and its item in the inventory at different GUI scales.
+- Hotbar and trackpad · metalnakls · Review accidental and reversed hotbar scrolling, inertia and Shift on macOS. Consider hiding the Shift workaround after testing standard trackpad behavior.
+- Controller camera · metalnakls · Queued. Review camera speed controls and the range of look sensitivity.
+- Sleep HUD · metalnakls · Check whether the hotbar should be visible during sleep and compare the Rust client to vanilla.
+- Sleep height warning · metalnakls · Investigate the intermittent 319 build height warning when using a bed. Record the targeted block, hand and packet order.
+- Sugar cane · metalnakls · Queued. Check delayed breaking against instant breaking on local and hosted worlds. Compare acknowledgement timing, prediction and relevant server mods.
+- Campfire HUD · metalnakls · In progress. Hide Healing Campfire regeneration in the top-right display only. Keep it in inventory. Preserve potion icons and other effects.
 - Player settings · metalnakls · Restore the last known FOV, bindings and controller preferences after comparing earlier versions. Preserve player settings across asset refreshes and upgrades. Keep intentional changes.
 - Distant Horizons coverage · metalnakls · Queued. Confirm active provider in the renderer. Selecting DH showed missing terrain and floating objects during rain. The built-in LOD path had been in use. Compare like-for-like and track fallbacks.
 - Built-in LOD gaps · metalnakls · Queued separately. Reproduce holes along slopes and near the boundary with full terrain. Keep the unmerged LOD changes on hold.
