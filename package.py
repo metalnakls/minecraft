@@ -278,7 +278,7 @@ def settings(profile, defaults, selected, *, local=True):
             clone(pack, dest)
 
 
-def launchers(bin_dir, cache):
+def launchers(bin_dir, cache, public):
     env = dict(os.environ, CLANG_MODULE_CACHE_PATH=str(cache), SWIFT_MODULECACHE_PATH=str(cache),
                TMPDIR=str(cache))
     products = dev.generated(dev.DEV / "package/tools")
@@ -296,6 +296,8 @@ def launchers(bin_dir, cache):
             sign(product)
             dev.put(stamp,json.dumps(dict(key,sha256=sha(product))))
         clone(product, bin_dir / name)
+        if public and name == "game-launch":
+            sign_runtime(bin_dir / name, True)
 
 
 def icon(contents, icons, tag):
@@ -373,7 +375,7 @@ def stage(tag, record, profile, local):
         mods = read(record)["mods"] + [dev.snapshot(m, pin, allow_dirty=False) for m in wasm]
         dev.put(resources / "mod-revisions.json", json.dumps(mods, indent=2) + "\n")
     dev.put(resources / "profile-revision", profile_revision(resources, pin))
-    launchers(bin_dir, cache)
+    launchers(bin_dir, cache, public=not local)
     icon(contents, icons, tag)
     require(not list(app.rglob("*.icns")), "Unexpected legacy icon")
     require(dev.revision() == pin, "Engine changed during packaging")
