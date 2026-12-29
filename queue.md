@@ -1,6 +1,6 @@
 # Minecraft development queue
 
-Updated 2026-12-28 · launcher branch `rust`
+Updated 2026-12-29 · launcher branch `rust`
 
 ## Release 9.0 · planned
 
@@ -10,6 +10,11 @@ Updated 2026-12-28 · launcher branch `rust`
 - Next SDK · metalnakls · Bring forward the staged interpolation brightness, hotbar scrolling and reset fixes. Exclude name tags from bloom at original brightness. Use the latest merged compatible engine when the rebuild is approved.
 - Inventory and media · metalnakls · Inventory replacement, MetalFX frame generation and Dolby Atmos belong to 9.0. See the existing 8.0 investigation notes below. Confirm the inventory choice and native audio route first.
 - DHMaps · metalnakls · Awaiting W’s checks and specific fixes. Keep the verified shared-pin baseline. Record new cases here as they arrive.
+
+## 8.01 · lighting reports
+
+- Moving sunlight · metalnakls · Dec 28 23:45:15–17. Walking forward with Metal changes the same grass clump by a path step from dark green to yellow and shifts sunlight beneath a birch. Freeze time and compare stationary and moving views across near and far shadow boundaries. Check foliage cutouts with native LOD and DH separately. The first DH transfer log follows the capture so the active provider is unconfirmed.
+- DHMaps lighting · metalnakls · Dec 28 23:55:23. The overhead map shows a bright center rectangle, stepped dark bands in a cross, bright outer tiles and white clouds obscuring terrain. Keep lighting consistent across the whole map. In DHMaps and Horizon trace pan and zoom against the 17 × 17 shared window, live meshes and LOD transitions. Compare shared vertices (fixed light 240 and zero normals) with live terrain. Coordinate map camera shadow and cloud coverage with Metal.
 
 ## Release 8.0 · installed locally
 
